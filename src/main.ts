@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import Preload from './scenes/Preload';
 import { GameScene } from './scenes/Game';
 import { UIScene } from './scenes/UI';
+import { Menu } from './scenes/Menu';
 
 const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -17,7 +18,7 @@ const config: Phaser.Types.Core.GameConfig = {
             debug: true,
         },
     },
-    scene: [Preload, GameScene, UIScene],
+    scene: [Preload, Menu, GameScene, UIScene],
 };
 
 new Phaser.Game(config);

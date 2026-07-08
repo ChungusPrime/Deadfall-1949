@@ -3,7 +3,7 @@
     "version": "0.1.0",
     "private": true,
     "scripts": {
-        "dev": "webpack --config webpack.config.js --mode=development",
+        "dev": "webpack --config webpack.config.js --mode=development --watch",
         "build": "webpack --config webpack.config.js --mode=production"
     },
     "devDependencies": {
@@ -15,5 +15,8 @@
         "webpack": "^5.96.1",
         "webpack-cli": "^5.1.4",
         "webpack-dev-server": "^5.0.0"
+    },
+    "dependencies": {
+        "easystarjs": "^0.4.4"
     }
 }

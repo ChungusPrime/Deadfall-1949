@@ -1,109 +1,292 @@
-export interface SquadDefinition {
+export interface UnitDefinition {
     Name: string;
-    BaseUnits: string[];
-    MoveSpeed?: number;
+    Health: number;
+    Weapon: string;
+    Melee_Resistance: number;
+    Ranged_Resistance: number;
+    Explosive_Resistance: number;
+    Weapon_Skill: number;
 }
 
-export const Units: Record<string, SquadDefinition> = {
+export const Units: Record<string, UnitDefinition> = {
 
     "engineer": {
-        Name: "Engineer Squad",
-        BaseUnits: ['engineer', 'engineer', 'engineer', 'engineer'],
-        MoveSpeed: 32,
+        Name: "Engineer",
+        Health: 60,
+        Weapon: "pistol",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 5,
+        Explosive_Resistance: 20,
+        Weapon_Skill: 20,
+    },
+
+    "pathfinder": {
+        Name: "Pathfinder",
+        Health: 80,
+        Weapon: "bolt_action_rifle",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 30,
+    },
+
+    "pathfinder_sergeant": {
+        Name: "Pathfinder Sergeant",
+        Health: 100,
+        Weapon: "submachine_gun",
+        Melee_Resistance: 10,
+        Ranged_Resistance: 15,
+        Explosive_Resistance: 20,
+        Weapon_Skill: 40,
     },
 
     "combat_engineer": {
-        Name: "Combat Engineer Squad",
-        BaseUnits: ['combat_engineer', 'combat_engineer', 'combat_engineer'],
+        Name: "Combat Engineer",
+        Health: 120,
+        Melee_Resistance: 10,
+        Ranged_Resistance: 15,
+        Explosive_Resistance: 20,
+        Weapon: "submachine_gun",
+        Weapon_Skill: 30,
     },
 
-    "infantry": {
-        Name: "Infantry Squad",
-        BaseUnits: ['sergeant', 'rifleman', 'rifleman', 'rifleman', 'rifleman', 'rifleman'],
+    "rifleman": {
+        Name: "Rifleman",
+        Health: 100,
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon: "bolt_action_rifle",
+        Weapon_Skill: 40,
     },
 
-    "shotgunner": {
-        Name: "Shotgunner Squad",
-        BaseUnits: ['sergeant', 'shotgunner', 'shotgunner', 'shotgunner'],
+    "sergeant": {
+        Name: "Sergeant",
+        Health: 120,
+        Weapon: "auto_gun",
+        Melee_Resistance: 10,
+        Ranged_Resistance: 15,
+        Explosive_Resistance: 20,
+        Weapon_Skill: 50,
+    },
+
+    "raider": {
+        Name: "Raider",
+        Health: 100,
+        Weapon: "trenchgun",
+        Melee_Resistance: 25,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 30,
     },
 
     "flamer": {
-        Name: "Flamer Squad",
-        BaseUnits: ['sergeant', 'flamer', 'flamer'],
+        Name: "Flamer",
+        Health: 100,
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon: "flame_thrower",
+        Weapon_Skill: 30,
     },
 
     "sterilser": {
-        Name: "Sterilser Squad",
-        BaseUnits: ['sergeant', 'sterilser', 'sterilser'],
+        Name: "Sterilser",
+        Health: 100,
+        Weapon: "chemical_thrower",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 30,
+    },
+
+    "radio_operator": {
+        Name: "Radio Operator",
+        Health: 100,
+        Weapon: "bolt_action_rifle",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 10,
     },
 
     "sniper": {
-        Name: "Sniper Squad",
-        BaseUnits: ['spotter', 'sniper'],
+        Name: "Sniper",
+        Health: 80,
+        Weapon: "sniper_rifle",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 80,
+    },
+
+    "spotter": {
+        Name: "Spotter",
+        Health: 80,
+        Weapon: "submachine_gun",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 25,
     },
 
     "medic": {
-        Name: "Medic Squad",
-        BaseUnits: ['medic', 'rifleman', 'rifleman', 'rifleman'],
+        Name: "Medic",
+        Health: 100,
+        Weapon: "pistol",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 10,
     },
 
     "assault": {
-        Name: "Assault Squad",
-        BaseUnits: ['sergeant', 'assault', 'assault', 'assault'],
+        Name: "Assault",
+        Health: 100,
+        Weapon: "submachine_gun",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 30,
     },
 
     "machine_gunner": {
-        Name: "Machine Gunner Squad",
-        BaseUnits: ['machine_gunner', 'loader', 'rifleman'],
+        Name: "Machine Gunner",
+        Health: 120,
+        Weapon: "machine_gun",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 30,
     },
 
-    "artillery": {
-        Name: "Artillery Squad",
-        BaseUnits: ['howitzer', 'spotter', 'loader', 'rifleman'],
+    "howitzer": {
+        Name: "Howitzer",
+        Health: 200,
+        Weapon: "howitzer",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 20,
+    },
+
+    "loader": {
+        Name: "Loader",
+        Health: 100,
+        Weapon: "pistol",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 10,
+    },
+
+    "gunner": {
+        Name: "Gunner",
+        Health: 100,
+        Weapon: "pistol",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 10,
     },
 
     "anti_tank": {
-        Name: "Anti-Tank Squad",
-        BaseUnits: ['sergeant', 'anti_tank', 'anti_tank', 'rifleman'],
+        Name: "Anti-Tank",
+        Health: 100,
+        Weapon: "anti_tank_rifle",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 30,
     },
 
     "mortar": {
-        Name: "Mortar Squad",
-        BaseUnits: ['mortar', 'loader', 'spotter', 'rifleman'],
+        Name: "Mortar",
+        Health: 200,
+        Weapon: "mortar",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 20,
     },
 
     "commander": {
-        Name: "Command Squad",
-        BaseUnits: ['captain', 'sergeant', 'radio_operator', 'veteran_rifleman', 'veteran_rifleman'],
+        Name: "Commander",
+        Health: 150,
+        Weapon: "pistol",
+        Melee_Resistance: 10,
+        Ranged_Resistance: 15,
+        Explosive_Resistance: 20,
+        Weapon_Skill: 50,
+    },
+
+    "veteran_rifleman": {
+        Name: "Veteran Rifleman",
+        Health: 120,
+        Weapon: "bolt_action_rifle",
+        Melee_Resistance: 10,
+        Ranged_Resistance: 15,
+        Explosive_Resistance: 20,
+        Weapon_Skill: 60,
     },
 
     "field_battery": {
         Name: "Field Battery",
-        BaseUnits: ['field_gun', 'spotter', 'loader', 'rifleman'],
+        Health: 200,
+        Weapon: "field_gun",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 20,
     },
 
-    "heavy_weapons": {
-        Name: "Heavy Weapons Team",
-        BaseUnits: ['heavy_machine_gun', 'loader', 'rifleman'],
+    "heavy_machine_gun": {
+        Name: "Heavy Machine Gun",
+        Health: 200,
+        Weapon: "heavy_machine_gun",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 20,
     },
 
     "land_raider": {
         Name: "Land Raider",
-        BaseUnits: ['land_raider'],
+        Health: 300,
+        Weapon: "cannon",
+        Melee_Resistance: 10,
+        Ranged_Resistance: 15,
+        Explosive_Resistance: 20,
+        Weapon_Skill: 30,
     },
 
     "scout_car": {
         Name: "Scout Car",
-        BaseUnits: ['scout_car'],
+        Health: 200,
+        Weapon: "autocannon",
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 20,
     },
 
     "light_tank": {
         Name: "Light Tank",
-        BaseUnits: ['light_tank'],
+        Health: 250,
+        Weapon: "autocannon",
+        Melee_Resistance: 10,
+        Ranged_Resistance: 15,
+        Explosive_Resistance: 20,
+        Weapon_Skill: 30,
     },
 
     "assault_tank": {
         Name: "Assault Tank",
-        BaseUnits: ['assault_tank'],
+        Health: 300,
+        Weapon: "heavy_cannon",
+        Melee_Resistance: 10,
+        Ranged_Resistance: 15,
+        Explosive_Resistance: 20,
+        Weapon_Skill: 40,
     },
 };
