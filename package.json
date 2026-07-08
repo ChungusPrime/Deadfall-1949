@@ -4,7 +4,7 @@
     "private": true,
     "scripts": {
         "dev": "webpack --config webpack.config.js --mode=development --watch",
-        "build": "webpack --config webpack.config.js --mode=production"
+        "prod": "webpack --config webpack.config.js --mode=production"
     },
     "devDependencies": {
         "copy-webpack-plugin": "^14.0.0",
@@ -14,9 +14,7 @@
         "typescript": "^5.2.2",
         "webpack": "^5.96.1",
         "webpack-cli": "^5.1.4",
-        "webpack-dev-server": "^5.0.0"
-    },
-    "dependencies": {
+        "webpack-dev-server": "^5.0.0",
         "easystarjs": "^0.4.4"
     }
 }
