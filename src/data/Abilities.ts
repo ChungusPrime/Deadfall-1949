@@ -1,8 +1,3 @@
-type AbilityDefinition = {
-    Name: string;
-    Description: string;
-}
-
 const Abilities: Record<string, AbilityDefinition> = {
     
     "perimeter_artillery": {

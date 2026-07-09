@@ -1,25 +1,50 @@
+import { GameScene } from "./Game";
+
 export class UIScene extends Phaser.Scene {
-    private timeElapsed: number = 0;
-    private dayTimeText!: Phaser.GameObjects.Text;
+    private gameScene: GameScene;
 
     constructor() {
         super({ key: 'UI' });
     }
 
     create(): void {
-        this.add.rectangle(0, 0, 200, 50, 0x000000, 0.5).setOrigin(0);
-        this.dayTimeText = this.add.text(10, 10, 'Day/Time:', { fontSize: '20px', color: '#ffffff' });
-        this.timeElapsed = 0;
+        this.gameScene = this.scene.get('Game') as GameScene;
+        this.add.rectangle(0, 0, 200, 130, 0x000000, 0.5).setOrigin(0);
+        this.add.text(10, 3, 'Day:', { fontSize: '20px', color: '#ffffff' }).setName('DayTimeText');
+        this.add.sprite(10, 30, 'TheRoguelikeAlpha', 3760).setOrigin(0).setDisplaySize(16, 16);
+        this.add.text(30, 30, 'Manpower: 0', { fontSize: '16px', color: '#ffffff' }).setOrigin(0, 0).setName('ManpowerText');
+        this.add.sprite(10, 50, 'TheRoguelikeAlpha', 4417).setOrigin(0).setDisplaySize(16, 16);
+        this.add.text(30, 50, 'Materials: 0', { fontSize: '16px', color: '#ffffff' }).setOrigin(0, 0).setName('MaterialsText');
+        this.add.sprite(10, 70, 'TheRoguelikeAlpha', 4414).setOrigin(0).setDisplaySize(16, 16);
+        this.add.text(30, 70, 'Fuel: 0', { fontSize: '16px', color: '#ffffff' }).setOrigin(0, 0).setName('FuelText');
+        this.add.sprite(10, 90, 'TheRoguelikeAlpha', 4418).setOrigin(0).setDisplaySize(16, 16);
+        this.add.text(30, 90, 'Food: 0', { fontSize: '16px', color: '#ffffff' }).setOrigin(0, 0).setName('FoodText');
+        this.add.sprite(10, 110, 'TheRoguelikeAlpha', 4086).setOrigin(0).setDisplaySize(16, 16);
+        this.add.text(30, 110, 'Medicine: 0', { fontSize: '16px', color: '#ffffff' }).setOrigin(0, 0).setName('MedicineText');
+        this.updateTime();
+        this.updateResources();
     }
 
-    update(_time: number, delta: number): void {
-        this.timeElapsed += delta;
-        const totalSeconds = Math.floor(this.timeElapsed / 1000);
-        let hours = Math.floor(totalSeconds / 3600);
-        const minutes = Math.floor((totalSeconds % 3600) / 60);
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        hours = hours % 12 || 12;
-        const minutesStr = String(minutes).padStart(2, '0');
-        this.dayTimeText.setText(`Day 1, ${hours}:${minutesStr} ${ampm}`);
+    updateResources(): void {
+        const manpowerText = this.children.getByName('ManpowerText') as Phaser.GameObjects.Text;
+        const materialsText = this.children.getByName('MaterialsText') as Phaser.GameObjects.Text;
+        const fuelText = this.children.getByName('FuelText') as Phaser.GameObjects.Text;
+        const foodText = this.children.getByName('FoodText') as Phaser.GameObjects.Text;
+        const medicineText = this.children.getByName('MedicineText') as Phaser.GameObjects.Text;
+        manpowerText.setText(`Manpower: ${this.gameScene.Manpower}`);
+        materialsText.setText(`Materials: ${this.gameScene.Materials}`);
+        fuelText.setText(`Fuel: ${this.gameScene.Fuel}`);
+        foodText.setText(`Food: ${this.gameScene.Food}`);
+        medicineText.setText(`Medicine: ${this.gameScene.Medicine}`);
     }
+
+    FormatTime () {
+        return `${this.gameScene.DaytimeHour.toString().padStart(2, '0')}:${this.gameScene.DaytimeMinute.toString().padStart(2, '0')}`;
+    }
+
+    updateTime () {
+        const dayTimeText = this.children.getByName('DayTimeText') as Phaser.GameObjects.Text;
+        dayTimeText.setText(`Day ${this.gameScene.Day} - ${this.FormatTime()}`);
+    }
+
 }

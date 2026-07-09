@@ -1,13 +1,3 @@
-export interface UnitDefinition {
-    Name: string;
-    Health: number;
-    Weapon: string;
-    Melee_Resistance: number;
-    Ranged_Resistance: number;
-    Explosive_Resistance: number;
-    Weapon_Skill: number;
-}
-
 export const Units: Record<string, UnitDefinition> = {
 
     "engineer": {

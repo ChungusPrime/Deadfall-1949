@@ -1,23 +1,38 @@
-import { Squads, SquadDefinition } from '../data/Squads';
+import { Squads } from '../data/Squads';
 import { GameScene } from '../scenes/Game';
 import { Unit } from './Unit';
 
-export class Squad extends Phaser.GameObjects.Container {
+export class Squad extends Phaser.GameObjects.Group {
 
     public leadUnit: Unit | null = null;
     public members: Unit[] = [];
     public morale: number = 100;
     public scene: GameScene;
     public isMoving: boolean = false;
+    public marker: Phaser.GameObjects.Arc | null = null;
+    public Hostile: boolean = false;
+    public targetBuilding: string | null = null;
+    public inBuilding: boolean = false;
 
     constructor(scene: GameScene, x: number, y: number, type: string) {
 
-        super(scene, x, y);
+        super(scene);
 
         this.scene = scene;
 
         // get type information
-        let SquadData: SquadDefinition = Squads[type];
+        let SquadData = Squads[type];
+
+        this.marker = scene.add.circle(x, y, 10, 0x00ff00, 0.2);
+
+        this.marker.setInteractive({ useHandCursor: true })
+        .on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+            if ( pointer.leftButtonDown() ) {
+                console.log(this.leadUnit, this.members, this.morale);
+                scene.selectedSquad = this;
+                this.select();
+            }
+        });
 
         // get tile at xy
         const tile = scene.map.getTileAtWorldXY(x, y, true);
@@ -37,6 +52,7 @@ export class Squad extends Phaser.GameObjects.Container {
                     this.select();
                 }
             });
+            unit.onDied = () => this.onMemberDied();
             if ( i == 0 )
                 this.leadUnit = unit;
         }
@@ -44,24 +60,72 @@ export class Squad extends Phaser.GameObjects.Container {
         scene.add.existing(this);
     }
 
-    select () {
-        this.members.forEach((member) => {
-            member.setTint(0x00ff00);
+    public setHostile(isHostile: boolean) {
+        this.Hostile = isHostile;
+        this.members.forEach(member => {
+            member.Hostile = isHostile;
         });
+        if (this.marker) {
+            this.marker.setFillStyle(isHostile ? 0xff0000 : 0x00ff00, 0.2);
+        }
     }
 
-    deselect () {
-        this.members.forEach((member) => {
-            member.clearTint();
+    public select () {
+        if ( this.Hostile ) return;
+        this.scene.Squads.forEach((squad) => {
+            if ( squad !== this ) 
+                squad.deselect();
         });
+        this.members.forEach((member) => { member.setTint(0x00ff00) });
     }
 
-    update(): void {
-
+    public deselect () {
+        this.members.forEach((member) => { member.clearTint() });
     }
 
-    move(path: { x: number; y: number }[]): void {
+    public update(time: number, delta: number): void {
+        this.marker.setPosition(this.leadUnit.x, this.leadUnit.y);
+    }
+
+    public enterBuilding(buildingID: string): void {
+        this.targetBuilding = buildingID;
+        // calculate a path to the selected building sprite
+        const startTile = this.scene.map.worldToTileXY(this.leadUnit.x, this.leadUnit.y)!;
+        const endTile = this.scene.map.worldToTileXY(this.scene.Buildings[buildingID].Sprite.getCenter().x, this.scene.Buildings[buildingID].Sprite.getCenter().y)!;
+        this.scene.easystar.findPath(startTile.x, startTile.y, endTile.x, endTile.y, (path) => {
+            if (path) {
+                this.move(path);
+            }
+        });
+        this.scene.easystar.calculate();
+    }
+
+    public leaveBuilding(buildingID: string): void {
+        this.members.forEach((member) => {
+            member.setVisible(true);
+        });
+        this.setVisible(true);
+        this.inBuilding = false;
+        const index = this.scene.Buildings[buildingID].Squads.indexOf(this);
+        if (index !== -1) {
+            this.scene.Buildings[buildingID].Squads.splice(index, 1);
+        }
+    }
+
+    public onMemberDied(): void {
+        if (this.members.every(m => !m.active)) {
+            if (this.scene.selectedSquad === this) this.scene.selectedSquad = null;
+            this.members.forEach(m => m.destroy());
+            this.marker?.destroy();
+            const idx = this.scene.Squads.indexOf(this);
+            if (idx !== -1) this.scene.Squads.splice(idx, 1);
+            this.destroy();
+        }
+    }
+
+    public move(path: { x: number; y: number }[]): void {
         if (!path || path.length === 0) return;
+        if (this.inBuilding) return; // Don't move if in a building
         this.isMoving = true;
         let finishedCount = 0;
         this.members.forEach((member) => {
@@ -69,8 +133,19 @@ export class Squad extends Phaser.GameObjects.Container {
                 finishedCount++;
                 if (finishedCount === this.members.length) {
                     this.isMoving = false;
+                    if ( this.targetBuilding ) {
+                        this.members.forEach((member) => {
+                            member.setVisible(false);
+                            member.activeTween?.stop();
+                            member.setPosition(this.scene.Buildings[this.targetBuilding].Sprite.getCenter().x, this.scene.Buildings[this.targetBuilding].Sprite.getCenter().y);
+                        });
+                        this.setVisible(false);
+                        this.scene.Buildings[this.targetBuilding].Squads.push(this);
+                        this.targetBuilding = null;
+                        this.inBuilding = true;
+                    }
                 }
-            });
+            }, 64);
         });
     }
 

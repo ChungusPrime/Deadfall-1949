@@ -7,3 +7,13 @@ declare module "*.json" {
     const path: string;
     export default path;
 }
+
+declare module "*.wav" {
+    const path: any;
+    export default path;
+}
+
+declare module "*.mp3" {
+    const path: any;
+    export default path;
+}

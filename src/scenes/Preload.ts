@@ -4,6 +4,12 @@ import TheRoguelike from '../sprites/The Roguelike 1-15-16.png';
 import TheRoguelikeAlpha from '../sprites/The Roguelike 1-15-16 Alpha.png';
 import Map01 from '../maps/map1.json';
 
+import Shot1 from '../audio/Bazooka Blast Close 001.wav';
+import Shot2 from '../audio/Bazooka Blast Close 002.wav';
+import Shot3 from '../audio/Bazooka Blast Close 003.wav';
+import Shot4 from '../audio/Bazooka Blast Close 004.wav';
+import Shot5 from '../audio/Bazooka Blast Close 005.wav';
+
 export default class Preload extends Phaser.Scene {
 
     constructor () {
@@ -16,6 +22,12 @@ export default class Preload extends Phaser.Scene {
         this.load.spritesheet('TheRoguelike', TheRoguelike, { frameWidth: 16, frameHeight: 16 });
         this.load.spritesheet('TheRoguelikeAlpha', TheRoguelikeAlpha, { frameWidth: 16, frameHeight: 16 });
         this.load.tilemapTiledJSON('map01', Map01);
+
+        this.load.audio('shot1', [Shot1]);
+        this.load.audio('shot2', [Shot2]);
+        this.load.audio('shot3', [Shot3]);
+        this.load.audio('shot4', [Shot4]);
+        this.load.audio('shot5', [Shot5]);
 
         let LoadingText = this.add.text(this.scale.width / 2, this.scale.height / 2, "Loading...", { 
             fontSize: 32,

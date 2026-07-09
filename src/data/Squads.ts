@@ -1,10 +1,3 @@
-export interface SquadDefinition {
-    Name: string;
-    BaseUnits: string[];
-    MoveSpeed?: number;
-    Type?: "Infantry" | "Vehicle" | "Artillery";
-}
-
 export const Squads: Record<string, SquadDefinition> = {
 
     "command_squad": {
@@ -12,13 +5,17 @@ export const Squads: Record<string, SquadDefinition> = {
         BaseUnits: ['captain', 'sergeant', 'radio_operator', 'veteran_rifleman', 'veteran_rifleman'],
         Type: "Infantry",
         MoveSpeed: 20,
+        ScavengingSkill: 15,
+        BuildingSkill: 10
     },
 
-    "engineer": {
+    "engineer_squad": {
         Name: "Engineer Squad",
-        BaseUnits: ['engineer', 'engineer', 'engineer', 'engineer'],
+        BaseUnits: ['engineer'],
         Type: "Infantry",
         MoveSpeed: 20,
+        ScavengingSkill: 15,
+        BuildingSkill: 50
     },
 
     "pathfinder_squad": {
@@ -26,6 +23,8 @@ export const Squads: Record<string, SquadDefinition> = {
         BaseUnits: ['pathfinder_sergeant', 'pathfinder', 'pathfinder'],
         Type: "Infantry",
         MoveSpeed: 30,
+        ScavengingSkill: 50,
+        BuildingSkill: 10
     },
 
     "combat_engineer": {

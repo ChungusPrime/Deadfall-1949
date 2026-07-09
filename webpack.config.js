@@ -22,6 +22,10 @@ module.exports = {
                 type: 'asset/resource',
                 include: path.resolve(__dirname, 'maps'),
             },
+            {
+                test: /\.(wav|mp3)$/i,
+                type: 'asset/resource',
+            },
         ],
     },
     resolve: {

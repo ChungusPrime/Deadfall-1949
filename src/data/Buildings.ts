@@ -1,9 +1,3 @@
-export interface BuildingDefinition {
-    Name: string;
-    Description: string;
-    SpriteFrame: number;
-}
-
 export const Buildings: Record<string, BuildingDefinition> = {
     "Pillbox": {
         Name: "Infantry Squad Upgrade 1",

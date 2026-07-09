@@ -1,41 +1,38 @@
-export interface ResearchItem {
-    Name: string;
-    Description: string;
-    Cost: number;
-    Tier: number;
-}
-
 export const Research: Record<string, ResearchItem> = {
 
     // -- Pathfinder Squad Upgrades --
     "pathfinder_squad_unlock": {
-        Name: "Pathfinder Squad Unlock",
-        Description: "Unlocks the Pathfinder Squad, allowing you to build and deploy them.",
+        Name: "Pathfinder Squad Deployment",
+        Description: "Allows the production and deployment of Pathfinder Squads, which are highly mobile and skilled in reconnaissance.",
         Cost: 0,
         Tier: 1,
+        PointValue: 100,
     },
 
     // -- Engineer Squad Upgrades --
     "engineer_squad_unlock": {
-        Name: "Engineer Squad Unlock",
-        Description: "Unlocks the Engineer Squad, allowing you to build and deploy them.",
+        Name: "Engineer Squad Deployment",
+        Description: "Allows the production and deployment of Engineer Squads, which are skilled in construction and repair.",
         Cost: 0,
         Tier: 1,
+        PointValue: 150,
     },
 
     "upgrade_engineer_squad_capacity_1": {
         Name: "Engineer Squad Upgrade 1",
         Description: "Upgrades the Engineer Squad with an additional Engineer.",
-        Cost: 80,
+        Cost: 800,
         Tier: 1,
+        PointValue: 50,
     },
 
     // -- Rifle Section Upgrades --
     "rifle_section_unlock": {
-        Name: "Rifle Section Unlock",
-        Description: "Unlocks the Rifle Section, allowing you to build and deploy them.",
+        Name: "Rifle Section Deployment",
+        Description: "Allows the production and deployment of Rifle Sections, which are versatile infantry units.",
         Cost: 0,
         Tier: 1,
+        PointValue: 300,
     },
 
     "rifle_section_size_1": {
@@ -43,6 +40,7 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Upgrades the Rifle Section with an additional Rifleman.",
         Cost: 1000,
         Tier: 1,
+        PointValue: 50,
     },
 
     "rifle_section_weapon_skill_1": {
@@ -50,6 +48,7 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Upgrades the Rifle Section with improved weapon skill.",
         Cost: 180,
         Tier: 1,
+        PointValue: 50,
     },
 
     "rifle_section_vitality_1": {
@@ -57,6 +56,7 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Upgrades the Rifle Section with improved vitality.",
         Cost: 180,
         Tier: 1,
+        PointValue: 50,
     },
 
     "rifle_section_speed_1": {
@@ -64,6 +64,7 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Upgrades the Rifle Section with improved speed.",
         Cost: 180,
         Tier: 1,
+        PointValue: 50,
     },
 
     "rifle_section_veterancy_1": {
@@ -71,38 +72,43 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Rifle Sections are created at veteran level 1, giving them improved stats.",
         Cost: 10000,
         Tier: 2,
+        PointValue: 100,
     },
 
     // -- Scout Car Upgrades --
     "scout_car_unlock": {
-        Name: "Scout Car Unlock",
-        Description: "Unlocks the Scout Car, allowing you to build and deploy them.",
+        Name: "Scout Car Deployment",
+        Description: "Allows the production and deployment of Scout Cars, which are fast and lightly armored vehicles.",
         Cost: 0,
         Tier: 1,
+        PointValue: 400,
     },
 
     // -- Combat Engineer Squad Upgrades --
     "combat_engineer_squad_unlock": {
-        Name: "Combat Engineer Squad Unlock",
-        Description: "Unlocks the Combat Engineer Squad, allowing you to build and deploy them.",
+        Name: "Combat Engineer Squad Deployment",
+        Description: "Allows the production and deployment of Combat Engineer Squads, which are specialized in combat engineering tasks.",
         Cost: 5000,
         Tier: 2,
+        PointValue: 300,
     },
 
     // -- Unit Perks --
     "light_armour": {
         Name: "Light Armour",
-        Description: "Equips all infantry units with light armour, increasing their durability.",
+        Description: "Equips all infantry units with light body armour, increasing their resistance to small arms fire.",
         Cost: 0,
         Tier: 1,
+        PointValue: 0,
     },
 
     // -- Perimeter Artillery Upgrades --
     "perimeter_artillery_unlock": {
-        Name: "Perimeter Artillery Unlock",
-        Description: "Unlocks the Perimeter Artillery ability, allowing you to call in artillery strikes.",
-        Cost: 1000,
+        Name: "Perimeter Artillery Deployment",
+        Description: "Allows the use of the Perimeter Artillery ability, enabling you to call in off-map artillery strikes.",
+        Cost: 0,
         Tier: 1,
+        PointValue: 0,
     },
 
     "perimeter_artillery_capacity_1": {
@@ -110,6 +116,7 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Adds 3 additional shells to the Perimeter Artillery ability.",
         Cost: 1000,
         Tier: 1,
+        PointValue: 100,
     },
 
     "perimeter_artillery_lethality_1": {
@@ -117,14 +124,16 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Increases the damage of the Perimeter Artillery ability.",
         Cost: 1000,
         Tier: 1,
+        PointValue: 100,
     },
 
     // -- Conflagration Bomb Upgrades --
     "conflagration_bomb_unlock": {
-        Name: "Conflagration Bomb Unlock",
-        Description: "Unlocks the Conflagration Bomb ability, allowing you to deploy massive fire bombs.",
+        Name: "Conflagration Bomb Deployment",
+        Description: "Allows the production and deployment of Conflagration Bombs, enabling you to deploy massive fire bombs.",
         Cost: 1000,
         Tier: 1,
+        PointValue: 0,
     },
 
     "conflagration_bomb_duration_1": {
@@ -132,6 +141,7 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Increases the duration of the fire left behind by the Conflagration Bomb ability.",
         Cost: 1000,
         Tier: 1,
+        PointValue: 100,
     },
 
 };
