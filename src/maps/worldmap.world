@@ -1,0 +1,20 @@
+{
+    "maps": [
+        {
+            "fileName": "map2.json",
+            "height": 1200,
+            "width": 1200,
+            "x": 0,
+            "y": 800
+        },
+        {
+            "fileName": "map1.json",
+            "height": 640,
+            "width": 640,
+            "x": 0,
+            "y": 2000
+        }
+    ],
+    "onlyShowAdjacentMaps": false,
+    "type": "world"
+}

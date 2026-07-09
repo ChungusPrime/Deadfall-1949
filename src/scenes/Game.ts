@@ -65,7 +65,7 @@ export class GameScene extends Phaser.Scene {
         'Chapel': 1915,
     };
 
-    public Buildings: { [id: string]: { Squads: Squad[], Health: number, Resources: any, Capacity: number, Sprite: Phaser.GameObjects.Sprite } } = {}
+    public Buildings: { [id: string]: { ID: string, Squads: Squad[], Health: number, Resources: any, Capacity: number, Sprite: Phaser.GameObjects.Sprite } } = {}
 
     constructor() {
         super({ key: 'Game' });
@@ -111,7 +111,7 @@ export class GameScene extends Phaser.Scene {
                                 }
                             }
                         });
-                    this.Buildings[object.properties[0].value] = { Squads: [], Health: 1000, Resources: {}, Capacity: 1, Sprite: building };
+                    this.Buildings[object.properties[0].value] = { ID: object.properties[0].value, Squads: [], Health: 1000, Resources: {}, Capacity: 1, Sprite: building };
                 });
             }
         });
@@ -232,7 +232,6 @@ export class GameScene extends Phaser.Scene {
             this.UI.updateTime();
         }
 
-
         // Handle combat between units
         const activeFriendlies = this.PlayerUnits.getChildren().filter(u => u.active) as Unit[];
         const activeEnemies = this.EnemyUnits.getChildren().filter(u => u.active) as Unit[];
@@ -248,7 +247,7 @@ export class GameScene extends Phaser.Scene {
                 if ( unit.active && unit.visible && unit.attackCooldown <= 0 ) {
                     const target = this.findTarget(unit, enemyTree);
                     if (target) {
-                        unit.attack(target);
+                        unit.attack(target, unit);
                     }
                 }
             });
@@ -257,10 +256,37 @@ export class GameScene extends Phaser.Scene {
                 if ( unit.active && unit.visible && unit.attackCooldown <= 0 ) {
                     const target = this.findTarget(unit, friendlyTree);
                     if (target) {
-                        unit.attack(target);
+                        unit.attack(target, unit);
                     }
                 }
             });
+
+            // make enemies move towards the nearest friendly unit if they are not in range
+            activeEnemies.forEach(unit => {
+                if ( unit.active && unit.visible ) {
+                    let sightRange = 128; // 128 pixels sight range
+                    const candidates = friendlyTree.search({
+                        minX: unit.x - sightRange, minY: unit.y - sightRange,
+                        maxX: unit.x + sightRange, maxY: unit.y + sightRange
+                    }) as { unit: Unit }[];
+                    const target = candidates.length > 0 ? candidates[0].unit : null;
+                    let distanceToTarget = target ? Phaser.Math.Distance.Between(unit.x, unit.y, target.x, target.y) : Infinity;
+                    if (target && distanceToTarget > unit.WeaponRange && unit.repathCooldown <= 0) {
+                        const endTile = this.map.getTileAtWorldXY(target.x, target.y, true);
+                        const startTile = this.map.getTileAtWorldXY(unit.x, unit.y, true);
+                        unit.repathCooldown = 1500;
+                        this.easystar.findPath(startTile.x, startTile.y, endTile.x, endTile.y, (path) => {
+                            if (path) {
+                                unit.move(path);
+                            }
+                        });
+                        this.easystar.calculate();
+                    }
+
+                }
+            });
+
+
         }
 
 

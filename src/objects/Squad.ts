@@ -12,7 +12,7 @@ export class Squad extends Phaser.GameObjects.Group {
     public marker: Phaser.GameObjects.Arc | null = null;
     public Hostile: boolean = false;
     public targetBuilding: string | null = null;
-    public inBuilding: boolean = false;
+    public inBuilding: string | null = null;
 
     constructor(scene: GameScene, x: number, y: number, type: string) {
 
@@ -103,9 +103,11 @@ export class Squad extends Phaser.GameObjects.Group {
     public leaveBuilding(buildingID: string): void {
         this.members.forEach((member) => {
             member.setVisible(true);
+            member.setPosition(this.scene.Buildings[buildingID].Sprite.getCenter().x, this.scene.Buildings[buildingID].Sprite.getCenter().y);
+            member.inBuilding = null;
         });
         this.setVisible(true);
-        this.inBuilding = false;
+        this.inBuilding = null;
         const index = this.scene.Buildings[buildingID].Squads.indexOf(this);
         if (index !== -1) {
             this.scene.Buildings[buildingID].Squads.splice(index, 1);
@@ -138,11 +140,12 @@ export class Squad extends Phaser.GameObjects.Group {
                             member.setVisible(false);
                             member.activeTween?.stop();
                             member.setPosition(this.scene.Buildings[this.targetBuilding].Sprite.getCenter().x, this.scene.Buildings[this.targetBuilding].Sprite.getCenter().y);
+                            member.inBuilding = this.targetBuilding;
                         });
                         this.setVisible(false);
                         this.scene.Buildings[this.targetBuilding].Squads.push(this);
+                        this.inBuilding = this.targetBuilding;
                         this.targetBuilding = null;
-                        this.inBuilding = true;
                     }
                 }
             }, 64);

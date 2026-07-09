@@ -18,6 +18,9 @@ export class Unit extends Phaser.GameObjects.Sprite {
     public WeaponRange: number = 0;
     public Hostile: boolean = false;
     public onDied: (() => void) | null = null;
+    public SightRange: number = 100;
+    public repathCooldown: number = 0;
+    public inBuilding: string | null = null;
 
     constructor(scene: GameScene, x: number, y: number, type: string) {
         super(scene, x, y, "TheRoguelikeAlpha", 0);
@@ -69,9 +72,11 @@ export class Unit extends Phaser.GameObjects.Sprite {
     public update( time: number, delta: number ): void {
         if (this.attackCooldown > 0)
             this.attackCooldown -= delta;
+        if (this.repathCooldown > 0)
+            this.repathCooldown -= delta;
     }
 
-    public attack(target: Unit): void {
+    public attack(target: Unit, origin: Unit): void {
         let ShotsPerAttack = Weapons[this.weapon].ShotsPerAttack || 1;
         let ShotDelay = Weapons[this.weapon].ShotDelay || 100;
         for (let i = 0; i < ShotsPerAttack; i++) {
@@ -79,13 +84,36 @@ export class Unit extends Phaser.GameObjects.Sprite {
                 if (target.active && target.visible && target.health > 0 && this.active && this.visible) {
                     console.log(`${this.Name} attacked ${target.Name} for ${Weapons[this.weapon].Damage} damage. Target health: ${target.health}`);
                     this.scene.sound.play(`shot${Phaser.Math.Between(1, 5)}`, { volume: 0.1 });
-                    target.health -= Weapons[this.weapon].Damage;
-                    if (target.health <= 0) 
-                        target.die();
+                    if ( target.inBuilding ) {
+                        let building = this.scene.Buildings[target.inBuilding];
+                        building.Health -= Weapons[this.weapon].Damage;
+                        if ( building.Health <= 0 ) {
+                            building.Sprite.destroy();
+                            building.Squads.forEach((squad) => {
+                                squad.leaveBuilding(building.ID);
+                            });
+                        }
+                    } else {
+                        target.health -= Weapons[this.weapon].Damage;
+                        if (target.health <= 0) 
+                            target.die();
+                    }
                 }
             });
         }
         this.attackCooldown = Weapons[this.weapon].Cooldown;
+
+        if ( this.Hostile ) {
+            let startTile = this.scene.map.getTileAtWorldXY(this.x, this.y, true);
+            let endTile = this.scene.map.getTileAtWorldXY(target.x, target.y, true);
+            this.scene.easystar.findPath(startTile.x, startTile.y, endTile.x, endTile.y, (path) => {
+            if (path) {
+                this.move(path);
+            }
+            });
+            this.scene.easystar.calculate();
+        }
+
     }
 
     public die(): void {

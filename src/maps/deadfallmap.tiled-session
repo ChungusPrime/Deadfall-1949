@@ -1,0 +1,61 @@
+{
+    "activeFile": "map2.json",
+    "expandedProjectPaths": [
+        "."
+    ],
+    "fileStates": {
+        "map1.json": {
+            "expandedObjectLayers": [
+                4
+            ],
+            "scale": 0.5,
+            "selectedLayer": 1,
+            "viewCenter": {
+                "x": 891,
+                "y": -153
+            }
+        },
+        "map1.json#The Ground v2-4": {
+            "scaleInDock": 1
+        },
+        "map1.json#The Ground v2-4 Alpha": {
+            "scaleInDock": 1
+        },
+        "map1.json#The Roguelike 1-15-16": {
+            "scaleInDock": 1
+        },
+        "map1.json#The Roguelike 1-15-16 Alpha": {
+            "scaleInDock": 5.5
+        },
+        "map2.json": {
+            "expandedObjectLayers": [
+                4
+            ],
+            "scale": 1,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 512.5,
+                "y": 656.5
+            }
+        },
+        "map2.json#The Ground v2-4": {
+            "scaleInDock": 1
+        },
+        "map2.json#The Roguelike 1-15-16": {
+            "scaleInDock": 5.5
+        }
+    },
+    "loadedWorlds": [
+        "D:/code/Deadfall1914/src/maps/worldmap.world"
+    ],
+    "openFiles": [
+        "map1.json",
+        "map2.json"
+    ],
+    "project": "deadfallmap.tiled-project",
+    "recentFiles": [
+        "map1.json",
+        "map2.json"
+    ],
+    "resizeMap.removeObjects": true
+}

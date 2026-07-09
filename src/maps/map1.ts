@@ -6,18 +6,17 @@ export default function map1 (scene: GameScene) {
     //let squad2 = scene.CreateFriendlySquad(430, 470, "command_squad");
     //squad2.enterBuilding("CommandBunker");
 
-    let enemy_squad1 = scene.CreateEnemySquad(376, 342, "engineer_squad");
+    let enemy_squad1 = scene.CreateEnemySquad(376, 342, "small_zombie_horde");
+    let enemy_squad2 = scene.CreateEnemySquad(400, 342, "small_zombie_horde");
+    let enemy_squad3 = scene.CreateEnemySquad(424, 342, "small_zombie_horde");
 
-    const startTile = scene.map.worldToTileXY(376, 342)!;
-    const endTile = scene.map.worldToTileXY(390, 350)!;
-
-    scene.easystar.findPath(startTile.x, startTile.y, endTile.x, endTile.y, (path) => {
+    /*scene.easystar.findPath(startTile.x, startTile.y, endTile.x, endTile.y, (path) => {
         if (path) {
             enemy_squad1.move(path);
         }
     });
 
-    scene.easystar.calculate();
+    scene.easystar.calculate();*/
 
     scene.Manpower = 20;
     scene.Materials = 200;
