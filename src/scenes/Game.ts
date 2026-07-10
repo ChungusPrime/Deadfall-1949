@@ -77,7 +77,13 @@ export class GameScene extends Phaser.Scene {
 
     create(): void {
 
-        this.map = this.make.tilemap({ key: 'map01' });
+        const g = this.make.graphics({ x: 0, y: 0 });
+        g.fillStyle(0xaa0000, 1);
+        g.fillRect(0, 0, 1, 1);
+        g.generateTexture('blood_particle', 1, 1);
+        g.destroy();
+
+        this.map = this.make.tilemap({ key: this.mapKey });
 
         const tilesets = [
             this.map.addTilesetImage('The Ground v2-4', 'TheGround')!,
@@ -264,7 +270,7 @@ export class GameScene extends Phaser.Scene {
             // make enemies move towards the nearest friendly unit if they are not in range
             activeEnemies.forEach(unit => {
                 if ( unit.active && unit.visible ) {
-                    let sightRange = 128; // 128 pixels sight range
+                    let sightRange = 96; // 128 pixels sight range
                     const candidates = friendlyTree.search({
                         minX: unit.x - sightRange, minY: unit.y - sightRange,
                         maxX: unit.x + sightRange, maxY: unit.y + sightRange

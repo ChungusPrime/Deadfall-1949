@@ -118,6 +118,20 @@ export class Unit extends Phaser.GameObjects.Sprite {
 
     public die(): void {
         this.activeTween?.stop();
+
+        const emitter = this.scene.add.particles(this.x, this.y, 'blood_particle', {
+            speed: { min: 10, max: 60 },
+            angle: { min: 0, max: 360 },
+            lifespan: { min: 200, max: 500 },
+            quantity: 12,
+            scale: { start: 1, end: 1 },
+            alpha: { start: 1, end: 0 },
+            gravityY: 80,
+            emitting: false,
+        });
+        emitter.explode(12);
+        this.scene.time.delayedCall(600, () => emitter.destroy());
+
         this.setActive(false).setVisible(false);
         if ( this.Hostile ) {
             this.scene.EnemyUnits.remove(this);

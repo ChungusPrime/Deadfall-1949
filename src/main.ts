@@ -22,3 +22,5 @@ const config: Phaser.Types.Core.GameConfig = {
 };
 
 new Phaser.Game(config);
+
+//.\tmxrasterizer "D:\code\Deadfall1914\src\maps\worldmap.world" "D:\code\Deadfall1914\src\maps\world_image.png"

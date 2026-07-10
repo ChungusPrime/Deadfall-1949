@@ -1,18 +1,55 @@
 {
-    "activeFile": "map2.json",
+    "Map/SizeTest": {
+        "height": 4300,
+        "width": 2
+    },
+    "activeFile": "map_outskirts_1.json",
     "expandedProjectPaths": [
         "."
     ],
     "fileStates": {
+        "C:/Program Files/Tiled/examples/desert.tmx": {
+            "scale": 0.9255078125,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 640.1890853838686,
+                "y": 640.1890853838686
+            }
+        },
+        "C:/Program Files/Tiled/examples/desert.tsx": {
+            "scaleInDock": 1
+        },
+        "C:/Program Files/Tiled/examples/isometric_grass_and_water.tmx": {
+            "scale": 1.19996875,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 799.6041563582385,
+                "y": 399.59373942029737
+            }
+        },
+        "C:/Program Files/Tiled/examples/isometric_grass_and_water.tmx#isometric_grass_and_water": {
+            "scaleInDock": 1
+        },
+        "C:/Program Files/Tiled/examples/sewers.tmx": {
+            "scale": 1.5,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 479,
+                "y": 321.6666666666667
+            }
+        },
+        "C:/Program Files/Tiled/examples/sewers.tmx#sewer_tileset": {
+            "scaleInDock": 1
+        },
         "map1.json": {
             "expandedObjectLayers": [
                 4
             ],
-            "scale": 0.5,
+            "scale": 0.75,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 891,
-                "y": -153
+                "x": 330,
+                "y": 124.66666666666674
             }
         },
         "map1.json#The Ground v2-4": {
@@ -25,17 +62,17 @@
             "scaleInDock": 1
         },
         "map1.json#The Roguelike 1-15-16 Alpha": {
-            "scaleInDock": 5.5
+            "scaleInDock": 0.5
         },
         "map2.json": {
             "expandedObjectLayers": [
                 4
             ],
-            "scale": 1,
-            "selectedLayer": 0,
+            "scale": 0.75,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 512.5,
-                "y": 656.5
+                "x": 419.33333333333337,
+                "y": 1143.3333333333333
             }
         },
         "map2.json#The Ground v2-4": {
@@ -43,19 +80,47 @@
         },
         "map2.json#The Roguelike 1-15-16": {
             "scaleInDock": 5.5
+        },
+        "map2.json#The Roguelike 1-15-16 Alpha": {
+            "scaleInDock": 1.5
+        },
+        "map_outskirts_1.json": {
+            "scale": 0.75,
+            "selectedLayer": 1,
+            "viewCenter": {
+                "x": -155.33333333333326,
+                "y": -56.66666666666663
+            }
+        },
+        "map_outskirts_1.json#The Roguelike 1-15-16": {
+            "scaleInDock": 4
+        },
+        "map_outskirts_1.json#The Roguelike 1-15-16 Alpha": {
+            "scaleInDock": 1
         }
     },
     "loadedWorlds": [
         "D:/code/Deadfall1914/src/maps/worldmap.world"
     ],
+    "map.height": 40,
+    "map.lastUsedFormat": "json",
+    "map.tileHeight": 16,
+    "map.tileWidth": 16,
+    "map.width": 40,
+    "mapScene.enableWorlds": true,
     "openFiles": [
         "map1.json",
-        "map2.json"
+        "map2.json",
+        "map_outskirts_1.json"
     ],
     "project": "deadfallmap.tiled-project",
     "recentFiles": [
         "map1.json",
-        "map2.json"
+        "map2.json",
+        "map_outskirts_1.json",
+        "C:/Program Files/Tiled/examples/isometric_grass_and_water.tmx",
+        "C:/Program Files/Tiled/examples/desert.tmx",
+        "C:/Program Files/Tiled/examples/sewers.tmx"
     ],
     "resizeMap.removeObjects": true
 }

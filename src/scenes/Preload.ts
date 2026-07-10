@@ -10,6 +10,12 @@ import Shot3 from '../audio/Bazooka Blast Close 003.wav';
 import Shot4 from '../audio/Bazooka Blast Close 004.wav';
 import Shot5 from '../audio/Bazooka Blast Close 005.wav';
 
+import WorldMap from '../maps/world_image.png';
+
+import Map1Image from '../maps/map1.png';
+import Map2Image from '../maps/map2.png';
+import MapOutskirts1Image from '../maps/map_outskirts_1.png';
+
 export default class Preload extends Phaser.Scene {
 
     constructor () {
@@ -21,7 +27,15 @@ export default class Preload extends Phaser.Scene {
         this.load.spritesheet('TheGroundAlpha', TheGroundAlpha, { frameWidth: 16, frameHeight: 16 });
         this.load.spritesheet('TheRoguelike', TheRoguelike, { frameWidth: 16, frameHeight: 16 });
         this.load.spritesheet('TheRoguelikeAlpha', TheRoguelikeAlpha, { frameWidth: 16, frameHeight: 16 });
-        this.load.tilemapTiledJSON('map01', Map01);
+        this.load.tilemapTiledJSON('Map_01', Map01);
+
+
+        // Map images
+        this.load.image('WorldMap', WorldMap);
+        this.load.image('Map1Image', Map1Image);
+        this.load.image('Map2Image', Map2Image);
+        this.load.image('MapOutskirts1Image', MapOutskirts1Image);
+
 
         this.load.audio('shot1', [Shot1]);
         this.load.audio('shot2', [Shot2]);
