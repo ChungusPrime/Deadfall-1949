@@ -59,4 +59,14 @@ type WeaponDefinition = {
     Description?: string;
 }
 
-
+type BasePlayerSaveDataType = {
+    Progress: {
+        [mapName: string]: {
+            completed: boolean;
+            completedHighestDifficulty: string; // changed from number to string to allow for difficulty levels like "Easy", "Medium", "Hard"
+        }
+    };
+    ResearchPoints: number;
+    ResearchUnlocked: string[];
+    AssignedResearch: string[];
+}

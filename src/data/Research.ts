@@ -15,7 +15,7 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Allows the production and deployment of Engineer Squads, which are skilled in construction and repair.",
         Cost: 0,
         Tier: 1,
-        PointValue: 150,
+        PointValue: 100,
     },
 
     "upgrade_engineer_squad_capacity_1": {
@@ -32,7 +32,7 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Allows the production and deployment of Rifle Sections, which are versatile infantry units.",
         Cost: 0,
         Tier: 1,
-        PointValue: 300,
+        PointValue: 200,
     },
 
     "rifle_section_size_1": {
@@ -81,7 +81,7 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Allows the production and deployment of Scout Cars, which are fast and lightly armored vehicles.",
         Cost: 0,
         Tier: 1,
-        PointValue: 400,
+        PointValue: 300,
     },
 
     // -- Combat Engineer Squad Upgrades --
@@ -99,7 +99,7 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Equips all infantry units with light body armour, increasing their resistance to small arms fire.",
         Cost: 0,
         Tier: 1,
-        PointValue: 0,
+        PointValue: 100,
     },
 
     // -- Perimeter Artillery Upgrades --
@@ -108,7 +108,7 @@ export const Research: Record<string, ResearchItem> = {
         Description: "Allows the use of the Perimeter Artillery ability, enabling you to call in off-map artillery strikes.",
         Cost: 0,
         Tier: 1,
-        PointValue: 0,
+        PointValue: 100,
     },
 
     "perimeter_artillery_capacity_1": {
@@ -143,6 +143,15 @@ export const Research: Record<string, ResearchItem> = {
         Tier: 1,
         PointValue: 100,
     },
+
+    // Buildings
+    "reinforce_position": {
+        Name: "Reinforce Position",
+        Description: "Add additional defensive stats to the current building.",
+        Cost: 0,
+        Tier: 1,
+        PointValue: 100,
+    }
 
 };
 

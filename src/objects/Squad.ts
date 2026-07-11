@@ -115,6 +115,13 @@ export class Squad extends Phaser.GameObjects.Group {
     }
 
     public onMemberDied(): void {
+
+        if ( this.leadUnit && !this.leadUnit.active ) {
+            // if the lead unit is dead, assign a new lead unit
+            const aliveMembers = this.members.filter(m => m.active);
+            this.leadUnit = aliveMembers.length > 0 ? aliveMembers[0] : null;
+        }
+
         if (this.members.every(m => !m.active)) {
             if (this.scene.selectedSquad === this) this.scene.selectedSquad = null;
             this.members.forEach(m => m.destroy());
@@ -136,20 +143,24 @@ export class Squad extends Phaser.GameObjects.Group {
                 if (finishedCount === this.members.length) {
                     this.isMoving = false;
                     if ( this.targetBuilding ) {
-                        this.members.forEach((member) => {
-                            member.setVisible(false);
-                            member.activeTween?.stop();
-                            member.setPosition(this.scene.Buildings[this.targetBuilding].Sprite.getCenter().x, this.scene.Buildings[this.targetBuilding].Sprite.getCenter().y);
-                            member.inBuilding = this.targetBuilding;
-                        });
-                        this.setVisible(false);
-                        this.scene.Buildings[this.targetBuilding].Squads.push(this);
-                        this.inBuilding = this.targetBuilding;
-                        this.targetBuilding = null;
+                        this.placeUnitsInBuilding(this.targetBuilding);
                     }
                 }
             }, 64);
         });
+    }
+
+    placeUnitsInBuilding(buildingID: string): void {
+        this.members.forEach((member) => {
+            member.setVisible(false);
+            member.activeTween?.stop();
+            member.setPosition(this.scene.Buildings[buildingID].Sprite.getCenter().x, this.scene.Buildings[buildingID].Sprite.getCenter().y);
+            member.inBuilding = buildingID;
+        });
+        this.setVisible(false);
+        this.scene.Buildings[buildingID].Squads.push(this);
+        this.inBuilding = buildingID;
+        this.targetBuilding = null;
     }
 
 }

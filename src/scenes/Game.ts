@@ -83,6 +83,8 @@ export class GameScene extends Phaser.Scene {
         g.generateTexture('blood_particle', 1, 1);
         g.destroy();
 
+        this.lights.enable().setAmbientColor(0xf5e5bc);
+
         this.map = this.make.tilemap({ key: this.mapKey });
 
         const tilesets = [
@@ -92,9 +94,9 @@ export class GameScene extends Phaser.Scene {
             this.map.addTilesetImage('The Roguelike 1-15-16 Alpha', 'TheRoguelikeAlpha')!,
         ];
 
-        this.map.createLayer('Ground', tilesets, 0, 0);
-        this.map.createLayer('Ground_Overlay', tilesets, 0, 0);
-        this.map.createLayer('Collision', tilesets, 0, 0)!.setCollisionByExclusion([-1]).setAlpha(0);
+        this.map.createLayer('Ground', tilesets, 0, 0).setLighting(true);
+        this.map.createLayer('Ground_Overlay', tilesets, 0, 0).setLighting(true);
+        this.map.createLayer('Collision', tilesets, 0, 0)!.setCollisionByExclusion([-1]).setAlpha(0).setLighting(true);
 
         this.map.objects.forEach((objectLayer) => {
             if ( objectLayer.name === 'Buildings' ) {
@@ -108,6 +110,7 @@ export class GameScene extends Phaser.Scene {
                         .setData('id', object.properties[0].value)
                         .setDepth(1)
                         .setInteractive({ useHandCursor: true })
+                        .setLighting(true)
                         .on('pointerdown', (pointer: Phaser.Input.Pointer) => {
                             if ( pointer.leftButtonDown() ) {
                                 this.SelectBuilding(object.properties[0].value);

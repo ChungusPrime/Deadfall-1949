@@ -2,10 +2,10 @@
     "maps": [
         {
             "fileName": "map2.json",
-            "height": 1280,
+            "height": 960,
             "width": 1280,
             "x": 252,
-            "y": 805
+            "y": 1125
         },
         {
             "fileName": "map1.json",

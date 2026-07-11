@@ -32,7 +32,8 @@ export class Unit extends Phaser.GameObjects.Sprite {
         this.health = unitData.Health;
         this.WeaponRange = Weapons[this.weapon].Range;
         this.setDisplaySize(6, 8);
-        this.setOrigin(0.5, 0.5);
+        this.setOrigin(0.5, 0.5).setLighting(true);
+        
         scene.add.existing(this);
         this.Name = Names[Math.floor(Math.random() * Names.length)];
     }

@@ -12,9 +12,9 @@ import Shot5 from '../audio/Bazooka Blast Close 005.wav';
 
 import WorldMap from '../maps/world_image.png';
 
-import Map1Image from '../maps/map1.png';
-import Map2Image from '../maps/map2.png';
-import MapOutskirts1Image from '../maps/map_outskirts_1.png';
+import Map1Image from '../maps/map1-export.png';
+import Map2Image from '../maps/map2-export.png';
+import MapOutskirts1Image from '../maps/map_outskirts_1-export.png';
 
 export default class Preload extends Phaser.Scene {
 
@@ -28,7 +28,6 @@ export default class Preload extends Phaser.Scene {
         this.load.spritesheet('TheRoguelike', TheRoguelike, { frameWidth: 16, frameHeight: 16 });
         this.load.spritesheet('TheRoguelikeAlpha', TheRoguelikeAlpha, { frameWidth: 16, frameHeight: 16 });
         this.load.tilemapTiledJSON('Map_01', Map01);
-
 
         // Map images
         this.load.image('WorldMap', WorldMap);

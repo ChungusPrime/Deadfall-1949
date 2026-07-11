@@ -45,11 +45,11 @@
             "expandedObjectLayers": [
                 4
             ],
-            "scale": 0.75,
-            "selectedLayer": 1,
+            "scale": 2,
+            "selectedLayer": 0,
             "viewCenter": {
-                "x": 330,
-                "y": 124.66666666666674
+                "x": 400.25,
+                "y": 312.75
             }
         },
         "map1.json#The Ground v2-4": {
@@ -59,10 +59,10 @@
             "scaleInDock": 1
         },
         "map1.json#The Roguelike 1-15-16": {
-            "scaleInDock": 1
+            "scaleInDock": 5.5
         },
         "map1.json#The Roguelike 1-15-16 Alpha": {
-            "scaleInDock": 0.5
+            "scaleInDock": 3
         },
         "map2.json": {
             "expandedObjectLayers": [
@@ -71,8 +71,8 @@
             "scale": 0.75,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 419.33333333333337,
-                "y": 1143.3333333333333
+                "x": 995.3333333333331,
+                "y": 836.6666666666665
             }
         },
         "map2.json#The Ground v2-4": {
@@ -88,8 +88,8 @@
             "scale": 0.75,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": -155.33333333333326,
-                "y": -56.66666666666663
+                "x": 402,
+                "y": 44.66666666666674
             }
         },
         "map_outskirts_1.json#The Roguelike 1-15-16": {
