@@ -1,5 +1,39 @@
 export const Research: Record<string, ResearchItem> = {
 
+    // -- Command Squad Upgrades --
+    "command_squad_unlock": {
+        Name: "Command Squad Deployment",
+        Description: "Your primary squad, the Command Squad is essential for leading your forces and coordinating operations. If your Command squad is killed, you will fail the mission.",
+        Cost: 0,
+        Tier: 1,
+        PointValue: 0,
+        RelatedSquad: "command_squad",
+        TreePosition: { x: 0, y: 0 },
+        Prerequisites: [],
+    },
+
+    "upgrade_command_communications_upgrade": {
+        Name: "Command Squad Comms. Officer",
+        Description: "Adds a Radio Operator to the Command Squad, allowing the Command Squad to use abilities when stationed in a Comms Relay.",
+        Cost: 10000,
+        Tier: 1,
+        PointValue: 100,
+        RelatedSquad: "command_squad",
+        Prerequisites: ['command_squad_unlock'],
+        TreePosition: { x: 0, y: 48 },
+    },
+
+    "upgrade_command_squad_capacity_1": {
+        Name: "Command Squad Upgrade 1",
+        Description: "Adds a Medic to the Command Squad, passively healing this squad over time.",
+        Cost: 800,
+        Tier: 1,
+        PointValue: 50,
+        RelatedSquad: "command_squad",
+        Prerequisites: ['upgrade_command_communications_upgrade'],
+        TreePosition: { x: -48, y: 48 },
+    },
+
     // -- Pathfinder Squad Upgrades --
     "pathfinder_squad_unlock": {
         Name: "Pathfinder Squad Deployment",
@@ -7,12 +41,37 @@ export const Research: Record<string, ResearchItem> = {
         Cost: 0,
         Tier: 1,
         PointValue: 100,
+        RelatedSquad: "pathfinder_squad",
+        TreePosition: { x: 0, y: -48 },
+        Prerequisites: ['command_squad_unlock'],
     },
 
-    // -- Engineer Squad Upgrades --
+    "upgrade_pathfinder_squad_capacity_1": {
+        Name: "Pathfinder Squad Upgrade 1",
+        Description: "Upgrades the Pathfinder Squad with an additional Pathfinder.",
+        Cost: 800,
+        Tier: 1,
+        PointValue: 50,
+        RelatedSquad: "pathfinder_squad",
+        Prerequisites: ['pathfinder_squad_unlock'],
+        TreePosition: { x: 48, y: -48 },
+    },
+
+    "pathfinder_forward_deployment": {
+        Name: "Pathfinder Forward Deployment",
+        Description: "Start each mission with a free Pathfinder Squad already deployed near your command bunker.",
+        Cost: 1200,
+        Tier: 1,
+        PointValue: 75,
+        RelatedSquad: "pathfinder_squad",
+        Prerequisites: ['pathfinder_squad_unlock'],
+        TreePosition: { x: -48, y: -48 },
+    },
+
+    // -- Combat Engineer Squad Upgrades --
     "engineer_squad_unlock": {
-        Name: "Engineer Squad Deployment",
-        Description: "Allows the production and deployment of Engineer Squads, which are skilled in construction and repair.",
+        Name: "Combat Engineer Squad Deployment",
+        Description: "Allows the production and deployment of Combat Engineers, which are skilled in construction and repair.",
         Cost: 0,
         Tier: 1,
         PointValue: 100,
@@ -144,11 +203,27 @@ export const Research: Record<string, ResearchItem> = {
         PointValue: 100,
     },
 
-    // Buildings
+    // Buildings Upgrades
     "reinforce_position": {
         Name: "Reinforce Position",
-        Description: "Add additional defensive stats to the current building.",
+        Description: "Adds additional defensive stats to the current building.",
         Cost: 0,
+        Tier: 1,
+        PointValue: 100,
+    },
+
+    "machinegun_nest": {
+        Name: "Machinegun Nest",
+        Description: "Adds a light machinegun nest to the current building, allowing it to fire at enemies while a friendly unit is inside.",
+        Cost: 8000,
+        Tier: 1,
+        PointValue: 100,
+    },
+
+    "expansion": {
+        Name: "Expansion",
+        Description: "Allows an additional Squad to be stationed in the target building.",
+        Cost: 8000,
         Tier: 1,
         PointValue: 100,
     }

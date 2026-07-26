@@ -1,100 +1,113 @@
 export const Player_Squads: Record<string, SquadDefinition> = {
 
+    // Infantry Squads
     "command_squad": {
         Name: "Command Squad",
-        BaseUnits: ['captain', 'sergeant', 'radio_operator', 'veteran_rifleman', 'veteran_rifleman'],
+        BaseUnits: ['captain', 'veteran_rifleman', 'veteran_rifleman'],
         Type: "Infantry",
-        MoveSpeed: 20,
-        ScavengingSkill: 15,
-        BuildingSkill: 10
+        MoveSpeed: 8,
+        ScavengingSkill: 5,
+        BuildingSkill: 15,
+        ProductionSkill: 20,
     },
 
-    "engineer_squad": {
-        Name: "Engineer Squad",
-        BaseUnits: ['engineer', 'engineer', 'engineer', 'engineer'],
+    "combat_engineer_squad": {
+        Name: "Combat Engineer Squad",
+        BaseUnits: ['lead_engineer', 'engineer', 'engineer', 'engineer'],
         Type: "Infantry",
-        MoveSpeed: 20,
+        MoveSpeed: 8,
         ScavengingSkill: 15,
-        BuildingSkill: 50
+        BuildingSkill: 50,
+        ProductionSkill: 20,
+        DeploymentTime: 1000 * 60,
     },
 
     "pathfinder_squad": {
         Name: "Pathfinder Squad",
         BaseUnits: ['pathfinder_sergeant', 'pathfinder', 'pathfinder'],
         Type: "Infantry",
-        MoveSpeed: 30,
+        MoveSpeed: 12,
         ScavengingSkill: 50,
-        BuildingSkill: 10
-    },
-
-    "combat_engineer": {
-        Name: "Combat Engineer Squad",
-        BaseUnits: ['combat_engineer', 'combat_engineer', 'combat_engineer'],
-        Type: "Infantry",
-        MoveSpeed: 25,
+        BuildingSkill: 10,
+        ProductionSkill: 20,
+        DeploymentTime: 1000 * 50,
     },
 
     "rifle_squad": {
         Name: "Rifle Section",
         BaseUnits: ['sergeant', 'rifleman', 'rifleman', 'rifleman', 'rifleman', 'rifleman'],
         Type: "Infantry",
-        MoveSpeed: 25,
+        MoveSpeed: 10,
+        ScavengingSkill: 20,
+        BuildingSkill: 10,
+        ProductionSkill: 20,
+        DeploymentTime: 1000 * 75,
     },
 
-    "shotgunner": {
-        Name: "Shotgunner Squad",
-        BaseUnits: ['sergeant', 'shotgunner', 'shotgunner', 'shotgunner'],
+    "radio_squad": {
+        Name: "Communications Squad",
+        BaseUnits: ['radio_operator', 'rifleman', 'rifleman'],
         Type: "Infantry",
-        MoveSpeed: 35,
+        MoveSpeed: 8,
+        ScavengingSkill: 10,
+        BuildingSkill: 15,
+        ProductionSkill: 5,
+        DeploymentTime: 1000 * 90,
+    },
+
+    "raider_unit": {
+        Name: "Raider Unit",
+        BaseUnits: ['sergeant', 'shotgunner', 'assault', 'assault'],
+        Type: "Infantry",
+        MoveSpeed: 14,
+        ScavengingSkill: 20,
+        BuildingSkill: 10,
+        ProductionSkill: 20,
+        DeploymentTime: 1000 * 80,
     },
 
     "flamer": {
-        Name: "Flamer Squad",
-        BaseUnits: ['sergeant', 'flamer', 'flamer'],
+        Name: "Sterilisation Squad",
+        BaseUnits: ['flamer', 'flamer', 'flamer'],
         Type: "Infantry",
-        MoveSpeed: 20,
-    },
-
-    "sterilser": {
-        Name: "Sterilser Squad",
-        BaseUnits: ['sergeant', 'sterilser', 'sterilser'],
-        Type: "Infantry",
-        MoveSpeed: 20,
+        MoveSpeed: 14,
+        ScavengingSkill: 20,
+        BuildingSkill: 10,
+        ProductionSkill: 20,
+        DeploymentTime: 1000 * 80,
     },
 
     "sniper": {
-        Name: "Sniper Squad",
-        BaseUnits: ['spotter', 'sniper'],
+        Name: "Sniper Team",
+        BaseUnits: ['sniper', 'spotter'],
         Type: "Infantry",
-        MoveSpeed: 15,
+        MoveSpeed: 9,
+        ScavengingSkill: 15,
+        BuildingSkill: 15,
+        ProductionSkill: 5,
+        DeploymentTime: 1000 * 90,
     },
 
     "medic": {
-        Name: "Fast Aid Team",
+        Name: "Medical Aid Team",
         BaseUnits: ['medic', 'medic', 'rifleman', 'rifleman'],
         Type: "Infantry",
         MoveSpeed: 30,
-    },
-
-    "assault": {
-        Name: "Assault Squad",
-        BaseUnits: ['sergeant', 'assault', 'assault', 'assault'],
-        Type: "Infantry",
-        MoveSpeed: 30,
+        ScavengingSkill: 20,
+        BuildingSkill: 10,
+        ProductionSkill: 20,
+        DeploymentTime: 1000 * 80,
     },
 
     "machine_gunner": {
-        Name: "Machine Gunner Squad",
+        Name: "Machine Gun Team",
         BaseUnits: ['machine_gun', 'gunner', 'loader', 'rifleman'],
         Type: "Infantry",
         MoveSpeed: 20,
-    },
-
-    "artillery": {
-        Name: "Artillery Squad",
-        BaseUnits: ['field_gun', 'spotter', 'loader', 'rifleman'],
-        Type: "Artillery",
-        MoveSpeed: 10,
+        ScavengingSkill: 20,
+        BuildingSkill: 10,
+        ProductionSkill: 20,
+        DeploymentTime: 1000 * 120,
     },
 
     "anti_tank": {
@@ -102,34 +115,52 @@ export const Player_Squads: Record<string, SquadDefinition> = {
         BaseUnits: ['sergeant', 'anti_tank', 'anti_tank', 'rifleman'],
         Type: "Infantry",
         MoveSpeed: 25,
+        ScavengingSkill: 20,
+        BuildingSkill: 10,
+        ProductionSkill: 20,
+        DeploymentTime: 1000 * 120,
     },
 
-    "mortar": {
-        Name: "Mortar Squad",
-        BaseUnits: ['mortar', 'loader', 'spotter', 'rifleman'],
+    // Artillery
+    "artillery": {
+        Name: "95mm Heavy Anti-Tank Team",
+        BaseUnits: ['at_cannon_gunner', 'spotter', 'loader'],
         Type: "Artillery",
         MoveSpeed: 10,
+        DeploymentTime: 1000 * 150,
     },
 
-    "field_battery": {
-        Name: "Field Battery",
-        BaseUnits: ['field_gun', 'spotter', 'loader', 'rifleman'],
+    "mortar_team": {
+        Name: "88mm Mortar Team",
+        BaseUnits: ['mortar_gunner', 'spotter', 'loader'],
         Type: "Artillery",
         MoveSpeed: 10,
+        DeploymentTime: 1000 * 140,
     },
 
-    "heavy_weapons": {
-        Name: "Heavy Weapons Team",
-        BaseUnits: ['heavy_machine_gun', 'gunner', 'loader', 'rifleman'],
-        Type: "Infantry",
-        MoveSpeed: 20,
+    "rocket_battery": {
+        Name: "120mm Rocket Battery",
+        BaseUnits: ['rocket_launcher_gunner', 'spotter', 'loader'],
+        Type: "Artillery",
+        MoveSpeed: 10,
+        DeploymentTime: 1000 * 135,
     },
 
+    "heavy_machinegun_team": {
+        Name: "12.7mm Heavy Machine Gun Team",
+        BaseUnits: ['heavy_machine_gun_gunner', 'gunner', 'spotter', 'loader'],
+        Type: "Artillery",
+        MoveSpeed: 10,
+        DeploymentTime: 1000 * 135,
+    },
+
+    // Vehicle Squads
     "land_raider": {
         Name: "Land Raider",
         BaseUnits: ['land_raider'],
         Type: "Vehicle",
         MoveSpeed: 15,
+        DeploymentTime: 1000 * 360,
     },
 
     "scout_car": {
@@ -137,6 +168,7 @@ export const Player_Squads: Record<string, SquadDefinition> = {
         BaseUnits: ['scout_car'],
         Type: "Vehicle",
         MoveSpeed: 25,
+        DeploymentTime: 1000 * 200,
     },
 
     "light_tank": {
@@ -144,6 +176,7 @@ export const Player_Squads: Record<string, SquadDefinition> = {
         BaseUnits: ['light_tank'],
         Type: "Vehicle",
         MoveSpeed: 20,
+        DeploymentTime: 1000 * 250,
     },
 
     "assault_tank": {
@@ -151,6 +184,7 @@ export const Player_Squads: Record<string, SquadDefinition> = {
         BaseUnits: ['assault_tank'],
         Type: "Vehicle",
         MoveSpeed: 15,
+        DeploymentTime: 1000 * 300,
     },
 };
 

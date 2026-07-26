@@ -1,9 +1,29 @@
 export const Player_Units: Record<string, UnitDefinition> = {
 
+    "captain": {
+        Name: "Captain",
+        Health: 150,
+        Weapon: ["revolver"],
+        Melee_Resistance: 10,
+        Ranged_Resistance: 15,
+        Explosive_Resistance: 20,
+        Weapon_Skill: 50,
+    },
+
+    "lead_engineer": {
+        Name: "Lead Engineer",
+        Health: 60,
+        Weapon: ["submachine_gun"],
+        Melee_Resistance: 5,
+        Ranged_Resistance: 5,
+        Explosive_Resistance: 20,
+        Weapon_Skill: 20,
+    },
+
     "engineer": {
         Name: "Engineer",
         Health: 60,
-        Weapon: "pistol",
+        Weapon: ["pistol"],
         Melee_Resistance: 5,
         Ranged_Resistance: 5,
         Explosive_Resistance: 20,
@@ -13,7 +33,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "pathfinder": {
         Name: "Pathfinder",
         Health: 80,
-        Weapon: "bolt_action_rifle",
+        Weapon: ["bolt_action_rifle"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -23,7 +43,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "pathfinder_sergeant": {
         Name: "Pathfinder Sergeant",
         Health: 100,
-        Weapon: "submachine_gun",
+        Weapon: ["submachine_gun"],
         Melee_Resistance: 10,
         Ranged_Resistance: 15,
         Explosive_Resistance: 20,
@@ -36,7 +56,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Melee_Resistance: 10,
         Ranged_Resistance: 15,
         Explosive_Resistance: 20,
-        Weapon: "submachine_gun",
+        Weapon: ["submachine_gun"],
         Weapon_Skill: 30,
     },
 
@@ -46,14 +66,24 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
-        Weapon: "bolt_action_rifle",
+        Weapon: ["bolt_action_rifle"],
         Weapon_Skill: 40,
+    },
+
+    "veteran_rifleman": {
+        Name: "Veteran Rifleman",
+        Health: 120,
+        Melee_Resistance: 10,
+        Ranged_Resistance: 15,
+        Explosive_Resistance: 20,
+        Weapon: ["semi_automatic_rifle"],
+        Weapon_Skill: 60,
     },
 
     "sergeant": {
         Name: "Sergeant",
         Health: 120,
-        Weapon: "auto_gun",
+        Weapon: ["auto_gun"],
         Melee_Resistance: 10,
         Ranged_Resistance: 15,
         Explosive_Resistance: 20,
@@ -63,7 +93,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "raider": {
         Name: "Raider",
         Health: 100,
-        Weapon: "trenchgun",
+        Weapon: ["trenchgun"],
         Melee_Resistance: 25,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -76,14 +106,14 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
-        Weapon: "flame_thrower",
+        Weapon: ["flame_thrower"],
         Weapon_Skill: 30,
     },
 
     "sterilser": {
         Name: "Sterilser",
         Health: 100,
-        Weapon: "chemical_thrower",
+        Weapon: ["chemical_thrower"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -93,7 +123,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "radio_operator": {
         Name: "Radio Operator",
         Health: 100,
-        Weapon: "bolt_action_rifle",
+        Weapon: ["bolt_action_rifle"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -103,7 +133,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "sniper": {
         Name: "Sniper",
         Health: 80,
-        Weapon: "sniper_rifle",
+        Weapon: ["sniper_rifle"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -113,7 +143,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "spotter": {
         Name: "Spotter",
         Health: 80,
-        Weapon: "submachine_gun",
+        Weapon: ["submachine_gun"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -123,7 +153,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "medic": {
         Name: "Medic",
         Health: 100,
-        Weapon: "pistol",
+        Weapon: ["pistol"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -133,7 +163,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "assault": {
         Name: "Assault",
         Health: 100,
-        Weapon: "submachine_gun",
+        Weapon: ["submachine_gun"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -143,7 +173,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "machine_gunner": {
         Name: "Machine Gunner",
         Health: 120,
-        Weapon: "machine_gun",
+        Weapon: ["machine_gun"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -153,7 +183,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "howitzer": {
         Name: "Howitzer",
         Health: 200,
-        Weapon: "howitzer",
+        Weapon: ["howitzer"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -163,7 +193,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "loader": {
         Name: "Loader",
         Health: 100,
-        Weapon: "pistol",
+        Weapon: ["pistol"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -173,7 +203,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "gunner": {
         Name: "Gunner",
         Health: 100,
-        Weapon: "pistol",
+        Weapon: ["pistol"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -183,57 +213,57 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "anti_tank": {
         Name: "Anti-Tank",
         Health: 100,
-        Weapon: "anti_tank_rifle",
+        Weapon: ["anti_tank_rifle"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
         Weapon_Skill: 30,
     },
 
-    "mortar": {
-        Name: "Mortar",
-        Health: 200,
-        Weapon: "mortar",
-        Melee_Resistance: 5,
-        Ranged_Resistance: 10,
-        Explosive_Resistance: 15,
-        Weapon_Skill: 20,
-    },
-
     "commander": {
         Name: "Commander",
         Health: 150,
-        Weapon: "pistol",
+        Weapon: ["pistol"],
         Melee_Resistance: 10,
         Ranged_Resistance: 15,
         Explosive_Resistance: 20,
         Weapon_Skill: 50,
     },
 
-    "veteran_rifleman": {
-        Name: "Veteran Rifleman",
-        Health: 120,
-        Weapon: "bolt_action_rifle",
-        Melee_Resistance: 10,
-        Ranged_Resistance: 15,
-        Explosive_Resistance: 20,
-        Weapon_Skill: 60,
-    },
-
-    "field_battery": {
-        Name: "Field Battery",
+    "at_cannon_gunner": {
+        Name: "Gunner (AT Cannon)",
         Health: 200,
-        Weapon: "field_gun",
+        Weapon: ["anti_tank_cannon"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
         Weapon_Skill: 20,
     },
 
-    "heavy_machine_gun": {
-        Name: "Heavy Machine Gun",
+    "mortar_gunner": {
+        Name: "Gunner (Mortar)",
         Health: 200,
-        Weapon: "heavy_machine_gun",
+        Weapon: ["mortar"],
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 20,
+    },
+
+    "rocket_launcher_gunner": {
+        Name: "Gunner (Rocket Launcher)",
+        Health: 200,
+        Weapon: ["rocket_launcher"],
+        Melee_Resistance: 5,
+        Ranged_Resistance: 10,
+        Explosive_Resistance: 15,
+        Weapon_Skill: 20,
+    },
+
+    "heavy_machine_gun_gunner": {
+        Name: "Gunner (Heavy Machine Gun)",
+        Health: 200,
+        Weapon: ["heavy_machine_gun"],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -243,7 +273,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "land_raider": {
         Name: "Land Raider",
         Health: 300,
-        Weapon: "cannon",
+        Weapon: ["120mm_cannon", "machine_gun", "machine_gun", "machine_gun", "machine_gun"],
         Melee_Resistance: 10,
         Ranged_Resistance: 15,
         Explosive_Resistance: 20,
@@ -253,7 +283,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "scout_car": {
         Name: "Scout Car",
         Health: 200,
-        Weapon: "autocannon",
+        Weapon: ['20mm_autocannon', 'machine_gun'],
         Melee_Resistance: 5,
         Ranged_Resistance: 10,
         Explosive_Resistance: 15,
@@ -263,7 +293,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "light_tank": {
         Name: "Light Tank",
         Health: 250,
-        Weapon: "autocannon",
+        Weapon: ["75mm_cannon", "machine_gun"],
         Melee_Resistance: 10,
         Ranged_Resistance: 15,
         Explosive_Resistance: 20,
@@ -273,7 +303,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
     "assault_tank": {
         Name: "Assault Tank",
         Health: 300,
-        Weapon: "heavy_cannon",
+        Weapon: ["40mm_autocannon", "machine_gun", "machine_gun"],
         Melee_Resistance: 10,
         Ranged_Resistance: 15,
         Explosive_Resistance: 20,

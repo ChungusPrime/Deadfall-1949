@@ -23,7 +23,11 @@ module.exports = {
                 include: path.resolve(__dirname, 'maps'),
             },
             {
-                test: /\.(wav|mp3)$/i,
+                test: /\.world$/,
+                type: 'json',
+            },
+            {
+                test: /\.(wav|mp3|ttf)$/i,
                 type: 'asset/resource',
             },
         ],
@@ -36,7 +40,7 @@ module.exports = {
             Phaser: 'phaser',
         }),
         new HtmlWebpackPlugin({
-            title: 'Deadfall 1914',
+            title: 'Deadfall 1949',
             filename: './index.html',
             template: './src/index.ejs',
         }),

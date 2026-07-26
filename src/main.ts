@@ -9,8 +9,9 @@ const config: Phaser.Types.Core.GameConfig = {
     width: 1280,
     height: 720,
     backgroundColor: '#000000',
-    pixelArt: true,
+    pixelArt: false,
     disableContextMenu: true,
+    antialias: true,
     physics: {
         default: 'arcade',
         arcade: {
@@ -23,4 +24,4 @@ const config: Phaser.Types.Core.GameConfig = {
 
 new Phaser.Game(config);
 
-//.\tmxrasterizer "D:\code\Deadfall1914\src\maps\worldmap.world" "D:\code\Deadfall1914\src\maps\world_image.png"
+//.\tmxrasterizer "D:\code\Deadfall1949\src\maps\worldmap.world" "D:\code\Deadfall1949\src\maps\world_image.png"

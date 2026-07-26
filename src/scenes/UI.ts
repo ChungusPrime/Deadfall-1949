@@ -21,6 +21,14 @@ export class UIScene extends Phaser.Scene {
         this.add.text(30, 90, 'Food: 0', { fontSize: '16px', color: '#ffffff' }).setOrigin(0, 0).setName('FoodText');
         this.add.sprite(10, 110, 'TheRoguelikeAlpha', 4086).setOrigin(0).setDisplaySize(16, 16);
         this.add.text(30, 110, 'Medicine: 0', { fontSize: '16px', color: '#ffffff' }).setOrigin(0, 0).setName('MedicineText');
+
+        // Create Objectives UI
+        this.add.rectangle(this.scale.width, 0, 200, 250, 0x000000, 0.5).setOrigin(1, 0);
+        Object.keys(this.gameScene.Objectives).forEach((key, index) => {
+            const objective = this.gameScene.Objectives[key];
+            const objectiveText = this.add.text(this.scale.width, 0 + index * 20, `${objective.Description} - 0/100`, { fontSize: '16px', color: '#ffffff' }).setOrigin(1, 0).setName(`ObjectiveText_${objective.ID}`);
+        });
+
         this.updateTime();
         this.updateResources();
     }

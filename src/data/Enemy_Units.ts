@@ -1,8 +1,8 @@
-export const Enemy_Units: Record<string, UnitDefinition> = {
+const Enemy_Units: Record<string, UnitDefinition> = {
     "zombie": {
         Name: "Zombie",
         Health: 10,
-        Weapon: "zombie_claw",
+        Weapon: ["zombie_claw"],
         Melee_Resistance: 5,
         Ranged_Resistance: 5,
         Explosive_Resistance: 5,

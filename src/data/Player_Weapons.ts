@@ -3,10 +3,11 @@ export const PlayerWeapons: Record<string, WeaponDefinition> = {
     "pistol": {
         Name: "P14-f Repeater Pistol",
         Damage: 15,
-        Range: 16 * 3,
-        Cooldown: 1100,
+        Range: 16 * 4,
+        Cooldown: 2000,
         ShotsPerAttack: 1,
         Description: "A reliable sidearm, only effective at close range for self defense.",
+        SoundKeys: ['PistolShot1', 'PistolShot2', 'PistolShot3', 'PistolShot4', 'PistolShot5'],
     },
 
     "revolver": {
@@ -16,16 +17,18 @@ export const PlayerWeapons: Record<string, WeaponDefinition> = {
         Cooldown: 1500,
         ShotsPerAttack: 1,
         Description: "A powerful single-action revolver, capable of taking down enemies with a single shot.",
+        SoundKeys: ['PistolShot1', 'PistolShot2', 'PistolShot3', 'PistolShot4', 'PistolShot5'],
     },
 
     "submachine_gun": {
         Name: "SMG-15 Submachine Gun",
-        Damage: 20,
+        Damage: 5,
         Range: 16 * 4,
         Cooldown: 2000,
-        ShotsPerAttack: 4,
+        ShotsPerAttack: 3,
         ShotDelay: 100,
         Description: "A compact and versatile submachine gun, effective at close to medium range.",
+        SoundKeys: ['SMGShot1', 'SMGShot2', 'SMGShot3', 'SMGShot4', 'SMGShot5'],
     },
 
     "heavy_submachine_gun": {
@@ -41,8 +44,8 @@ export const PlayerWeapons: Record<string, WeaponDefinition> = {
     "bolt_action_rifle": {
         Name: "Acar-Pattern Bolt-Action Rifle",
         Damage: 30,
-        Range: 16 * 8,
-        Cooldown: 2500,
+        Range: 16 * 7,
+        Cooldown: 2000,
         ShotsPerAttack: 1,
         Description: "A reliable bolt-action rifle, effective at long range but slow to fire.",
     },
@@ -51,7 +54,7 @@ export const PlayerWeapons: Record<string, WeaponDefinition> = {
         Name: "ML-1 Grenade Launcher",
         Damage: 50,
         Range: 16 * 6,
-        Cooldown: 30,
+        Cooldown: 3000,
         ShotsPerAttack: 1,
         DamageRadius: 16,
         Description: "A grenade launcher capable of dealing area damage, effective against small groups of enemies.",
@@ -68,7 +71,7 @@ export const PlayerWeapons: Record<string, WeaponDefinition> = {
     },
 
     "semi_automatic_rifle": {
-        Name: "Brotters Self-Loading Rifle",
+        Name: "Self-Loading Rifle",
         Damage: 25,
         Range: 16 * 6,
         Cooldown: 800,
@@ -97,25 +100,84 @@ export const PlayerWeapons: Record<string, WeaponDefinition> = {
         Description: "A pump-action shotgun, devastating at close range but ineffective at longer distances.",
     },
 
-    "barrage_gun": {
-        Name: "Retributor Barrage Gun",
+    "anti_tank_cannon": {
+        Name: "AT-1 Anti-Tank Cannon",
+        Damage: 100,
+        Range: 16 * 12,
+        Cooldown: 6000,
+        ShotsPerAttack: 1,
+        Description: "A powerful anti-tank cannon, capable of dealing massive damage to armored vehicles, but slow to reload.",
+    },
+
+    "mortar": {
+        Name: "88mm Mortar",
+        Damage: 75,
+        Range: 16 * 12,
+        Cooldown: 5000,
+        ShotsPerAttack: 1,
+        DamageRadius: 32,
+        Description: "A mortar capable of lobbing explosive shells over obstacles, effective against groups of enemies.",
+    },
+
+    "rocket_launcher": {
+        Name: "R-1 Rocket Launcher",
         Damage: 100,
         Range: 16 * 12,
         Cooldown: 8000,
         ShotsPerAttack: 6,
         ShotDelay: 200,
-        DamageRadius: 16,
-        Description: "A heavy field gun, capable of dealing massive damage to a wide area, but slow to reload.",
+        DamageRadius: 32,
+        Description: "A heavy rocket launcher, capable of dealing massive damage to a wide area, but slow to reload.",
     },
 
-    "howitzer": {
-        Name: "K4-m 120mm Howitzer",
+    "heavy_machine_gun": {
+        Name: "HMG-1 Heavy Machine Gun",
+        Damage: 50,
+        Range: 16 * 8,
+        Cooldown: 1000,
+        ShotsPerAttack: 5,
+        ShotDelay: 100,
+        Description: "A heavy machine gun, capable of sustained fire at long range, but slow to move and set up.",
+    },
+
+    "120mm_cannon": {
+        Name: "120mm Field Cannon",
+        Damage: 150,
+        Range: 16 * 14,
+        Cooldown: 10000,
+        ShotsPerAttack: 1,
+        DamageRadius: 48,
+        Description: "A powerful field cannon, capable of dealing massive damage to a wide area, but slow to reload and set up.",
+    },
+
+    "20mm_autocannon": {
+        Name: "20mm Autocannon",
+        Damage: 75,
+        Range: 16 * 10,
+        Cooldown: 2000,
+        ShotsPerAttack: 3,
+        ShotDelay: 150,
+        Description: "A rapid-firing autocannon, effective against lightly armored vehicles and infantry.",
+    },
+
+    "75mm_cannon": {
+        Name: "75mm Field Cannon",
         Damage: 100,
         Range: 16 * 12,
         Cooldown: 8000,
         ShotsPerAttack: 1,
-        DamageRadius: 64,
-        Description: "A powerful howitzer, capable of dealing massive damage to a wide area, but slow to reload.",
+        DamageRadius: 32,
+        Description: "A versatile field cannon, capable of dealing significant damage to both infantry and vehicles.",
+    },
+
+    "40mm_autocannon": {
+        Name: "40mm Autocannon",
+        Damage: 100,
+        Range: 16 * 12,
+        Cooldown: 3000,
+        ShotsPerAttack: 3,
+        ShotDelay: 200,
+        Description: "A powerful autocannon, effective against lightly armored vehicles and infantry, with a moderate rate of fire.",
     },
 
 };

@@ -9,7 +9,7 @@ export class Squad extends Phaser.GameObjects.Group {
     public morale: number = 100;
     public scene: GameScene;
     public isMoving: boolean = false;
-    public marker: Phaser.GameObjects.Arc | null = null;
+    public marker: Phaser.GameObjects.Sprite | null = null;
     public Hostile: boolean = false;
     public targetBuilding: string | null = null;
     public inBuilding: string | null = null;
@@ -23,7 +23,7 @@ export class Squad extends Phaser.GameObjects.Group {
         // get type information
         let SquadData = Squads[type];
 
-        this.marker = scene.add.circle(x, y, 10, 0x00ff00, 0.2);
+        this.marker = scene.add.sprite(x, y, 'Items', 1).setOrigin(0.5, 0.5).setDisplaySize(16, 16).setDepth(1000);
 
         this.marker.setInteractive({ useHandCursor: true })
         .on('pointerdown', (pointer: Phaser.Input.Pointer) => {
@@ -66,7 +66,7 @@ export class Squad extends Phaser.GameObjects.Group {
             member.Hostile = isHostile;
         });
         if (this.marker) {
-            this.marker.setFillStyle(isHostile ? 0xff0000 : 0x00ff00, 0.2);
+            this.marker.setTint(isHostile ? 0xff0000 : 0x00ff00);
         }
     }
 
@@ -84,7 +84,7 @@ export class Squad extends Phaser.GameObjects.Group {
     }
 
     public update(time: number, delta: number): void {
-        this.marker.setPosition(this.leadUnit.x, this.leadUnit.y);
+        this.marker.setPosition(this.leadUnit.getCenter().x, this.leadUnit.getCenter().y);
     }
 
     public enterBuilding(buildingID: string): void {

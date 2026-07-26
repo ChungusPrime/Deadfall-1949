@@ -3,7 +3,7 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "map_outskirts_1.json",
+    "activeFile": "map_5.json",
     "expandedProjectPaths": [
         "."
     ],
@@ -45,11 +45,11 @@
             "expandedObjectLayers": [
                 4
             ],
-            "scale": 2,
-            "selectedLayer": 0,
+            "scale": 0.33,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 400.25,
-                "y": 312.75
+                "x": 321.21212121212113,
+                "y": 316.6666666666665
             }
         },
         "map1.json#The Ground v2-4": {
@@ -59,7 +59,7 @@
             "scaleInDock": 1
         },
         "map1.json#The Roguelike 1-15-16": {
-            "scaleInDock": 5.5
+            "scaleInDock": 2
         },
         "map1.json#The Roguelike 1-15-16 Alpha": {
             "scaleInDock": 3
@@ -69,10 +69,10 @@
                 4
             ],
             "scale": 0.75,
-            "selectedLayer": 1,
+            "selectedLayer": 0,
             "viewCenter": {
-                "x": 995.3333333333331,
-                "y": 836.6666666666665
+                "x": 746,
+                "y": 479.3333333333333
             }
         },
         "map2.json#The Ground v2-4": {
@@ -84,43 +84,140 @@
         "map2.json#The Roguelike 1-15-16 Alpha": {
             "scaleInDock": 1.5
         },
-        "map_outskirts_1.json": {
+        "map3.json": {
+            "scale": 0.5,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 441,
+                "y": 799
+            }
+        },
+        "map3.json#The Roguelike 1-15-16": {
+            "scaleInDock": 3
+        },
+        "map3.json#The Roguelike 1-15-16 Alpha": {
+            "scaleInDock": 1
+        },
+        "map_4.json": {
             "scale": 0.75,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 480.66666666666663,
+                "y": 479.3333333333333
+            }
+        },
+        "map_4.json#The Roguelike 1-15-16": {
+            "scaleInDock": 1
+        },
+        "map_4.json#The Roguelike 1-15-16 Alpha": {
+            "scaleInDock": 1
+        },
+        "map_5.json": {
+            "scale": 0.75,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 1208.6666666666667,
+                "y": 616.6666666666665
+            }
+        },
+        "map_5.json#The Roguelike 1-15-16": {
+            "scaleInDock": 1
+        },
+        "map_5.json#The Roguelike 1-15-16 Alpha": {
+            "scaleInDock": 1
+        },
+        "map_oustkirts_3.json": {
+            "scale": 0.5,
             "selectedLayer": 1,
             "viewCenter": {
-                "x": 402,
-                "y": 44.66666666666674
+                "x": 1645,
+                "y": 423
+            }
+        },
+        "map_oustkirts_3.json#The Roguelike 1-15-16": {
+            "scaleInDock": 1
+        },
+        "map_outskirts_1.json": {
+            "scale": 0.5,
+            "selectedLayer": 2,
+            "viewCenter": {
+                "x": 319,
+                "y": 319
             }
         },
         "map_outskirts_1.json#The Roguelike 1-15-16": {
-            "scaleInDock": 4
+            "scaleInDock": 3
         },
         "map_outskirts_1.json#The Roguelike 1-15-16 Alpha": {
             "scaleInDock": 1
+        },
+        "map_outskirts_2.json": {
+            "scale": 0.75,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 480.66666666666663,
+                "y": 319.3333333333333
+            }
+        },
+        "map_outskirts_2.json#The Roguelike 1-15-16": {
+            "scaleInDock": 1.5
+        },
+        "map_outskirts_2.json#The Roguelike 1-15-16 Alpha": {
+            "scaleInDock": 1
+        },
+        "map_outskirts_4.json": {
+            "scale": 0.75,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 480.66666666666663,
+                "y": 319.3333333333333
+            }
+        },
+        "map_outskirts_4.json#The Roguelike 1-15-16": {
+            "scaleInDock": 1
+        },
+        "map_outskirts_4.json#The Roguelike 1-15-16 Alpha": {
+            "scaleInDock": 1
         }
     },
+    "last.imagePath": "D:/code/Deadfall1949/src/sprites",
     "loadedWorlds": [
-        "D:/code/Deadfall1914/src/maps/worldmap.world"
+        "D:/code/Deadfall1949/src/maps/worldmap.world"
     ],
     "map.height": 40,
     "map.lastUsedFormat": "json",
     "map.tileHeight": 16,
     "map.tileWidth": 16,
-    "map.width": 40,
+    "map.width": 60,
     "mapScene.enableWorlds": true,
     "openFiles": [
         "map1.json",
         "map2.json",
-        "map_outskirts_1.json"
+        "map3.json",
+        "map_outskirts_1.json",
+        "map_outskirts_2.json",
+        "map_5.json",
+        "map_4.json",
+        "map_outskirts_4.json"
     ],
     "project": "deadfallmap.tiled-project",
     "recentFiles": [
         "map1.json",
         "map2.json",
+        "map3.json",
         "map_outskirts_1.json",
+        "map_outskirts_2.json",
+        "map_outskirts_4.json",
+        "map_4.json",
+        "map_5.json",
         "C:/Program Files/Tiled/examples/isometric_grass_and_water.tmx",
         "C:/Program Files/Tiled/examples/desert.tmx",
         "C:/Program Files/Tiled/examples/sewers.tmx"
     ],
-    "resizeMap.removeObjects": true
+    "resizeMap.removeObjects": true,
+    "tileset.embedInMap": true,
+    "tileset.tileSize": {
+        "height": 16,
+        "width": 16
+    }
 }

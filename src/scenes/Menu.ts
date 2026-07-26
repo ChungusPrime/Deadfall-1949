@@ -1,7 +1,12 @@
 import BasePlayerSaveData from '../data/BasePlayerSaveData';
+import { DefaultTextStyle } from '../utils';
 import { Research } from '../data/Research';
+import { Codex } from '../data/Codex';
 import { MapButton } from '../objects/MapButton';
 import { MenuButton } from '../objects/MenuButton';
+import WorldData from '../maps/worldmap.world';
+import CodexItem from '../objects/CodexItem';
+import ResearchItem from '../objects/ResearchItem';
 
 export class Menu extends Phaser.Scene {
 
@@ -13,126 +18,303 @@ export class Menu extends Phaser.Scene {
     public contentOrigin: { x: number, y: number } = { x: 0, y: 0 };
     public buttons: MapButton[] = [];
     public selectedMissionDescriptionText: Phaser.GameObjects.Text;
-    public selectedDifficulty: string = "normal";
+    public selectedDifficulty: "easy" | "medium" | "hard" | "endless" = "easy";
     public selectedMissionText: Phaser.GameObjects.Text;
-    public availablePanel: Phaser.GameObjects.Rectangle;
-    public completedPanel: Phaser.GameObjects.Rectangle;
-    public activePanel: Phaser.GameObjects.Rectangle;
     public researchPointsAvailableText: Phaser.GameObjects.Text;
     public armyPointsTotal: Phaser.GameObjects.Text;
     public PlayerSavedData: BasePlayerSaveDataType | null = null;
-    public assignedPanelChildren: Phaser.GameObjects.Text[] = [];
-    public availablePanelChildren: Phaser.GameObjects.Text[] = [];
-    public completedPanelChildren: Phaser.GameObjects.Text[] = [];
+
+    public UiCamera: Phaser.Cameras.Scene2D.Camera;
+
+    public buildingsPanel: Phaser.GameObjects.Rectangle;
+    public AbilitiesPanel: Phaser.GameObjects.Rectangle;
+    public SquadsPanel: Phaser.GameObjects.Rectangle;
+    
+    public ResearchNodes: { [key: string]: Phaser.GameObjects.Rectangle } = {};
+    public EasyDifficultyButton: MenuButton;
+    public MediumDifficultyButton: any;
+    public HardDifficultyButton: any;
+    public purchaseResearchButton: MenuButton;
+    public assignResearchButton: MenuButton;
+    public startButton: MenuButton;
+    public EndlessDifficultyButton: MenuButton;
+    public AssignedResearchPoints: number = 0;
+    public unassignResearchButton: MenuButton;
+
+    public enemyWeaponsPanel: Phaser.GameObjects.Rectangle;
+    public enemyUnitsPanel: Phaser.GameObjects.Rectangle;
+    public playerWeaponsPanel: Phaser.GameObjects.Rectangle;
+    public playerUnitsPanel: Phaser.GameObjects.Rectangle;
+    public HelpPanel: Phaser.GameObjects.Rectangle;
+
+    public HelpPanelChildren: Phaser.GameObjects.Text[] = [];
+    public enemyUnitsPanelChildren: Phaser.GameObjects.Text[] = [];
+    public playerUnitsPanelChildren: Phaser.GameObjects.Text[] = [];
+    public playerWeaponsPanelChildren: Phaser.GameObjects.Text[] = [];
+    public enemyWeaponsPanelChildren: Phaser.GameObjects.Text[] = [];
+    public buildingsPanelChildren: Phaser.GameObjects.Text[] = [];
+    public AbilitiesPanelChildren: Phaser.GameObjects.Text[] = [];
+    public SquadsPanelChildren: Phaser.GameObjects.Text[] = [];
+
+    public mapFileNameToKey: Record<string, { mapKey: string, isMission: boolean, mapName?: string }> = {
+        'map1.json': { mapKey: 'Map1Image', isMission: true, mapName: 'Map_01' },
+        'map2.json': { mapKey: 'Map2Image', isMission: true, mapName: 'Map_02' },
+        'map3.json': { mapKey: 'Map3Image', isMission: true, mapName: 'Map_03' },
+        'map_4.json': { mapKey: 'Map4Image', isMission: true, mapName: 'Map_04' },
+        'map_5.json': { mapKey: 'Map5Image', isMission: true, mapName: 'Map_05' },
+        'map6.json': { mapKey: 'Map6Image', isMission: true, mapName: 'Map_06' },
+        'map_outskirts_1.json': { mapKey: 'MapOutskirts1Image', isMission: false },
+        'map_outskirts_2.json': { mapKey: 'MapOutskirts2Image', isMission: false },
+        'map_outskirts_3.json': { mapKey: 'MapOutskirts3Image', isMission: false },
+        'map_outskirts_4.json': { mapKey: 'MapOutskirts4Image', isMission: false },
+        'map_outskirts_5.json': { mapKey: 'MapOutskirts5Image', isMission: false },
+    };
 
     constructor () {
         super("Menu");
-        this.PlayerSavedData = JSON.parse(localStorage.getItem("Deadfall1914_SaveData") || JSON.stringify(BasePlayerSaveData));
-        localStorage.setItem("Deadfall1914_SaveData", JSON.stringify(this.PlayerSavedData));
+        this.PlayerSavedData = JSON.parse(localStorage.getItem("Deadfall1949_SaveData") || JSON.stringify(BasePlayerSaveData));
+        localStorage.setItem("Deadfall1949_SaveData", JSON.stringify(this.PlayerSavedData));
+    }
+
+    updateAssignedResearchPointsText() {
+        this.researchPointsAvailableText.setText(`Research Points: ${this.PlayerSavedData?.ResearchPoints || 0}`);
+        this.armyPointsTotal.setText(`Army Value: ${this.AssignedResearchPoints}`);
     }
 
     create () {
 
-        const campaignButton = new MenuButton(this, 0, 0, "Campaign", () => { this.switchLayer(this.campaignLayer) }).setOrigin(0, 0);
-        const researchButton = new MenuButton(this, campaignButton.getTopRight().x, 0, "Research", () => { this.switchLayer(this.researchLayer) }).setOrigin(0, 0);
-        const codexButton = new MenuButton(this, researchButton.getTopRight().x, 0, "Codex", () => { this.switchLayer(this.codexLayer) }).setOrigin(0, 0);
-        const background = this.add.rectangle(campaignButton.getBottomLeft().x, campaignButton.getBottomLeft().y, 980, 695, 0x000000).setOrigin(0);
+        this.sound.add('MenuTheme', { loop: true, volume: 0.2, detune: 0 }).play();
+
+        const campaignButton = new MenuButton(this, 0, 0, "Campaign", () => { this.switchLayer(this.campaignLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
+        const researchButton = new MenuButton(this, campaignButton.getTopRight().x + 2, 0, "Research", () => { this.switchLayer(this.researchLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
+        const codexButton = new MenuButton(this, researchButton.getTopRight().x + 2, 0, "Codex", () => { this.switchLayer(this.codexLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
+
+        if ( this.PlayerSavedData.ResearchUnlocked.length > 0 ) {
+            this.PlayerSavedData.ResearchUnlocked.forEach((researchKey) => {
+                let researchData = Research[researchKey];
+                this.AssignedResearchPoints += researchData.PointValue;
+            });
+        }
+
+        this.researchPointsAvailableText = this.add.text(codexButton.getRightCenter().x + 32, 14, `Research Points: 0`, { ...DefaultTextStyle, fontSize: 20, align: "left" }).setOrigin(0, 0.5);
+        this.armyPointsTotal = this.add.text(this.researchPointsAvailableText.getRightCenter().x + 32, 14, `Army Value: ${this.AssignedResearchPoints}`, { ...DefaultTextStyle, fontSize: 20, align: "left" }).setOrigin(0, 0.5);
+
+        const background = this.add.rectangle(campaignButton.getBottomLeft().x, campaignButton.getBottomLeft().y, this.scale.width, 720, 0x000000).setOrigin(0).setAlpha(0);
 
         const cx = background.getTopLeft().x;
         const cy = background.getTopLeft().y;
         this.contentOrigin = { x: cx, y: cy };
 
         // Single content camera for the whole content area
-        this.contentCamera = this.cameras.add(cx, cy, background.width, background.height)
-            .setZoom(0.25).setBackgroundColor(0x042f0e);
+        this.contentCamera = this.cameras.add(0, 0, background.width, background.height).setZoom(1).setBackgroundColor(0x042f0e).setVisible(false);
+        this.UiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height).setZoom(1).setBackgroundColor('rgba(255, 0, 0, 0)').setVisible(true);
 
         // Layers for grouping — toggle visibility to switch sections
-        this.campaignLayer = this.add.layer();
+        this.campaignLayer = this.add.layer().setVisible(false);
         this.researchLayer = this.add.layer().setVisible(false);
-        this.codexLayer    = this.add.layer().setVisible(false);
+        this.codexLayer = this.add.layer().setVisible(false);
 
-        /* Map */
-        let Map1Image = new MapButton(this, cx, cy, 'Map1Image', 'Map_01', { x: 0, y: 0 });
-        let Map2Image = new MapButton(this, cx, cy, 'Map2Image', 'Map_02', { x: 0, y: 1 });
-        this.buttons.push(Map1Image, Map2Image);
-        let mapOutskirts1Image = this.add.image(Map1Image.getTopRight().x, Map1Image.getTopRight().y, 'MapOutskirts1Image').setOrigin(0, 0);
-        this.campaignLayer.add([Map1Image, Map2Image, mapOutskirts1Image]);
-        this.buttons.forEach(b => b.positionOutline());
+        /* Build map from world file */
+        WorldData.maps.forEach((entry: { fileName: string, x: number, y: number, width: number, height: number }) => {
+            const relatedImageKey = this.mapFileNameToKey[entry.fileName].mapKey;
+            if (!this.textures.exists(relatedImageKey)) return;
+            if (this.mapFileNameToKey[entry.fileName].isMission) {
+                const mapKey = this.mapFileNameToKey[entry.fileName];
+                const btn = new MapButton(this, cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey, mapKey.mapName, { x: 0, y: 0 });
+                this.buttons.push(btn);
+                this.campaignLayer.add(btn);
+            } else {
+                const img = this.add.image(cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey).setOrigin(0, 0).setScale(0.25);
+                this.campaignLayer.add(img);
+                console.log(`Added map image: ${relatedImageKey} at (${cx + entry.x * 0.25}, ${cy + entry.y * 0.25})`);
+            }
+        });
+
+        console.log(this.buttons);
+
+        this.contentCamera.pan(this.buttons[0].getCenter().x, this.buttons[0].getCenter().y, 500, 'Power2');
+
+        this.buttons.forEach(btn => {
+            btn.positionOutline();
+        });
+
 
         /* Research — all at world coords (cx, cy = content area top-left) */
         const TAB_H = 28;
         const PANEL_W = background.width;
         const PANEL_H = background.height - TAB_H;
-
-        this.availablePanel = this.add.rectangle(cx, cy + TAB_H, PANEL_W, PANEL_H, 0x000000).setOrigin(0, 0).setAlpha(0.7).setStrokeStyle(3, 0x00cc99);
-        this.completedPanel = this.add.rectangle(cx, cy + TAB_H, PANEL_W, PANEL_H, 0x000000).setOrigin(0, 0).setAlpha(0.7).setStrokeStyle(3, 0x00cc99).setVisible(false);
-        this.activePanel    = this.add.rectangle(cx, cy + TAB_H, PANEL_W, PANEL_H, 0x000000).setOrigin(0, 0).setAlpha(0.7).setStrokeStyle(3, 0x00cc99).setVisible(false);
-
-        const selectResearchTab = (panel: Phaser.GameObjects.Rectangle, tab: MenuButton) => {
-            [this.availablePanel, this.completedPanel, this.activePanel].forEach(p => p.setVisible(false));
-            [availableTab, completedTab, activeTab].forEach(t => t.clearTint());
-            panel.setVisible(true);
-            this.availablePanelChildren.forEach(c => c.setVisible(false));
-            this.completedPanelChildren.forEach(c => c.setVisible(false));
-            this.assignedPanelChildren.forEach(c => c.setVisible(false));
-            if (panel === this.availablePanel) this.availablePanelChildren.forEach(c => c.setVisible(true));
-            if (panel === this.completedPanel) this.completedPanelChildren.forEach(c => c.setVisible(true));
-            if (panel === this.activePanel)    this.assignedPanelChildren.forEach(c => c.setVisible(true));
-        };
-
-        const availableTab = new MenuButton(this, cx,       cy, "Available", () => selectResearchTab(this.availablePanel, availableTab)).setOrigin(0, 0).setBackgroundColor("#08641c");
-        const completedTab = new MenuButton(this, cx + 120, cy, "Completed", () => selectResearchTab(this.completedPanel, completedTab)).setOrigin(0, 0).setBackgroundColor("#08641c");
-        const activeTab    = new MenuButton(this, cx + 240, cy, "Active",    () => selectResearchTab(this.activePanel, activeTab)).setOrigin(0, 0).setBackgroundColor("#08641c");
-        availableTab.setTint(0x00cc99);
-
-        this.researchPointsAvailableText = this.add.text(cx + 360, cy, "RP Available: 0", { fontSize: 20, align: "left" }).setOrigin(0, 0);
-        this.armyPointsTotal = this.add.text(cx + 600, cy, "AP Assigned: 0", { fontSize: 20, align: "left" }).setOrigin(0, 0);
-
-        this.researchLayer.add([this.availablePanel, this.completedPanel, this.activePanel, availableTab, completedTab, activeTab, this.researchPointsAvailableText, this.armyPointsTotal]);
-
-        this.refreshResearchPanels();
+        
+        Object.keys(Research).forEach((researchKey) => {
+            let node = new ResearchItem(this, 0, 0, researchKey);
+        });
 
         /* Codex */
-        this.codexLayer.add([]);
+        this.enemyWeaponsPanel = this.add.rectangle(cx, cy + TAB_H, PANEL_W, PANEL_H, 0x000000).setOrigin(0, 0).setAlpha(0).setStrokeStyle(3, 0x00cc99);
+        this.enemyUnitsPanel = this.add.rectangle(cx, cy + TAB_H, PANEL_W, PANEL_H, 0x000000).setOrigin(0, 0).setAlpha(0).setStrokeStyle(3, 0x00cc99).setVisible(false);
+        this.playerWeaponsPanel = this.add.rectangle(cx, cy + TAB_H, PANEL_W, PANEL_H, 0x000000).setOrigin(0, 0).setAlpha(0).setStrokeStyle(3, 0x00cc99).setVisible(false);
+        this.playerUnitsPanel = this.add.rectangle(cx, cy + TAB_H, PANEL_W, PANEL_H, 0x000000).setOrigin(0, 0).setAlpha(0).setStrokeStyle(3, 0x00cc99).setVisible(false);
+        this.buildingsPanel = this.add.rectangle(cx, cy + TAB_H, PANEL_W, PANEL_H, 0x000000).setOrigin(0, 0).setAlpha(0).setStrokeStyle(3, 0x00cc99).setVisible(false);
+        this.AbilitiesPanel = this.add.rectangle(cx, cy + TAB_H, PANEL_W, PANEL_H, 0x000000).setOrigin(0, 0).setAlpha(0).setStrokeStyle(3, 0x00cc99).setVisible(false);
+        this.SquadsPanel = this.add.rectangle(cx, cy + TAB_H, PANEL_W, PANEL_H, 0x000000).setOrigin(0, 0).setAlpha(0).setStrokeStyle(3, 0x00cc99).setVisible(false);
+        this.HelpPanel = this.add.rectangle(cx, cy + TAB_H, PANEL_W, PANEL_H, 0x000000).setOrigin(0, 0).setAlpha(0).setStrokeStyle(3, 0x00cc99).setVisible(false);
+
+        const HelpCodexTab = new MenuButton(this, cx, cy + 2, "Help",    () => selectCodexTab(this.HelpPanel, HelpCodexTab)).setOrigin(0, 0).setBackgroundColor("#08641c").setFontSize(12);
+        const squadsCodexTab = new MenuButton(this, HelpCodexTab.getTopRight().x + 2, cy + 2, "Squads", () => selectCodexTab(this.SquadsPanel, squadsCodexTab)).setOrigin(0, 0).setBackgroundColor("#08641c").setFontSize(12);
+        const playerUnitsCodexTab = new MenuButton(this, squadsCodexTab.getTopRight().x + 2, cy + 2, "Units", () => selectCodexTab(this.playerUnitsPanel, playerUnitsCodexTab)).setOrigin(0, 0).setBackgroundColor("#08641c").setFontSize(12);
+        const playerWeaponsCodexTab = new MenuButton(this, playerUnitsCodexTab.getTopRight().x + 2, cy + 2, "Weapons", () => selectCodexTab(this.playerWeaponsPanel, playerWeaponsCodexTab)).setOrigin(0, 0).setBackgroundColor("#08641c").setFontSize(12);
+        const buildingsCodexTab = new MenuButton(this, playerWeaponsCodexTab.getTopRight().x + 2, cy + 2, "Buildings", () => selectCodexTab(this.buildingsPanel, buildingsCodexTab)).setOrigin(0, 0).setBackgroundColor("#08641c").setFontSize(12);
+        const abilitiesCodexTab = new MenuButton(this, buildingsCodexTab.getTopRight().x + 2, cy + 2, "Abilities", () => selectCodexTab(this.AbilitiesPanel, abilitiesCodexTab)).setOrigin(0, 0).setBackgroundColor("#08641c").setFontSize(12);
+        const enemyWeaponsCodexTab = new MenuButton(this, abilitiesCodexTab.getTopRight().x + 2, cy + 2, "Enemy Weapons", () => selectCodexTab(this.enemyWeaponsPanel, enemyWeaponsCodexTab)).setOrigin(0, 0).setBackgroundColor("#08641c").setFontSize(12);
+        const enemyUnitsCodexTab = new MenuButton(this, enemyWeaponsCodexTab.getTopRight().x + 2, cy + 2, "Enemies", () => selectCodexTab(this.enemyUnitsPanel, enemyUnitsCodexTab)).setOrigin(0, 0).setBackgroundColor("#08641c").setFontSize(12);
+
+        const selectCodexTab = (panel: Phaser.GameObjects.Rectangle, tab: MenuButton) => {
+            [this.enemyWeaponsPanel, this.enemyUnitsPanel, this.playerWeaponsPanel, this.playerUnitsPanel, this.buildingsPanel, this.AbilitiesPanel, this.SquadsPanel, this.HelpPanel].forEach(p => p.setVisible(false));
+            [enemyWeaponsCodexTab, playerWeaponsCodexTab, enemyUnitsCodexTab, playerUnitsCodexTab, buildingsCodexTab, abilitiesCodexTab, squadsCodexTab, HelpCodexTab].forEach(t => t.clearTint());
+            panel.setVisible(true);
+            this.enemyWeaponsPanelChildren.forEach(c => c.setVisible(false));
+            this.enemyUnitsPanelChildren.forEach(c => c.setVisible(false));
+            this.playerWeaponsPanelChildren.forEach(c => c.setVisible(false));
+            this.playerUnitsPanelChildren.forEach(c => c.setVisible(false));
+            this.buildingsPanelChildren.forEach(c => c.setVisible(false));
+            this.AbilitiesPanelChildren.forEach(c => c.setVisible(false));
+            this.SquadsPanelChildren.forEach(c => c.setVisible(false));
+            this.HelpPanelChildren.forEach(c => c.setVisible(false));
+            if (panel === this.HelpPanel) this.HelpPanelChildren.forEach(c => c.setVisible(true));
+            if (panel === this.enemyWeaponsPanel) this.enemyWeaponsPanelChildren.forEach(c => c.setVisible(true));
+            if (panel === this.enemyUnitsPanel) this.enemyUnitsPanelChildren.forEach(c => c.setVisible(true));
+            if (panel === this.playerWeaponsPanel) this.playerWeaponsPanelChildren.forEach(c => c.setVisible(true));
+            if (panel === this.playerUnitsPanel) this.playerUnitsPanelChildren.forEach(c => c.setVisible(true));
+            if (panel === this.buildingsPanel) this.buildingsPanelChildren.forEach(c => c.setVisible(true));
+            if (panel === this.AbilitiesPanel) this.AbilitiesPanelChildren.forEach(c => c.setVisible(true));
+            if (panel === this.SquadsPanel) this.SquadsPanelChildren.forEach(c => c.setVisible(true));
+            if (panel === this.HelpPanel) this.HelpPanelChildren.forEach(c => c.setVisible(true));
+            tab.setTint(0x00cc99);
+        };
+
+        this.codexLayer.add([
+            this.enemyWeaponsPanel, this.enemyUnitsPanel,
+            this.playerWeaponsPanel, this.playerUnitsPanel,
+            this.buildingsPanel, this.AbilitiesPanel, this.SquadsPanel, this.HelpPanel, enemyWeaponsCodexTab, playerWeaponsCodexTab, enemyUnitsCodexTab, playerUnitsCodexTab, buildingsCodexTab, abilitiesCodexTab, squadsCodexTab, HelpCodexTab]);
+
+        Object.keys(Codex.Enemy_Units).forEach((unit) => {
+            let text = new CodexItem(this, this.contentOrigin.x + 10, this.contentOrigin.y + 40 + this.enemyUnitsPanelChildren.length * 30, unit, "Enemy_Units").setVisible(false);
+            this.enemyUnitsPanelChildren.push(text);
+        });
+
+        Object.keys(Codex.Player_Units).forEach((unit) => {
+            let text = new CodexItem(this, this.contentOrigin.x + 10, this.contentOrigin.y + 40 + this.playerUnitsPanelChildren.length * 30, unit, "Player_Units").setVisible(false);
+            this.playerUnitsPanelChildren.push(text);
+        });
+
+        Object.keys(Codex.Enemy_Weapons).forEach((weapon) => {
+            let text = new CodexItem(this, this.contentOrigin.x + 10, this.contentOrigin.y + 40 + this.enemyWeaponsPanelChildren.length * 30, weapon, "Enemy_Weapons").setVisible(false);
+            this.enemyWeaponsPanelChildren.push(text);
+        });
+
+        Object.keys(Codex.Player_Weapons).forEach((weapon) => {
+            let text = new CodexItem(this, this.contentOrigin.x + 10, this.contentOrigin.y + 40 + this.playerWeaponsPanelChildren.length * 30, weapon, "Player_Weapons").setVisible(false);
+            this.playerWeaponsPanelChildren.push(text);
+        });
+
+        Object.keys(Codex.Buildings).forEach((building) => {
+            let text = new CodexItem(this, this.contentOrigin.x + 10, this.contentOrigin.y + 40 + this.buildingsPanelChildren.length * 30, building, "Buildings").setVisible(false);
+            this.buildingsPanelChildren.push(text);
+        });
+
+        Object.keys(Codex.Abilities).forEach((ability) => {
+            let text = new CodexItem(this, this.contentOrigin.x + 10, this.contentOrigin.y + 40 + this.AbilitiesPanelChildren.length * 30, ability, "Abilities").setVisible(false);
+            this.AbilitiesPanelChildren.push(text);
+        });
+
+        Object.keys(Codex.Player_Squads).forEach((squad, key) => {
+            let text = new CodexItem(this, this.contentOrigin.x + 10, this.contentOrigin.y + 40 + this.SquadsPanelChildren.length * 30, squad, "Player_Squads").setVisible(false);
+            this.SquadsPanelChildren.push(text);
+        });
+
+        Object.keys(Codex.HelpText).forEach((help, key) => {
+            let text = new CodexItem(this, this.contentOrigin.x + 10, this.contentOrigin.y + 40 + this.HelpPanelChildren.length * 30, help, "HelpText").setVisible(false);
+            this.HelpPanelChildren.push(text);
+        });
+
+        this.codexLayer.add([...this.AbilitiesPanelChildren]);
+        this.codexLayer.add([...this.buildingsPanelChildren]);
+        this.codexLayer.add([...this.enemyUnitsPanelChildren]);
+        this.codexLayer.add([...this.playerUnitsPanelChildren]);
+        this.codexLayer.add([...this.enemyWeaponsPanelChildren]);
+        this.codexLayer.add([...this.playerWeaponsPanelChildren]);
+        this.codexLayer.add([...this.SquadsPanelChildren]);
+        this.codexLayer.add([...this.HelpPanelChildren]);
 
         /* Info Panel */
-        const selectedMissionBackground = this.add.rectangle(background.getTopRight().x, background.getTopRight().y, 299, 695, 0x000000).setOrigin(0).setAlpha(0.5).setVisible(true);
-        this.selectedMissionText = this.add.text(selectedMissionBackground.getTopLeft().x + 5, selectedMissionBackground.getTopLeft().y + 5, "Choose a Mission", { fontSize: 20, align: "left", wordWrap: { width: selectedMissionBackground.width - 5 } }).setOrigin(0, 0).setVisible(true);
-        this.selectedMissionDescriptionText = this.add.text(selectedMissionBackground.getTopLeft().x + 5, this.selectedMissionText.getBottomLeft().y + 5, "No mission selected.", { fontSize: 14, align: "left", wordWrap: { width: selectedMissionBackground.width - 5 } }).setOrigin(0, 0).setVisible(true);
+        const selectedMissionBackground = this.add.rectangle(this.scale.width - 5, 5, 299, 695, 0x000000).setOrigin(1, 0).setAlpha(0.95).setVisible(true);
+        this.selectedMissionText = this.add.text(selectedMissionBackground.getTopLeft().x + 5, selectedMissionBackground.getTopLeft().y + 5, "Choose a Mission", { ...DefaultTextStyle,fontSize: 18, align: "left", wordWrap: { width: selectedMissionBackground.width - 5 } }).setOrigin(0, 0).setVisible(true);
+        this.selectedMissionDescriptionText = this.add.text(selectedMissionBackground.getTopLeft().x + 5, this.selectedMissionText.getBottomLeft().y + 5, "No mission selected.", { ...DefaultTextStyle, fontSize: 12, align: "left", wordWrap: { width: selectedMissionBackground.width - 5 } }).setOrigin(0, 0).setVisible(true);
         
-        let EasyDifficultyButton = new MenuButton(this, selectedMissionBackground.getBottomLeft().x + 18, selectedMissionBackground.getBottomCenter().y, "Easy", () => {
-            MediumDifficultyButton.clearTint();
-            HardDifficultyButton.clearTint();
-            EasyDifficultyButton.setTint(0x00ff00);
-            this.selectedDifficulty = "easy";
+        this.EasyDifficultyButton = new MenuButton(this, selectedMissionBackground.getBottomLeft().x, selectedMissionBackground.getBottomCenter().y - 64, "Private", () => {
+            this.setDifficulty("easy");
         }).setOrigin(0, 1).setVisible(true);
-        let MediumDifficultyButton = new MenuButton(this, EasyDifficultyButton.getTopRight().x + 5, EasyDifficultyButton.getTopRight().y, "Medium", () => {
-            EasyDifficultyButton.clearTint();
-            HardDifficultyButton.clearTint();
-            MediumDifficultyButton.setTint(0xffff66);
-            this.selectedDifficulty = "medium";
+
+        this.MediumDifficultyButton = new MenuButton(this, this.EasyDifficultyButton.getTopRight().x + 2, this.EasyDifficultyButton.getTopRight().y, "Sergeant", () => {
+            this.setDifficulty("medium");
         }).setOrigin(0, 0).setVisible(true);
-        let HardDifficultyButton = new MenuButton(this, MediumDifficultyButton.getTopRight().x + 5, MediumDifficultyButton.getTopRight().y, "Hard", () => {
-            EasyDifficultyButton.clearTint();
-            MediumDifficultyButton.clearTint();
-            HardDifficultyButton.setTint(0xcc0000);
-            this.selectedDifficulty = "hard";
+
+        this.HardDifficultyButton = new MenuButton(this, this.EasyDifficultyButton.getBottomLeft().x, this.EasyDifficultyButton.getBottomCenter().y + 2, "Captain", () => {
+            this.setDifficulty("hard");
         }).setOrigin(0, 0).setVisible(true);
-        
-        let startButton = new MenuButton(this, HardDifficultyButton.getTopRight().x + 5, HardDifficultyButton.getTopRight().y, "Launch", () => {
+
+        this.EndlessDifficultyButton = new MenuButton(this, this.HardDifficultyButton.getTopRight().x + 2, this.HardDifficultyButton.getTopRight().y, "Endless", () => {
+            this.setDifficulty("endless");
+        }).setOrigin(0, 0).setVisible(true);
+
+        this.startButton = new MenuButton(this, this.HardDifficultyButton.getBottomLeft().x, this.HardDifficultyButton.getBottomLeft().y + 2, "Launch", () => {
+
             if ( this.selectedMap ) {
-                this.scene.start("Game", { mapKey: this.selectedMap, difficulty: this.selectedDifficulty });
+                this.sound.stopAll();
+                const selectedBtn = this.buttons.find(btn => btn.selected);
+                const duration = 1200;
+
+                if (selectedBtn) {
+                    this.contentCamera.pan(selectedBtn.getCenter().x, selectedBtn.getCenter().y, duration, 'Power2');
+                    this.contentCamera.zoomTo(this.contentCamera.zoom + 2, duration, 'Power2');
+                }
+
+                this.cameras.main.fadeOut(duration, 0, 0, 0);
+                this.contentCamera.fadeOut(duration, 0, 0, 0);
+                this.UiCamera.fadeOut(duration, 0, 0, 0);
+
+                this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+                    this.scene.start("Game", { mapKey: this.selectedMap, difficulty: this.selectedDifficulty });
+                });
+                
             } else {
                 console.log("No map selected!");
             }
         });
-        startButton.setOrigin(0, 0).setVisible(true);
+        
+        this.startButton.setOrigin(0, 0).setVisible(true);
 
+        this.purchaseResearchButton = new MenuButton(this, this.startButton.getTopLeft().x, this.startButton.getTopLeft().y, "Purchase", () => {}).setOrigin(0, 0).setVisible(false);
+        this.assignResearchButton = new MenuButton(this, this.purchaseResearchButton.getTopRight().x + 1, this.purchaseResearchButton.getTopRight().y, "Assign", () => {}).setOrigin(0, 0).setVisible(false);
+        this.unassignResearchButton = new MenuButton(this, this.purchaseResearchButton.getTopRight().x + 1, this.purchaseResearchButton.getTopLeft().y, "Unassign", () => {}).setOrigin(0, 0).setVisible(false);
 
         // Content camera ignores UI; cameras.main ignores all content layers
-        const uiObjects = [campaignButton, researchButton, codexButton, startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, EasyDifficultyButton, MediumDifficultyButton, HardDifficultyButton];
+        const uiObjects = [campaignButton, researchButton, codexButton, this.researchPointsAvailableText, this.armyPointsTotal, this.startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, this.EasyDifficultyButton, this.MediumDifficultyButton, this.HardDifficultyButton, this.EndlessDifficultyButton, this.purchaseResearchButton, this.assignResearchButton];
         this.contentCamera.ignore(uiObjects);
+
+        this.UiCamera.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
+
         this.cameras.main.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
+        this.cameras.main.ignore(uiObjects);
+
+        const cmFilter2 = this.UiCamera.filters.internal.addColorMatrix();
+        cmFilter2.colorMatrix.set([
+            0, 0, 0, 0, 0,
+            0.299, 0.587, 0.5, 0, 0,
+            0.2, 0, 0.15, 0, 0,
+            0, 0,  0, 1, 0
+        ]);
+        cmFilter2.colorMatrix.contrast(0.7, true);
+        this.UiCamera.filters.internal.addBarrel(0.99);
 
         // CRT filters on the content camera
         const cmFilter = this.contentCamera.filters.internal.addColorMatrix();
@@ -144,138 +326,92 @@ export class Menu extends Phaser.Scene {
         ]);
         cmFilter.colorMatrix.contrast(0.7, true);
         this.contentCamera.filters.internal.addBarrel(0.99);
-        this.contentCamera.filters.internal.addGlow(0x00ff00, 4, 4, 1, false, 100, 15);
+        this.cameras.main.filters.internal.addGlow(0x00ff00, 4, 4, 1, true, 100, 15);
 
         this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
-            if (!this.campaignLayer.visible) return;
+
             if (p.isDown) {
-                this.contentCamera.scrollX -= (p.x - p.prevPosition.x) / this.contentCamera.zoom;
-                this.contentCamera.scrollY -= (p.y - p.prevPosition.y) / this.contentCamera.zoom;
+                if ( this.researchLayer.visible || this.campaignLayer.visible ) {
+                    this.contentCamera.scrollX -= (p.x - p.prevPosition.x) / this.contentCamera.zoom;
+                    this.contentCamera.scrollY -= (p.y - p.prevPosition.y) / this.contentCamera.zoom;
+                }
             }
+
         }).on("wheel", (pointer: Phaser.Input.Pointer) => {
-            if (this.campaignLayer.visible) {
+
+            if ( this.researchLayer.visible || this.campaignLayer.visible ) {
                 const zoom = this.contentCamera.zoom;
                 if (pointer.deltaY > 0) {
-                    if (zoom < 0.01) return;
-                    this.contentCamera.zoom -= 0.01;
+                    if (zoom < 0.02) return;
+                    this.contentCamera.zoom -= 0.02;
                 } else {
-                    this.contentCamera.zoom += 0.01;
+                    this.contentCamera.zoom += 0.02;
                 }
             }
-            if (this.researchLayer.visible || this.codexLayer.visible) {
-                this.contentCamera.scrollY -= pointer.deltaY / this.contentCamera.zoom;
+
+            if (this.codexLayer.visible) {
+                this.contentCamera.scrollY += (pointer.deltaY / 3) / this.contentCamera.zoom;
+                this.contentCamera.scrollY = Math.max(0, this.contentCamera.scrollY); // can't scroll above the top
             }
+
         });
+
+        const titleBackground = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0x000000).setOrigin(0, 0).setInteractive().on("pointerdown", () => {
+            titleBackground.destroy();
+            TitleText.destroy();
+            SubtitleText.destroy();
+            this.contentCamera.setVisible(true);
+            this.campaignLayer.setVisible(true);
+        });
+
+        const TitleText = this.add.text(this.scale.width / 2, this.scale.height / 2, "Deadfall 1949", { ...DefaultTextStyle, fontSize: 72, align: "center" }).setOrigin(0.5, 0.5);
+        const SubtitleText = this.add.text(this.scale.width / 2, TitleText.getBottomCenter().y + 24, "Click to start", { ...DefaultTextStyle, fontSize: 32, align: "center" }).setOrigin(0.5, 0.5);
+        this.contentCamera.ignore([titleBackground, TitleText, SubtitleText]);
 
     }
 
-    refreshResearchPanels() {
-
-        this.assignedPanelChildren.forEach((child, index) => {
-            child.destroy();
-        });
-
-        this.availablePanelChildren.forEach((child, index) => {
-            child.destroy();
-        });
-
-        this.completedPanelChildren.forEach((child, index) => {
-            child.destroy();
-        });
-
-
-        this.assignedPanelChildren = [];
-        
-        let totalAssignedPointValue = 0;
-        Object.keys(Research).forEach((researchItem) => {
-            if ( !this.PlayerSavedData.AssignedResearch.includes(researchItem) ) return; // skip unassigned research
-            let researchText = this.add.text(this.contentOrigin.x + 10, this.contentOrigin.y + 40 + this.assignedPanelChildren.length * 30, `${Research[researchItem].Name} - ${Research[researchItem].PointValue}pts`, { fontSize: 18, align: "left" }).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setVisible(this.activePanel.visible);
-            totalAssignedPointValue += Research[researchItem].PointValue;
-            researchText.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-                if ( pointer.leftButtonDown() ) {
-                    // Remove from assigned research
-                    const index = this.PlayerSavedData.AssignedResearch.indexOf(researchItem);
-                    if (index > -1) {
-                        this.PlayerSavedData.AssignedResearch.splice(index, 1);
-                        localStorage.setItem("Deadfall1914_SaveData", JSON.stringify(this.PlayerSavedData));
-                        this.refreshResearchPanels();
-                    }
-                }
-                if ( pointer.rightButtonDown() ) {
-                    // refund and remove
-                    const index = this.PlayerSavedData.AssignedResearch.indexOf(researchItem);
-                    if (index > -1) {
-                        this.PlayerSavedData.AssignedResearch.splice(index, 1);
-                        this.PlayerSavedData.ResearchPoints += Research[researchItem].Cost;
-                        localStorage.setItem("Deadfall1914_SaveData", JSON.stringify(this.PlayerSavedData));
-                        this.refreshResearchPanels();
-                    }
-                }
-            }).on("pointerover", () => {
-                // Show description in right panel
-                this.selectedMissionText.setText(Research[researchItem].Name);
-                this.selectedMissionDescriptionText.setText(Research[researchItem].Description).setPosition(this.selectedMissionText.getBottomLeft().x, this.selectedMissionText.getBottomLeft().y + 5);
-            });
-            this.assignedPanelChildren.push(researchText);
-        });
-
-        this.availablePanelChildren = [];
-        Object.keys(Research).forEach((researchItem) => {
-            if ( this.PlayerSavedData.ResearchUnlocked.includes(researchItem) ) return; // already purchased
-            if ( this.PlayerSavedData.AssignedResearch.includes(researchItem) ) return;  // already assigned
-            let researchText = this.add.text(this.contentOrigin.x + 10, this.contentOrigin.y + 40 + this.availablePanelChildren.length * 30, `${Research[researchItem].Name} - RP Cost: ${Research[researchItem].Cost}`, { fontSize: 18, align: "left" }).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setVisible(this.availablePanel.visible);
-            this.availablePanelChildren.push(researchText);
-            researchText.on("pointerdown", ( pointer: Phaser.Input.Pointer ) => {
-                if ( pointer.leftButtonDown() ) {
-                    if ( this.PlayerSavedData.ResearchPoints >= Research[researchItem].Cost ) {
-                        this.PlayerSavedData.ResearchPoints -= Research[researchItem].Cost;
-                        this.PlayerSavedData.ResearchUnlocked.push(researchItem); // purchased → goes to Completed tab
-                        localStorage.setItem("Deadfall1914_SaveData", JSON.stringify(this.PlayerSavedData));
-                        this.refreshResearchPanels();
-                    }
-                }
-            }).on("pointerover", () => {
-                // Show description in right panel
-                this.selectedMissionText.setText(Research[researchItem].Name);
-                this.selectedMissionDescriptionText.setText(Research[researchItem].Description).setPosition(this.selectedMissionText.getBottomLeft().x, this.selectedMissionText.getBottomLeft().y + 5);
-            });
-        });
-
-        this.completedPanelChildren = [];
-        Object.keys(Research).forEach((researchItem) => {
-            if ( !this.PlayerSavedData.ResearchUnlocked.includes(researchItem) ) return;  // not purchased yet
-            if ( this.PlayerSavedData.AssignedResearch.includes(researchItem) ) return;   // already assigned
-            let researchText = this.add.text(this.contentOrigin.x + 10, this.contentOrigin.y + 40 + this.completedPanelChildren.length * 30, `${Research[researchItem].Name} - ${Research[researchItem].PointValue}pts`, { fontSize: 18, align: "left" }).setOrigin(0, 0).setInteractive({ useHandCursor: true }).setVisible(this.completedPanel.visible);
-            this.completedPanelChildren.push(researchText);
-            researchText.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-                if ( pointer.leftButtonDown() ) {
-                    this.PlayerSavedData.AssignedResearch.push(researchItem); // assign → moves to Active tab
-                    localStorage.setItem("Deadfall1914_SaveData", JSON.stringify(this.PlayerSavedData));
-                    this.refreshResearchPanels();
-                }
-            }).on("pointerover", () => {
-                // Show description in right panel
-                this.selectedMissionText.setText(Research[researchItem].Name);
-                this.selectedMissionDescriptionText.setText(Research[researchItem].Description).setPosition(this.selectedMissionText.getBottomLeft().x, this.selectedMissionText.getBottomLeft().y + 5);
-            });
-        });
-
-        this.researchLayer.add([...this.assignedPanelChildren]);
-        this.researchLayer.add([...this.availablePanelChildren]);
-        this.researchLayer.add([...this.completedPanelChildren]);
-
-        this.researchPointsAvailableText.setText(`RP Available: ${this.PlayerSavedData.ResearchPoints}`);
-        this.armyPointsTotal.setText(`AP Assigned: ${totalAssignedPointValue}`);
+    setDifficulty (difficulty: "easy" | "medium" | "hard" | "endless") {
+        this.selectedDifficulty = difficulty;
     }
-
+    
     switchLayer (layer: Phaser.GameObjects.Layer) {
-        this.buttons.forEach(b => b.outline.setVisible(false));
         [this.campaignLayer, this.researchLayer, this.codexLayer].forEach(l => l.setVisible(false));
         layer.setVisible(true);
+
+        this.assignResearchButton.setVisible(false);
+        this.purchaseResearchButton.setVisible(false);
+        this.EasyDifficultyButton.setVisible(false);
+        this.MediumDifficultyButton.setVisible(false);
+        this.HardDifficultyButton.setVisible(false);
+        this.EndlessDifficultyButton.setVisible(false);
+        this.startButton.setVisible(false);
+
+        if ( layer == this.researchLayer ) {
+            this.contentCamera.setZoom(1);
+            this.contentCamera.pan(this.ResearchNodes['command_squad_unlock'].x, this.ResearchNodes['command_squad_unlock'].y, 500, 'Power2');
+            this.buttons.forEach(btn => {
+                btn.outline.setVisible(false);
+            });
+            this.purchaseResearchButton.setVisible(true);
+            this.assignResearchButton.setVisible(true);
+        }
+
         if (layer === this.campaignLayer) {
-            this.contentCamera.setZoom(0.25);
+            this.contentCamera.setZoom(1);
+            this.contentCamera.pan(this.buttons[0].x, this.buttons[0].y, 500, 'Power2');
+            this.buttons.forEach(btn => {
+                btn.outline.setVisible(true);
+            });
+            this.EasyDifficultyButton.setVisible(true);
+            this.MediumDifficultyButton.setVisible(true);
+            this.HardDifficultyButton.setVisible(true);
+            this.EndlessDifficultyButton.setVisible(true);
+            this.startButton.setVisible(true);
         } else {
             this.contentCamera.setZoom(1).setScroll(0, 0);
+            this.buttons.forEach(btn => {
+                btn.outline.setVisible(false);
+            });
         }
     }
 
