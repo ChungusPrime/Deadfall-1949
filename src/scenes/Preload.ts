@@ -3,7 +3,7 @@ import TheGroundAlpha from '../sprites/The Ground v2-4 Alpha.png';
 import TheRoguelike from '../sprites/The Roguelike 1-15-16.png';
 import TheRoguelikeAlpha from '../sprites/The Roguelike 1-15-16 Alpha.png';
 
-import ItemSheet from '../sprites/Items.png';
+import ItemSheet from '../sprites/items.png';
 
 import Map01 from '../maps/map1.json';
 import Map02 from '../maps/map2.json';
