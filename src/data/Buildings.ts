@@ -29,32 +29,42 @@ export const Buildings: Record<string, BuildingDefinition> = {
         },
     },
 
-
     "Dwelling": {
         Name: "Dwelling",
         Description: "Basic residential building for housing civilians.",
         SpriteFrame: 1912,
-        SquadCapacity: 1
+        SquadCapacity: 1,
+        Health: 500,
+        Resources: {
+            "Manpower": 2,
+            "Materials": 100,
+            "Food": 100
+        }
     },
 
     "Chapel": {
         Name: "Chapel",
         Description: "Religious building for spiritual guidance and community gatherings.",
         SpriteFrame: 1915,
-        SquadCapacity: 2
+        SquadCapacity: 2,
+        Resources: {
+            "Manpower": 2,
+            "Materials": 100,
+            "Food": 100
+        }
     },
 
     "Barracks": {
         Name: "Barracks",
         Description: "Training facility for military personnel.",
         SpriteFrame: 1911,
-        SquadCapacity: 2
+        SquadCapacity: 2,
     },
 
     "Workshop": {
         Name: "Workshop",
         Description: "Produces materials for construction and manufacturing.",
-        SpriteFrame: 90,
+        SpriteFrame: 1908,
         SquadCapacity: 1,
         ResourceProduction: {
             "Materials": 5,
@@ -64,7 +74,7 @@ export const Buildings: Record<string, BuildingDefinition> = {
     "MedTent": {
         Name: "Medical Tent",
         Description: "Produces Medical supplies and heals/reinforces nearby units.",
-        SpriteFrame: 70,
+        SpriteFrame: 1909,
         SquadCapacity: 1,
         ResourceProduction: {
             "Medicine": 5,
@@ -74,14 +84,17 @@ export const Buildings: Record<string, BuildingDefinition> = {
     "Factory": {
         Name: "Factory",
         Description: "Produces vehicles for military operations.",
-        SpriteFrame: 90,
+        SpriteFrame: 1879,
         SquadCapacity: 1,
+        ResourceProduction: {
+            "Materials": 10,
+        },
     },
 
     "CommsArray": {
         Name: "Comms Array",
         Description: "Provides communication capabilities for coordinating military operations. Allows access to Support abilities if a Radio Operator is stationed in the building.",
-        SpriteFrame: 110,
+        SpriteFrame: 2678,
         SquadCapacity: 1,
     }
     

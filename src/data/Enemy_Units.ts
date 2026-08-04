@@ -3,10 +3,11 @@ const Enemy_Units: Record<string, UnitDefinition> = {
         Name: "Zombie",
         Health: 10,
         Weapon: ["zombie_claw"],
-        Melee_Resistance: 5,
-        Ranged_Resistance: 5,
-        Explosive_Resistance: 5,
-        Weapon_Skill: 20,
+        Bullet_Res: 5,
+        Explosive_Res: 5,
+        Hazard_Res: 5,
+        Weapon_Skill: 90,
+        SpriteFrame: 3517,
     },
 };
 

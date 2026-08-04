@@ -9,9 +9,9 @@ const config: Phaser.Types.Core.GameConfig = {
     width: 1280,
     height: 720,
     backgroundColor: '#000000',
-    pixelArt: false,
+    pixelArt: true,
     disableContextMenu: true,
-    antialias: true,
+    antialias: false,
     physics: {
         default: 'arcade',
         arcade: {

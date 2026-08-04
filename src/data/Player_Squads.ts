@@ -3,9 +3,9 @@ export const Player_Squads: Record<string, SquadDefinition> = {
     // Infantry Squads
     "command_squad": {
         Name: "Command Squad",
-        BaseUnits: ['captain', 'veteran_rifleman', 'veteran_rifleman'],
+        BaseUnits: ['captain', 'rifleman', 'rifleman'],
         Type: "Infantry",
-        MoveSpeed: 8,
+        MoveSpeed: 64,
         ScavengingSkill: 5,
         BuildingSkill: 15,
         ProductionSkill: 20,
@@ -15,7 +15,7 @@ export const Player_Squads: Record<string, SquadDefinition> = {
         Name: "Combat Engineer Squad",
         BaseUnits: ['lead_engineer', 'engineer', 'engineer', 'engineer'],
         Type: "Infantry",
-        MoveSpeed: 8,
+        MoveSpeed: 6,
         ScavengingSkill: 15,
         BuildingSkill: 50,
         ProductionSkill: 20,

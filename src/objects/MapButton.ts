@@ -47,6 +47,7 @@ export class MapButton extends Phaser.GameObjects.Sprite {
     }
 
     positionOutline () {
+        if (!this.active || !this.outline?.active) return;
         const bounds = this.getBounds();
         this.outline.setPosition(bounds.x, bounds.y).setSize(bounds.width, bounds.height);
     }

@@ -7,7 +7,7 @@ export const PlayerWeapons: Record<string, WeaponDefinition> = {
         Cooldown: 2000,
         ShotsPerAttack: 1,
         Description: "A reliable sidearm, only effective at close range for self defense.",
-        SoundKeys: ['PistolShot1', 'PistolShot2', 'PistolShot3', 'PistolShot4', 'PistolShot5'],
+        SoundKeys: ['Pistol_Shot_A_1', 'Pistol_Shot_A_2', 'Pistol_Shot_A_3', 'Pistol_Shot_A_4', 'Pistol_Shot_A_5'],
     },
 
     "revolver": {
@@ -17,7 +17,17 @@ export const PlayerWeapons: Record<string, WeaponDefinition> = {
         Cooldown: 1500,
         ShotsPerAttack: 1,
         Description: "A powerful single-action revolver, capable of taking down enemies with a single shot.",
-        SoundKeys: ['PistolShot1', 'PistolShot2', 'PistolShot3', 'PistolShot4', 'PistolShot5'],
+        SoundKeys: ['Pistol_Shot_B_1', 'Pistol_Shot_B_2', 'Pistol_Shot_B_3', 'Pistol_Shot_B_4', 'Pistol_Shot_B_5'],
+    },
+
+    "bolt_action_rifle": {
+        Name: "Acar-Pattern Bolt-Action Rifle",
+        Damage: 30,
+        Range: 16 * 7,
+        Cooldown: 2000,
+        ShotsPerAttack: 1,
+        Description: "A reliable bolt-action rifle, effective at long range but slow to fire.",
+        SoundKeys: ['Rifle_Shot_A_1', 'Rifle_Shot_A_2', 'Rifle_Shot_A_3', 'Rifle_Shot_A_4', 'Rifle_Shot_A_5'],
     },
 
     "submachine_gun": {
@@ -39,15 +49,6 @@ export const PlayerWeapons: Record<string, WeaponDefinition> = {
         ShotsPerAttack: 3,
         ShotDelay: 200,
         Description: "A heavy submachine gun with increased damage, but slower rate of fire.",
-    },
-
-    "bolt_action_rifle": {
-        Name: "Acar-Pattern Bolt-Action Rifle",
-        Damage: 30,
-        Range: 16 * 7,
-        Cooldown: 2000,
-        ShotsPerAttack: 1,
-        Description: "A reliable bolt-action rifle, effective at long range but slow to fire.",
     },
 
     "grenade_launcher": {

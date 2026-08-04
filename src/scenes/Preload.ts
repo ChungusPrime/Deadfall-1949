@@ -12,22 +12,31 @@ import Map04 from '../maps/map_4.json';
 import Map05 from '../maps/map_5.json';
 import Map06 from '../maps/map6.json';
 
-import PistolShot1 from '../audio/9mm Full Size Pistol - Gunshot A 001.wav';
-import PistolShot2 from '../audio/9mm Full Size Pistol - Gunshot A 002.wav';
-import PistolShot3 from '../audio/9mm Full Size Pistol - Gunshot A 003.wav';
-import PistolShot4 from '../audio/9mm Full Size Pistol - Gunshot A 004.wav';
-import PistolShot5 from '../audio/9mm Full Size Pistol - Gunshot A 005.wav';
+import Pistol_Shot_A_1 from '../audio/9mm Full Size Pistol - Gunshot A 001.wav';
+import Pistol_Shot_A_2 from '../audio/9mm Full Size Pistol - Gunshot A 002.wav';
+import Pistol_Shot_A_3 from '../audio/9mm Full Size Pistol - Gunshot A 003.wav';
+import Pistol_Shot_A_4 from '../audio/9mm Full Size Pistol - Gunshot A 004.wav';
+import Pistol_Shot_A_5 from '../audio/9mm Full Size Pistol - Gunshot A 005.wav';
 
-import SMGShot1 from '../audio/9mm Full Size Pistol - Gunshot B 001.wav';
-import SMGShot2 from '../audio/9mm Full Size Pistol - Gunshot B 002.wav';
-import SMGShot3 from '../audio/9mm Full Size Pistol - Gunshot B 003.wav';
-import SMGShot4 from '../audio/9mm Full Size Pistol - Gunshot B 004.wav';
-import SMGShot5 from '../audio/9mm Full Size Pistol - Gunshot B 005.wav';
+import Pistol_Shot_B_1 from '../audio/9mm Full Size Pistol - Gunshot B 001.wav';
+import Pistol_Shot_B_2 from '../audio/9mm Full Size Pistol - Gunshot B 002.wav';
+import Pistol_Shot_B_3 from '../audio/9mm Full Size Pistol - Gunshot B 003.wav';
+import Pistol_Shot_B_4 from '../audio/9mm Full Size Pistol - Gunshot B 004.wav';
+import Pistol_Shot_B_5 from '../audio/9mm Full Size Pistol - Gunshot B 005.wav';
+
+import Rifle_Shot_A_1 from '../audio/7Mag Bolt Action Rifle - Gunshot A 001.wav';
+import Rifle_Shot_A_2 from '../audio/7Mag Bolt Action Rifle - Gunshot A 002.wav';
+import Rifle_Shot_A_3 from '../audio/7Mag Bolt Action Rifle - Gunshot A 003.wav';
+import Rifle_Shot_A_4 from '../audio/7Mag Bolt Action Rifle - Gunshot A 004.wav';
+import Rifle_Shot_A_5 from '../audio/7Mag Bolt Action Rifle - Gunshot A 005.wav';
 
 
 import MenuTheme from '../audio/Epic Triumphant Main.wav';
 
 import WorldMap from '../maps/world_image.png';
+
+import Map1Color from '../maps/map1.png';
+
 
 import Map1Image from '../maps/map1-export.png';
 import Map2Image from '../maps/map2-export.png';
@@ -69,6 +78,7 @@ export default class Preload extends Phaser.Scene {
 
         this.load.image('padlock', Padlock);
         this.load.image('checkbox', Checkbox);
+        
 
         this.load.tilemapTiledJSON('Map_01', Map01);
         this.load.tilemapTiledJSON('Map_02', Map02);
@@ -92,6 +102,10 @@ export default class Preload extends Phaser.Scene {
         this.load.image('Map5Image', Map5Image);
         this.load.image('Map6Image', Map6Image);
 
+        this.load.image('Map1Color', Map1Color);
+
+
+
         this.load.image('MapOutskirts1Image', MapOutskirts1Image);
         this.load.image('MapOutskirts2Image', MapOutskirts2Image);
         this.load.image('MapOutskirts3Image', MapOutskirts3Image);
@@ -100,17 +114,23 @@ export default class Preload extends Phaser.Scene {
 
         this.load.audio('MenuTheme', [MenuTheme]);
 
-        this.load.audio('PistolShot1', [PistolShot1]);
-        this.load.audio('PistolShot2', [PistolShot2]);
-        this.load.audio('PistolShot3', [PistolShot3]);
-        this.load.audio('PistolShot4', [PistolShot4]);
-        this.load.audio('PistolShot5', [PistolShot5]);
+        this.load.audio('Pistol_Shot_A_1', [Pistol_Shot_A_1]);
+        this.load.audio('Pistol_Shot_A_2', [Pistol_Shot_A_2]);
+        this.load.audio('Pistol_Shot_A_3', [Pistol_Shot_A_3]);
+        this.load.audio('Pistol_Shot_A_4', [Pistol_Shot_A_4]);
+        this.load.audio('Pistol_Shot_A_5', [Pistol_Shot_A_5]);
 
-        this.load.audio('SMGShot1', [SMGShot1]);
-        this.load.audio('SMGShot2', [SMGShot2]);
-        this.load.audio('SMGShot3', [SMGShot3]);
-        this.load.audio('SMGShot4', [SMGShot4]);
-        this.load.audio('SMGShot5', [SMGShot5]);
+        this.load.audio('Pistol_Shot_B_1', [Pistol_Shot_B_1]);
+        this.load.audio('Pistol_Shot_B_2', [Pistol_Shot_B_2]);
+        this.load.audio('Pistol_Shot_B_3', [Pistol_Shot_B_3]);
+        this.load.audio('Pistol_Shot_B_4', [Pistol_Shot_B_4]);
+        this.load.audio('Pistol_Shot_B_5', [Pistol_Shot_B_5]);
+
+        this.load.audio('Rifle_Shot_A_1', [Rifle_Shot_A_1]);
+        this.load.audio('Rifle_Shot_A_2', [Rifle_Shot_A_2]);
+        this.load.audio('Rifle_Shot_A_3', [Rifle_Shot_A_3]);
+        this.load.audio('Rifle_Shot_A_4', [Rifle_Shot_A_4]);
+        this.load.audio('Rifle_Shot_A_5', [Rifle_Shot_A_5]);
 
         let LoadingText = this.add.text(this.scale.width / 2, this.scale.height / 2, "Loading...", { 
             fontSize: 32,
@@ -135,7 +155,7 @@ export default class Preload extends Phaser.Scene {
     }
 
     create () {
-        this.scene.start("Menu");
+        this.scene.start("Menu", { showSplash: true });
     }
 
 }

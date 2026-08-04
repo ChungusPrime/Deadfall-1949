@@ -26,13 +26,16 @@ type SquadDefinition = {
 }
 
 type ObjectivesList = {
-    [id: string]: { 
-        ID: string,
-        Description: string,
-        Progress: number,
-        Target?: number,
-        BuildingID?: string,
-        Completed: boolean
+    [id: string]: {
+        Main: boolean;
+        ID: string;
+        Description: string;
+        Progress: number;
+        Target?: number;
+        BuildingID?: string;
+        Completed: boolean;
+        ObjectID?: string;
+        Resource?: string;
     }
 };
 
@@ -43,6 +46,10 @@ type BuildingDefinition = {
     ResourceProduction?: {
         [resourceName: string]: number;
     }
+    Resources?: {
+        [resourceName: string]: number;
+    }
+    Health?: number;
     SquadCapacity?: number;
 }
 
@@ -50,6 +57,15 @@ type MapDefinition = {
     Name: string;
     Description: string;
     MaxArmyPointValue?: number;
+    Objectives?: ObjectivesList,
+    Resources?: {
+        "Manpower": number
+        "Materials": number
+        "Fuel": number
+        "Food": number
+        "Medicine": number
+    }
+    Hour?: number;
 }
 
 /** Represents a research item. */
@@ -60,8 +76,6 @@ type ResearchItem = {
     Description: string;
     /** The research point cost of the research item */
     Cost: number;
-    /** The tier of the research item, used for progression and unlocking higher tier items */
-    Tier: number;
     /** The army point value of the research item, used for calculating the total army point value of a player's army */
     PointValue: number;
     /** The related squad that this research item unlocks or upgrades, if applicable */
@@ -72,14 +86,26 @@ type ResearchItem = {
     Prerequisites?: string[]; // Optional property to define the prerequisites for unlocking this research item
 }
 
+/** Represents a unit definition. */
 type UnitDefinition = {
+    /** The name of the unit */
     Name: string;
+    /** The maximum base health of the unit */
     Health: number;
+    /** An array of weapons the unit is equipped with */
     Weapon: string[];
-    Melee_Resistance: number;
-    Ranged_Resistance: number;
-    Explosive_Resistance: number;
+    /** The unit's resistance to bullet attacks */
+    Bullet_Res: number;
+    /** The unit's resistance to explosive (Area of effect) attacks */
+    Explosive_Res: number;
+    /** The unit's resistance to hazardous conditions such as fire and toxins */
+    Hazard_Res: number;
+    /** The unit's skill with its weapons (Increases hit chance and reduces cooldown within random floor/ceil) */
     Weapon_Skill: number;
+    /** The minimum chance for this unit to hit before Weapon_Skill is applied */
+    BaseAccuracyModifier?: number;
+    /** The sprite frame index for the unit's visual representation */
+    SpriteFrame?: number;
 }
 
 type WeaponDefinition = {
@@ -105,3 +131,22 @@ type BasePlayerSaveDataType = {
     ResearchUnlocked: string[];
     AssignedResearch: string[];
 }
+
+type EasyStarPathArray = {
+    x: number;
+    y: number;
+}[];
+
+type WorldPosition = {
+    x: number;
+    y: number;
+};
+
+type SquadCommand =
+    | { type: 'Move'; destination: WorldPosition }
+    | { type: 'OccupyBuilding'; destination: WorldPosition; buildingID: string };
+
+type SquadOrder =
+    | { type: 'Idle'; path: null }
+    | { type: 'Move'; destination: WorldPosition; path: EasyStarPathArray }
+    | { type: 'OccupyBuilding'; destination: WorldPosition; buildingID: string; path: EasyStarPathArray };
