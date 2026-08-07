@@ -84,8 +84,6 @@ export class UIScene extends Phaser.Scene {
             this.add.text(X + 160, Y2 + 38, '0', DefaultUIStyle).setOrigin(0, 0).setName('ResearchPointsText')
         ]);
 
-
-
         // Sidebar squad list
         let sidebarSquadListBG = this.add.rectangle(X, Y2 + 62, 200, 400, 0x000000, 0.75).setOrigin(0, 0).setVisible(false);
 
@@ -166,13 +164,28 @@ export class UIScene extends Phaser.Scene {
     }
 
     ShowGameOverScreen(victory: boolean) {
+
         this.gameScene.scene.pause('Game');
         const message = victory ? "Victory!" : "Defeat!";
         const color = victory ? "#00ff00" : "#ff0000";
         const background = this.add.rectangle(this.scale.width / 2, this.scale.height / 2, this.scale.width, this.scale.height, 0x000000, 0.75).setOrigin(0.5);
-        const gameOverText = this.add.text(this.scale.width / 2, this.scale.height / 2, message, { fontSize: '48px', color: color }).setOrigin(0.5);
-        const researchEarnedText = this.add.text(this.scale.width / 2, this.scale.height / 2 + 60, `Research Earned: ${this.gameScene.ResearchPoints}`, { fontSize: '24px', color: '#ffffff' }).setOrigin(0.5);
-        const menuButton = this.add.text(this.scale.width / 2, this.scale.height / 2 + 100, "Back To Menu", { fontSize: '24px', color: '#ffffff' }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on('pointerdown', () => {
+        const gameOverText = this.add.text(this.scale.width / 2, this.scale.height / 2, message, { fontSize: '48px', color: color, fontFamily: 'Silkscreen' }).setOrigin(0.5);
+        const researchEarnedText = this.add.text(this.scale.width / 2, this.scale.height / 2 + 80, 'Research Points Gained: 0', { fontSize: '36px', color: '#ffffff', fontFamily: 'Silkscreen' }).setOrigin(0.5);
+
+        this.tweens.addCounter({
+            from: 0,
+            to: this.gameScene.ResearchPoints,
+            duration: 1000,
+            onUpdate: (tween) => {
+                const value = tween.getValue();
+                researchEarnedText.setText(`Research Points Gained: ${Math.floor(value)}`);
+            },
+            onComplete: () => {
+                researchEarnedText.setText(`Research Points Gained: ${this.gameScene.ResearchPoints}`);
+            }
+        });
+
+        const menuButton = this.add.text(this.scale.width / 2, this.scale.height / 2 + 120, "Back To Menu", { fontSize: '24px', color: '#ffffff', fontFamily: 'Silkscreen' }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on('pointerdown', () => {
             this.scene.stop('Game');
             this.scene.start("Menu", { showSplash: false });
         });

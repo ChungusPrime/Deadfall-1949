@@ -38,21 +38,21 @@ import WorldMap from '../maps/world_image.png';
 import Map1Color from '../maps/map1.png';
 
 
-import Map1Image from '../maps/map1-export.png';
-import Map2Image from '../maps/map2-export.png';
-import Map3Image from '../maps/map3-export.png';
-import Map4Image from '../maps/map_4-export.png';
-import Map5Image from '../maps/map_5-export.png';
-import Map6Image from '../maps/map6-export.png';
+import Map1Image from '../maps/overview-detailed/map1.png';
+import Map2Image from '../maps/overview-detailed/map2.png';
+import Map3Image from '../maps/overview-detailed/map3.png';
+import Map4Image from '../maps/overview-detailed/map_4.png';
+import Map5Image from '../maps/overview-detailed/map_5.png';
+import Map6Image from '../maps/overview-detailed/map6.png';
 
-import MapOutskirts1Image from '../maps/map_outskirts_1-export.png';
-import MapOutskirts2Image from '../maps/map_outskirts_2-export.png';
-import MapOutskirts3Image from '../maps/map_outskirts_3-export.png';
-import MapOutskirts4Image from '../maps/map_outskirts_4-export.png';
-import MapOutskirts5Image from '../maps/map_outskirts_5-export.png';
+import MapOutskirts1Image from '../maps/overview-detailed/map_outskirts_1.png';
+import MapOutskirts2Image from '../maps/overview-detailed/map_outskirts_2.png';
+import MapOutskirts3Image from '../maps/overview-detailed/map_outskirts_3.png';
+import MapOutskirts4Image from '../maps/overview-detailed/map_outskirts_4.png';
+import MapOutskirts5Image from '../maps/overview-detailed/map_outskirts_5.png';
 
 import Padlock from '../sprites/padlock.png';
-import Checkbox from '../sprites/check-box-with-check-sign.png';
+import Checkbox from '../sprites/check-mark.png';
 
 // Fonts
 import BitCountGrid from '../fonts/BitcountGridSingle-VariableFont_CRSV,ELSH,ELXP,slnt,wght.ttf';

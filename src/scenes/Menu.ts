@@ -25,6 +25,7 @@ export class Menu extends Phaser.Scene {
     public PlayerSavedData: BasePlayerSaveDataType | null = null;
 
     public UiCamera: Phaser.Cameras.Scene2D.Camera;
+    public outlineCamera: Phaser.Cameras.Scene2D.Camera;
 
     public buildingsPanel: Phaser.GameObjects.Rectangle;
     public AbilitiesPanel: Phaser.GameObjects.Rectangle;
@@ -90,13 +91,13 @@ export class Menu extends Phaser.Scene {
 
     create () {
         this.buttons = [];
-
         this.sound.add('MenuTheme', { loop: true, volume: 0.2, detune: 0 }).play();
 
-        const campaignButton = new MenuButton(this, 0, 0, "Campaign", () => { this.switchLayer(this.campaignLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
-        const researchButton = new MenuButton(this, campaignButton.getTopRight().x + 2, 0, "Research", () => { this.switchLayer(this.researchLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
-        const codexButton = new MenuButton(this, researchButton.getTopRight().x + 2, 0, "Codex", () => { this.switchLayer(this.codexLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
 
+        let navBackground = this.add.rectangle(1, 0, this.scale.width - 1, 32, 0x021807).setOrigin(0, 0).setAlpha(1).setStrokeStyle(1, 0x00cc99);
+        const campaignButton = new MenuButton(this, 1, 1, "Campaign", () => { this.switchLayer(this.campaignLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
+        const researchButton = new MenuButton(this, campaignButton.getTopRight().x + 2, 1, "Research", () => { this.switchLayer(this.researchLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
+        const codexButton = new MenuButton(this, researchButton.getTopRight().x + 2, 1, "Codex", () => { this.switchLayer(this.codexLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
         if ( this.PlayerSavedData.ResearchUnlocked.length > 0 ) {
             this.PlayerSavedData.ResearchUnlocked.forEach((researchKey) => {
                 let researchData = Research[researchKey];
@@ -114,8 +115,9 @@ export class Menu extends Phaser.Scene {
         this.contentOrigin = { x: cx, y: cy };
 
         // Single content camera for the whole content area
-        this.contentCamera = this.cameras.add(0, 0, background.width, background.height).setZoom(1).setBackgroundColor(0x042f0e).setVisible(false);
-        this.UiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height).setZoom(1).setBackgroundColor('rgba(255, 0, 0, 0)').setVisible(true);
+        this.contentCamera = this.cameras.add(0, 0, background.width, background.height).setZoom(1).setBackgroundColor(0x021807).setVisible(false);
+        this.UiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height).setZoom(1).setVisible(true);
+        this.outlineCamera = this.cameras.add(0, 0, background.width, background.height).setZoom(1).setVisible(!this.showSplash);
 
         // Layers for grouping — toggle visibility to switch sections
         this.campaignLayer = this.add.layer().setVisible(false);
@@ -128,13 +130,13 @@ export class Menu extends Phaser.Scene {
             if (!this.textures.exists(relatedImageKey)) return;
             if (this.mapFileNameToKey[entry.fileName].isMission) {
                 const mapKey = this.mapFileNameToKey[entry.fileName];
-                const btn = new MapButton(this, cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey, mapKey.mapName, { x: 0, y: 0 });
+                const btn = new MapButton(this, cx + entry.x * 0.125, cy + entry.y * 0.125, relatedImageKey, mapKey.mapName, { x: 0, y: 0 });
                 this.buttons.push(btn);
                 this.campaignLayer.add(btn);
             } else {
-                const img = this.add.image(cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey).setOrigin(0, 0).setScale(0.25);
+                const img = this.add.image(cx + entry.x * 0.125, cy + entry.y * 0.125, relatedImageKey).setOrigin(0, 0).setScale(0.125).setTint(0x009966);
                 this.campaignLayer.add(img);
-                console.log(`Added map image: ${relatedImageKey} at (${cx + entry.x * 0.25}, ${cy + entry.y * 0.25})`);
+                console.log(`Added map image: ${relatedImageKey} at (${cx + entry.x * 0.125}, ${cy + entry.y * 0.125})`);
             }
         });
 
@@ -254,18 +256,18 @@ export class Menu extends Phaser.Scene {
         this.codexLayer.add([...this.HelpPanelChildren]);
 
         /* Info Panel */
-        const selectedMissionBackground = this.add.rectangle(this.scale.width - 5, 5, 299, 695, 0x000000).setOrigin(1, 0).setAlpha(0.95).setVisible(true);
+        const selectedMissionBackground = this.add.rectangle(this.scale.width - 280, 32, 280, 686, 0x000000).setVisible(true).setStrokeStyle(1, 0x00cc99, 1).setOrigin(0, 0);
         this.selectedMissionText = this.add.text(selectedMissionBackground.getTopLeft().x + 5, selectedMissionBackground.getTopLeft().y + 5, "Choose a Mission", { ...DefaultTextStyle,fontSize: 18, align: "left", wordWrap: { width: selectedMissionBackground.width - 5 } }).setOrigin(0, 0).setVisible(true);
         this.selectedMissionDescriptionText = this.add.text(selectedMissionBackground.getTopLeft().x + 5, this.selectedMissionText.getBottomLeft().y + 5, "No mission selected.", { ...DefaultTextStyle, fontSize: 12, align: "left", wordWrap: { width: selectedMissionBackground.width - 5 } }).setOrigin(0, 0).setVisible(true);
         
-        let EasyButton = new MenuButton(this, selectedMissionBackground.getBottomLeft().x, selectedMissionBackground.getBottomCenter().y - 64, "Private", () => {
+        let EasyButton = new MenuButton(this, selectedMissionBackground.getBottomLeft().x, selectedMissionBackground.getBottomCenter().y - 66, "Lieutenant", () => {
             this.DifficultyButtons.forEach(btn => btn.clearTint());
             this.DifficultyButtons[0].setTint(0x00cc99);
             this.setDifficulty("easy");
         }).setOrigin(0, 1).setVisible(true);
         this.DifficultyButtons.push(EasyButton);
 
-        let MediumButton = new MenuButton(this, EasyButton.getTopRight().x + 2, EasyButton.getTopRight().y, "Sergeant", () => {
+        let MediumButton = new MenuButton(this, EasyButton.getTopRight().x + 2, EasyButton.getTopRight().y, "Commander", () => {
             this.DifficultyButtons.forEach(btn => btn.clearTint());
             this.DifficultyButtons[1].setTint(0x00cc99);
             this.setDifficulty("medium");
@@ -318,20 +320,19 @@ export class Menu extends Phaser.Scene {
         this.unassignResearchButton = new MenuButton(this, this.purchaseResearchButton.getTopRight().x + 1, this.purchaseResearchButton.getTopLeft().y, "Unassign", () => {}).setOrigin(0, 0).setVisible(false);
 
         // Content camera ignores UI; cameras.main ignores all content layers
-        const uiObjects = [campaignButton, researchButton, codexButton, this.researchPointsAvailableText, this.armyPointsTotal, this.startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, EasyButton, MediumButton, HardButton, EndlessButton, this.purchaseResearchButton, this.assignResearchButton];
+        const uiObjects = [campaignButton, researchButton, codexButton, this.researchPointsAvailableText, this.armyPointsTotal, this.startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, EasyButton, MediumButton, HardButton, EndlessButton, this.purchaseResearchButton, this.assignResearchButton, navBackground];
         this.contentCamera.ignore(uiObjects);
-
         this.UiCamera.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
-
+        this.outlineCamera.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
         this.cameras.main.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
         this.cameras.main.ignore(uiObjects);
 
         const cmFilter2 = this.UiCamera.filters.internal.addColorMatrix();
         cmFilter2.colorMatrix.set([
             0, 0, 0, 0, 0,
-            0.299, 0.587, 0.5, 0, 0,
-            0.2, 0, 0.15, 0, 0,
-            0, 0,  0, 1, 0
+            0.18, 0.72, 0.10, 0, 8,
+            0, 0, 0, 0, 0,
+            0, 0, 0, 1, 0
         ]);
         cmFilter2.colorMatrix.contrast(0.7, true);
         //this.UiCamera.filters.internal.addBarrel(0.99);
@@ -340,9 +341,9 @@ export class Menu extends Phaser.Scene {
         const cmFilter = this.contentCamera.filters.internal.addColorMatrix();
         cmFilter.colorMatrix.set([
             0, 0, 0, 0, 0,
-            0.299, 0.587, 0.5, 0, 0,
-            0.2, 0, 0.15, 0, 0,
-            0, 0,  0, 1, 0
+            0.18, 0.72, 0.10, 0, 8,
+            0, 0, 0, 0, 0,
+            0, 0, 0, 1, 0
         ]);
         cmFilter.colorMatrix.contrast(0.7, true);
         //this.contentCamera.filters.internal.addBarrel(0.99);
@@ -382,6 +383,7 @@ export class Menu extends Phaser.Scene {
                 TitleText.destroy();
                 SubtitleText.destroy();
                 this.contentCamera.setVisible(true);
+                this.outlineCamera.setVisible(true);
                 this.campaignLayer.setVisible(true);
             });
             const TitleText = this.add.text(this.scale.width / 2, this.scale.height / 2, "Deadfall 1949", { ...DefaultTextStyle, fontSize: 72, align: "center" }).setOrigin(0.5, 0.5);
@@ -392,6 +394,13 @@ export class Menu extends Phaser.Scene {
             this.campaignLayer.setVisible(true);
         }
 
+        const outlines = this.buttons.map(btn => btn.outline).filter((outline): outline is Phaser.GameObjects.Rectangle => outline !== null);
+        this.outlineCamera.ignore(this.children.list.filter(child => !outlines.some(outline => outline === child)));
+
+    }
+
+    update () {
+        this.outlineCamera.setScroll(this.contentCamera.scrollX, this.contentCamera.scrollY).setZoom(this.contentCamera.zoom);
     }
 
     setDifficulty (difficulty: "easy" | "medium" | "hard" | "endless") {

@@ -207,6 +207,7 @@ export class Unit extends Phaser.GameObjects.Sprite {
                             if (target.health <= 0) {
                                 target.die();
                                 this.squad.addExperience(this.xpValue);
+                                this.scene.ResearchPoints += 5;
                             } else if (target.Hostile) {
                                 target.squad.ReactToAttack({ x: origin.x, y: origin.y });
                             }
