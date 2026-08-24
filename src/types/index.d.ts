@@ -23,6 +23,11 @@ type SquadDefinition = {
     ProductionSkill?: number;
     //* The deployment time of the squad, which affects how long it takes to deploy the squad */
     DeploymentTime?: number;
+    //* The vision range of the squad, which affects how far it can see on the map */
+    VisionRange?: number;
+    //* A description of the squad, which provides additional information about its role and capabilities */
+    Description?: string;
+
 }
 
 type ObjectivesList = {
@@ -31,9 +36,10 @@ type ObjectivesList = {
         ID: string;
         Description: string;
         Progress: number;
-        Target?: number;
+        Target: number;
         BuildingID?: string;
         Completed: boolean;
+        BuildingObjType?: "Hold" | "Destroy";
         ObjectID?: string;
         Resource?: string;
     }
@@ -44,10 +50,10 @@ type BuildingDefinition = {
     Description: string;
     SpriteFrame: number;
     ResourceProduction?: {
-        [resourceName: string]: number;
+        [key: string]: number;
     }
     Resources?: {
-        [resourceName: string]: number;
+        [key: string]: number;
     }
     Health?: number;
     SquadCapacity?: number;
@@ -57,15 +63,21 @@ type MapDefinition = {
     Name: string;
     Description: string;
     MaxArmyPointValue?: number;
-    Objectives?: ObjectivesList,
+    Objectives: ObjectivesList;
     Resources?: {
-        "Manpower": number
-        "Materials": number
-        "Fuel": number
-        "Food": number
-        "Medicine": number
+        "Manpower": number;
+        "Materials": number;
+        "Fuel": number;
+        "Food": number;
+        "Medicine": number;
     }
-    Hour?: number;
+    StartingTime?: { Hour: number, Minute: number };
+    Timeline?: {
+        Day: number;
+        Hour: number;
+        Minute: number;
+        SpawnEnemySquads?: { Quantity: number; SquadType: string; SpawnLocation: { x: number; y: number }; }[];
+    }[];
 }
 
 /** Represents a research item. */
@@ -83,7 +95,8 @@ type ResearchItem = {
     /** The related ability that this research item unlocks or upgrades, if applicable */
     RelatedAbility?: string;
     TreePosition?: { x: number, y: number }; // Optional property to define the position of the research item in a research tree
-    Prerequisites?: string[]; // Optional property to define the prerequisites for unlocking this research item
+    Prerequisites: string[]; // Optional property to define the prerequisites for unlocking this research item
+    DefaultUnlocked?: boolean; // Optional property to define if the research item is unlocked by default
 }
 
 /** Represents a unit definition. */
@@ -117,19 +130,23 @@ type WeaponDefinition = {
     ShotDelay?: number;
     DamageRadius?: number;
     Description?: string;
-    SoundKeys?: string[];
+    SoundKeys: string[];
 }
 
 type BasePlayerSaveDataType = {
     Progress: {
         [mapName: string]: {
             completed: boolean;
-            completedHighestDifficulty: string; // changed from number to string to allow for difficulty levels like "Easy", "Medium", "Hard"
+            completedHighestDifficulty: string | null; // changed from number to string to allow for difficulty levels like "Easy", "Medium", "Hard"
         }
     };
     ResearchPoints: number;
-    ResearchUnlocked: string[];
-    AssignedResearch: string[];
+    Research: {
+        [researchKey: string]: {
+            unlocked: boolean;
+            assigned: boolean;
+        }
+    };
 }
 
 type EasyStarPathArray = {

@@ -1,5 +1,5 @@
 import BasePlayerSaveData from '../data/BasePlayerSaveData';
-import { DefaultTextStyle } from '../utils';
+import { DefaultTextStyle, PlayRandomClickSound, mapFileNameToKey } from '../utils';
 import { Research } from '../data/Research';
 import { Codex } from '../data/Codex';
 import { MapButton } from '../objects/MapButton';
@@ -7,49 +7,39 @@ import { MenuButton } from '../objects/MenuButton';
 import WorldData from '../maps/worldmap.world';
 import CodexItem from '../objects/CodexItem';
 import ResearchItem from '../objects/ResearchItem';
+import Cursor1 from '../sprites/tile_0028.png';
 
 export class Menu extends Phaser.Scene {
 
     public selectedMap: string | null = null;
-    public contentCamera: Phaser.Cameras.Scene2D.Camera;
-    public campaignLayer: Phaser.GameObjects.Layer;
-    public researchLayer: Phaser.GameObjects.Layer;
-    public codexLayer: Phaser.GameObjects.Layer;
+    public contentCamera!: Phaser.Cameras.Scene2D.Camera;
+    public campaignLayer!: Phaser.GameObjects.Layer;
+    public researchLayer!: Phaser.GameObjects.Layer;
+    public codexLayer!: Phaser.GameObjects.Layer;
     public contentOrigin: { x: number, y: number } = { x: 0, y: 0 };
     public buttons: MapButton[] = [];
-    public selectedMissionDescriptionText: Phaser.GameObjects.Text;
+    public selectedMissionDescriptionText!: Phaser.GameObjects.Text;
     public selectedDifficulty: "easy" | "medium" | "hard" | "endless" = "easy";
-    public selectedMissionText: Phaser.GameObjects.Text;
-    public researchPointsAvailableText: Phaser.GameObjects.Text;
-    public armyPointsTotal: Phaser.GameObjects.Text;
-    public PlayerSavedData: BasePlayerSaveDataType | null = null;
-
-    public UiCamera: Phaser.Cameras.Scene2D.Camera;
-    public outlineCamera: Phaser.Cameras.Scene2D.Camera;
-
-    public buildingsPanel: Phaser.GameObjects.Rectangle;
-    public AbilitiesPanel: Phaser.GameObjects.Rectangle;
-    public SquadsPanel: Phaser.GameObjects.Rectangle;
-    
+    public selectedMissionText!: Phaser.GameObjects.Text;
+    public researchPointsAvailableText!: Phaser.GameObjects.Text;
+    public armyPointsTotal!: Phaser.GameObjects.Text;
+    public PlayerSavedData!: BasePlayerSaveDataType;
+    public UiCamera!: Phaser.Cameras.Scene2D.Camera;
+    public outlineCamera!: Phaser.Cameras.Scene2D.Camera;
+    public buildingsPanel!: Phaser.GameObjects.Rectangle;
+    public AbilitiesPanel!: Phaser.GameObjects.Rectangle;
+    public SquadsPanel!: Phaser.GameObjects.Rectangle;
     public ResearchNodes: { [key: string]: Phaser.GameObjects.Rectangle } = {};
-
     public DifficultyButtons: MenuButton[] = [];
-
-    public purchaseResearchButton: MenuButton;
-    public assignResearchButton: MenuButton;
-    public startButton: MenuButton;
-    
+    public ResearchActionButton!: MenuButton;
+    public SelectedResearchItem: ResearchItem | null = null;
+    public startButton!: MenuButton;
     public AssignedResearchPoints: number = 0;
-    public unassignResearchButton: MenuButton;
-
-    public enemyWeaponsPanel: Phaser.GameObjects.Rectangle;
-    public enemyUnitsPanel: Phaser.GameObjects.Rectangle;
-    public playerWeaponsPanel: Phaser.GameObjects.Rectangle;
-    public playerUnitsPanel: Phaser.GameObjects.Rectangle;
-    public HelpPanel: Phaser.GameObjects.Rectangle;
-
-
-
+    public enemyWeaponsPanel!: Phaser.GameObjects.Rectangle;
+    public enemyUnitsPanel!: Phaser.GameObjects.Rectangle;
+    public playerWeaponsPanel!: Phaser.GameObjects.Rectangle;
+    public playerUnitsPanel!: Phaser.GameObjects.Rectangle;
+    public HelpPanel!: Phaser.GameObjects.Rectangle;
     public HelpPanelChildren: Phaser.GameObjects.Text[] = [];
     public enemyUnitsPanelChildren: Phaser.GameObjects.Text[] = [];
     public playerUnitsPanelChildren: Phaser.GameObjects.Text[] = [];
@@ -58,26 +48,13 @@ export class Menu extends Phaser.Scene {
     public buildingsPanelChildren: Phaser.GameObjects.Text[] = [];
     public AbilitiesPanelChildren: Phaser.GameObjects.Text[] = [];
     public SquadsPanelChildren: Phaser.GameObjects.Text[] = [];
-
-    public mapFileNameToKey: Record<string, { mapKey: string, isMission: boolean, mapName?: string }> = {
-        'map1.json': { mapKey: 'Map1Image', isMission: true, mapName: 'Map_01' },
-        'map2.json': { mapKey: 'Map2Image', isMission: true, mapName: 'Map_02' },
-        'map3.json': { mapKey: 'Map3Image', isMission: true, mapName: 'Map_03' },
-        'map_4.json': { mapKey: 'Map4Image', isMission: true, mapName: 'Map_04' },
-        'map_5.json': { mapKey: 'Map5Image', isMission: true, mapName: 'Map_05' },
-        'map6.json': { mapKey: 'Map6Image', isMission: true, mapName: 'Map_06' },
-        'map_outskirts_1.json': { mapKey: 'MapOutskirts1Image', isMission: false },
-        'map_outskirts_2.json': { mapKey: 'MapOutskirts2Image', isMission: false },
-        'map_outskirts_3.json': { mapKey: 'MapOutskirts3Image', isMission: false },
-        'map_outskirts_4.json': { mapKey: 'MapOutskirts4Image', isMission: false },
-        'map_outskirts_5.json': { mapKey: 'MapOutskirts5Image', isMission: false },
-    };
-    showSplash: boolean = true;
+    public showSplash: boolean = true;
 
     constructor () {
         super("Menu");
         this.PlayerSavedData = JSON.parse(localStorage.getItem("Deadfall1949_SaveData") || JSON.stringify(BasePlayerSaveData));
         localStorage.setItem("Deadfall1949_SaveData", JSON.stringify(this.PlayerSavedData));
+        console.log("Loaded Player Save Data:", this.PlayerSavedData);
     }
 
     init(data: any) {
@@ -85,27 +62,30 @@ export class Menu extends Phaser.Scene {
     }
 
     updateAssignedResearchPointsText() {
-        this.researchPointsAvailableText.setText(`Research Points: ${this.PlayerSavedData?.ResearchPoints || 0}`);
+        this.researchPointsAvailableText.setText(`Research Points: ${this.PlayerSavedData.ResearchPoints}`);
         this.armyPointsTotal.setText(`Army Value: ${this.AssignedResearchPoints}`);
     }
 
     create () {
+
+        this.input.setDefaultCursor(`url(${Cursor1}), pointer`);
+
         this.buttons = [];
         this.sound.add('MenuTheme', { loop: true, volume: 0.2, detune: 0 }).play();
-
 
         let navBackground = this.add.rectangle(1, 0, this.scale.width - 1, 32, 0x021807).setOrigin(0, 0).setAlpha(1).setStrokeStyle(1, 0x00cc99);
         const campaignButton = new MenuButton(this, 1, 1, "Campaign", () => { this.switchLayer(this.campaignLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
         const researchButton = new MenuButton(this, campaignButton.getTopRight().x + 2, 1, "Research", () => { this.switchLayer(this.researchLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
         const codexButton = new MenuButton(this, researchButton.getTopRight().x + 2, 1, "Codex", () => { this.switchLayer(this.codexLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
-        if ( this.PlayerSavedData.ResearchUnlocked.length > 0 ) {
-            this.PlayerSavedData.ResearchUnlocked.forEach((researchKey) => {
+
+        Object.keys(this.PlayerSavedData.Research).forEach((researchKey) => {
+            if (this.PlayerSavedData.Research[researchKey].assigned) {
                 let researchData = Research[researchKey];
                 this.AssignedResearchPoints += researchData.PointValue;
-            });
-        }
+            }
+        });
 
-        this.researchPointsAvailableText = this.add.text(codexButton.getRightCenter().x + 32, 14, `Research Points: 0`, { ...DefaultTextStyle, fontSize: 20, align: "left" }).setOrigin(0, 0.5);
+        this.researchPointsAvailableText = this.add.text(codexButton.getRightCenter().x + 32, 14, `Research Points: ${this.PlayerSavedData.ResearchPoints}`, { ...DefaultTextStyle, fontSize: 20, align: "left" }).setOrigin(0, 0.5);
         this.armyPointsTotal = this.add.text(this.researchPointsAvailableText.getRightCenter().x + 32, 14, `Army Value: ${this.AssignedResearchPoints}`, { ...DefaultTextStyle, fontSize: 20, align: "left" }).setOrigin(0, 0.5);
 
         const background = this.add.rectangle(campaignButton.getBottomLeft().x, campaignButton.getBottomLeft().y, this.scale.width, 720, 0x000000).setOrigin(0).setAlpha(0);
@@ -116,8 +96,8 @@ export class Menu extends Phaser.Scene {
 
         // Single content camera for the whole content area
         this.contentCamera = this.cameras.add(0, 0, background.width, background.height).setZoom(1).setBackgroundColor(0x021807).setVisible(false);
-        this.UiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height).setZoom(1).setVisible(true);
         this.outlineCamera = this.cameras.add(0, 0, background.width, background.height).setZoom(1).setVisible(!this.showSplash);
+        this.UiCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height).setZoom(1).setVisible(true);
 
         // Layers for grouping — toggle visibility to switch sections
         this.campaignLayer = this.add.layer().setVisible(false);
@@ -126,28 +106,25 @@ export class Menu extends Phaser.Scene {
 
         /* Build map from world file */
         WorldData.maps.forEach((entry: { fileName: string, x: number, y: number, width: number, height: number }) => {
-            const relatedImageKey = this.mapFileNameToKey[entry.fileName].mapKey;
+            const relatedImageKey = mapFileNameToKey[entry.fileName].mapKey;
             if (!this.textures.exists(relatedImageKey)) return;
-            if (this.mapFileNameToKey[entry.fileName].isMission) {
-                const mapKey = this.mapFileNameToKey[entry.fileName];
-                const btn = new MapButton(this, cx + entry.x * 0.125, cy + entry.y * 0.125, relatedImageKey, mapKey.mapName, { x: 0, y: 0 });
+            if (mapFileNameToKey[entry.fileName].isMission) {
+                const mapKey = mapFileNameToKey[entry.fileName].mapName;
+                const btn = new MapButton(this, cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey, mapKey, { x: 0, y: 0 });
                 this.buttons.push(btn);
                 this.campaignLayer.add(btn);
             } else {
-                const img = this.add.image(cx + entry.x * 0.125, cy + entry.y * 0.125, relatedImageKey).setOrigin(0, 0).setScale(0.125).setTint(0x009966);
+                const img = this.add.image(cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey).setOrigin(0, 0).setScale(0.25).setTint(0x009966);
                 this.campaignLayer.add(img);
-                console.log(`Added map image: ${relatedImageKey} at (${cx + entry.x * 0.125}, ${cy + entry.y * 0.125})`);
+                console.log(`Added map image: ${relatedImageKey} at (${cx + entry.x * 0.25}, ${cy + entry.y * 0.25})`);
             }
         });
-
-        console.log(this.buttons);
 
         this.contentCamera.pan(this.buttons[0].getCenter().x, this.buttons[0].getCenter().y, 500, 'Power2');
 
         this.buttons.forEach(btn => {
             btn.positionOutline();
         });
-
 
         /* Research — all at world coords (cx, cy = content area top-left) */
         const TAB_H = 28;
@@ -199,6 +176,7 @@ export class Menu extends Phaser.Scene {
             if (panel === this.SquadsPanel) this.SquadsPanelChildren.forEach(c => c.setVisible(true));
             if (panel === this.HelpPanel) this.HelpPanelChildren.forEach(c => c.setVisible(true));
             tab.setTint(0x00cc99);
+            PlayRandomClickSound(this);
         };
 
         this.codexLayer.add([
@@ -264,6 +242,7 @@ export class Menu extends Phaser.Scene {
             this.DifficultyButtons.forEach(btn => btn.clearTint());
             this.DifficultyButtons[0].setTint(0x00cc99);
             this.setDifficulty("easy");
+            PlayRandomClickSound(this);
         }).setOrigin(0, 1).setVisible(true);
         this.DifficultyButtons.push(EasyButton);
 
@@ -271,6 +250,7 @@ export class Menu extends Phaser.Scene {
             this.DifficultyButtons.forEach(btn => btn.clearTint());
             this.DifficultyButtons[1].setTint(0x00cc99);
             this.setDifficulty("medium");
+            PlayRandomClickSound(this);
         }).setOrigin(0, 0).setVisible(true);
         this.DifficultyButtons.push(MediumButton);
 
@@ -278,6 +258,7 @@ export class Menu extends Phaser.Scene {
             this.DifficultyButtons.forEach(btn => btn.clearTint());
             this.DifficultyButtons[2].setTint(0x00cc99);
             this.setDifficulty("hard");
+            PlayRandomClickSound(this);
         }).setOrigin(0, 0).setVisible(true);
         this.DifficultyButtons.push(HardButton);
 
@@ -285,6 +266,7 @@ export class Menu extends Phaser.Scene {
             this.DifficultyButtons.forEach(btn => btn.clearTint());
             this.DifficultyButtons[3].setTint(0x00cc99);
             this.setDifficulty("endless");
+            PlayRandomClickSound(this);
         }).setOrigin(0, 0).setVisible(true);
         this.DifficultyButtons.push(EndlessButton);
 
@@ -292,6 +274,7 @@ export class Menu extends Phaser.Scene {
 
             if ( this.selectedMap ) {
                 this.sound.stopAll();
+                PlayRandomClickSound(this);
                 const selectedBtn = this.buttons.find(btn => btn.selected);
                 const duration = 1200;
 
@@ -315,12 +298,21 @@ export class Menu extends Phaser.Scene {
         
         this.startButton.setOrigin(0, 0).setVisible(true);
 
-        this.purchaseResearchButton = new MenuButton(this, this.startButton.getTopLeft().x, this.startButton.getTopLeft().y, "Purchase", () => {}).setOrigin(0, 0).setVisible(false);
-        this.assignResearchButton = new MenuButton(this, this.purchaseResearchButton.getTopRight().x + 1, this.purchaseResearchButton.getTopRight().y, "Assign", () => {}).setOrigin(0, 0).setVisible(false);
-        this.unassignResearchButton = new MenuButton(this, this.purchaseResearchButton.getTopRight().x + 1, this.purchaseResearchButton.getTopLeft().y, "Unassign", () => {}).setOrigin(0, 0).setVisible(false);
+        this.ResearchActionButton = new MenuButton(this, this.startButton.getTopLeft().x, this.startButton.getTopLeft().y, "", () => {
+            PlayRandomClickSound(this);
+            if (!this.SelectedResearchItem) return;
+            const researchKey = this.SelectedResearchItem.researchKey;
+            if ( this.PlayerSavedData.Research[researchKey].unlocked && !this.PlayerSavedData.Research[researchKey].assigned ) {
+                this.SelectedResearchItem.assignResearch();
+            } else if ( this.PlayerSavedData.Research[researchKey].assigned ) {
+                this.SelectedResearchItem.unassignResearch();
+            } else if ( !this.PlayerSavedData.Research[researchKey].unlocked ) {
+                this.SelectedResearchItem.purchaseResearch();
+            }
+        }).setOrigin(0, 0).setVisible(false);
 
         // Content camera ignores UI; cameras.main ignores all content layers
-        const uiObjects = [campaignButton, researchButton, codexButton, this.researchPointsAvailableText, this.armyPointsTotal, this.startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, EasyButton, MediumButton, HardButton, EndlessButton, this.purchaseResearchButton, this.assignResearchButton, navBackground];
+        const uiObjects = [campaignButton, researchButton, codexButton, this.researchPointsAvailableText, this.armyPointsTotal, this.startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, EasyButton, MediumButton, HardButton, EndlessButton, this.ResearchActionButton, navBackground];
         this.contentCamera.ignore(uiObjects);
         this.UiCamera.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
         this.outlineCamera.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
@@ -379,6 +371,7 @@ export class Menu extends Phaser.Scene {
 
         if ( this.showSplash == true ) {
             const titleBackground = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0x000000).setOrigin(0, 0).setInteractive().on("pointerdown", () => {
+                PlayRandomClickSound(this);
                 titleBackground.destroy();
                 TitleText.destroy();
                 SubtitleText.destroy();
@@ -410,9 +403,9 @@ export class Menu extends Phaser.Scene {
     switchLayer (layer: Phaser.GameObjects.Layer) {
         [this.campaignLayer, this.researchLayer, this.codexLayer].forEach(l => l.setVisible(false));
         layer.setVisible(true);
+        PlayRandomClickSound(this);
 
-        this.assignResearchButton.setVisible(false);
-        this.purchaseResearchButton.setVisible(false);
+        this.ResearchActionButton.setVisible(false);
         this.DifficultyButtons.forEach(btn => btn.setVisible(false));
         this.startButton.setVisible(false);
 
@@ -422,8 +415,7 @@ export class Menu extends Phaser.Scene {
             this.buttons.forEach(btn => {
                 btn.outline.setVisible(false);
             });
-            this.purchaseResearchButton.setVisible(true);
-            this.assignResearchButton.setVisible(true);
+            this.ResearchActionButton.setVisible(true);
         }
 
         if (layer === this.campaignLayer) {

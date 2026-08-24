@@ -1,5 +1,6 @@
 
 import { Menu } from '../scenes/Menu';
+import Cursor2 from '../sprites/tile_0161.png';
 
 export class MenuButton extends Phaser.GameObjects.Text {
     constructor(scene: Menu, x: number, y: number, text: string, callback: () => void) {
@@ -12,7 +13,7 @@ export class MenuButton extends Phaser.GameObjects.Text {
             align: "center"
         });
         this.setOrigin(0.5);
-        this.setInteractive({ useHandCursor: true });
+        this.setInteractive({ cursor: `url("${Cursor2}"), pointer` });
         this.on("pointerdown", callback);
         scene.add.existing(this);
     }

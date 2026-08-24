@@ -2,6 +2,7 @@ import { Squad } from "../objects/Squad";
 import { GameScene } from "./Game";
 import Building from '../objects/Building';
 import { ResourceSpriteMap, DefaultUIStyle, VeterancySpriteMap } from "../utils";
+import { Unit } from "../objects/Unit";
 
 class SquadListIdentifier extends Phaser.GameObjects.Container {
 
@@ -29,11 +30,11 @@ class SquadListIdentifier extends Phaser.GameObjects.Container {
 }
 
 export class UIScene extends Phaser.Scene {
-    private gameScene: GameScene;
+    private gameScene!: GameScene;
     private objectiveTexts: Phaser.GameObjects.Text[] = [];
-    resourceLayer: Phaser.GameObjects.Layer;
-    SquadListLayer: Phaser.GameObjects.Layer;
-    private minimapUnitsGraphics: Phaser.GameObjects.Graphics;
+    private resourceLayer!: Phaser.GameObjects.Layer;
+    private SquadListLayer!: Phaser.GameObjects.Layer;
+    private minimapUnitsGraphics!: Phaser.GameObjects.Graphics;
 
     constructor() {
         super({ key: 'UI' });
@@ -146,20 +147,19 @@ export class UIScene extends Phaser.Scene {
         this.minimapUnitsGraphics.clear();
 
         // draw a dot on the minimap for each unit with graphics
-        this.gameScene.EnemyUnits.getChildren().forEach((enemyUnit: Phaser.GameObjects.Sprite) => {
-            let minimapX = (enemyUnit.x / this.gameScene.map.widthInPixels) * 196 + 2;
-            let minimapY = (enemyUnit.y / this.gameScene.map.heightInPixels) * 196 + 2;
+        (this.gameScene.Units.getChildren() as Unit[]).filter(unit => unit.Hostile).forEach(unit => {
+            let minimapX = (unit.x / this.gameScene.map.widthInPixels) * 196 + 2;
+            let minimapY = (unit.y / this.gameScene.map.heightInPixels) * 196 + 2;
             this.minimapUnitsGraphics.fillStyle(0xff0000, 1);
             this.minimapUnitsGraphics.fillCircle(minimapX, minimapY, 2);
         });
 
-        this.gameScene.PlayerUnits.getChildren().forEach((playerUnit: Phaser.GameObjects.Sprite) => {
-            let minimapX = (playerUnit.x / this.gameScene.map.widthInPixels) * 196 + 2;
-            let minimapY = (playerUnit.y / this.gameScene.map.heightInPixels) * 196 + 2;
+        (this.gameScene.Units.getChildren() as Unit[]).filter(unit => !unit.Hostile).forEach(unit => {
+            let minimapX = (unit.x / this.gameScene.map.widthInPixels) * 196 + 2;
+            let minimapY = (unit.y / this.gameScene.map.heightInPixels) * 196 + 2;
             this.minimapUnitsGraphics.fillStyle(0x00ff00, 1);
             this.minimapUnitsGraphics.fillCircle(minimapX, minimapY, 2);
         });
-
 
     }
 
@@ -177,7 +177,7 @@ export class UIScene extends Phaser.Scene {
             to: this.gameScene.ResearchPoints,
             duration: 1000,
             onUpdate: (tween) => {
-                const value = tween.getValue();
+                const value = tween.getValue() ?? 0;
                 researchEarnedText.setText(`Research Points Gained: ${Math.floor(value)}`);
             },
             onComplete: () => {

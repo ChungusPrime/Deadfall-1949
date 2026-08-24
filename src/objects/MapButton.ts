@@ -1,18 +1,21 @@
 import { Menu } from '../scenes/Menu';
 import Maps from '../data/Maps';
+import { PlayRandomClickSound } from '../utils';
+import Cursor2 from '../sprites/tile_0161.png';
 
 export class MapButton extends Phaser.GameObjects.Sprite {
-    public outline: Phaser.GameObjects.Rectangle | null = null;
+    public outline!: Phaser.GameObjects.Rectangle;
     public selected: boolean = false;
     constructor(scene: Menu, x: number, y: number, texture: string, mapKey: string, origin: { x: number, y: number }) {
         super(scene, x, y, texture);
         this.setOrigin(origin.x, origin.y);
-        this.setInteractive({ useHandCursor: true });
-        this.setScale(0.125);
-        this.outline = scene.add.rectangle(0, 0, 0, 0, 0x00cc99, 0).setOrigin(0, 0).setStrokeStyle(1, 0xffffff).setDepth(this.depth + 1);
+        this.setInteractive({ cursor: `url("${Cursor2}"), pointer` });
+        this.setScale(0.25);
+        this.outline = scene.add.rectangle(0, 0, 0, 0, 0x00cc99, 0).setOrigin(0, 0).setStrokeStyle(1, 0xffffff).setDepth(0);
         this.on("pointerdown",  () => {
             if ( scene.selectedMap !== mapKey)
                 scene.contentCamera.pan(this.getCenter().x, this.getCenter().y, 500, 'Power2');
+            PlayRandomClickSound(scene);
             scene.selectedMap = mapKey;
             scene.selectedMissionDescriptionText.setText(Maps[mapKey].Description + `\n\nMax Army Point Value: ${Maps[mapKey].MaxArmyPointValue}\nHighest Difficulty Achieved: ${scene.PlayerSavedData?.Progress[mapKey]?.completedHighestDifficulty ?? "None"}`);
             scene.selectedMissionText.setText(Maps[mapKey].Name.replace('Map_', 'Mission '));

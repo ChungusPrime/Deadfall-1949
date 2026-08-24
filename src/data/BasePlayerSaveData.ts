@@ -1,3 +1,5 @@
+import { Research } from "../data/Research";
+
 const BasePlayerSaveData: BasePlayerSaveDataType = {
     Progress: {
         "Map_01": {
@@ -23,29 +25,33 @@ const BasePlayerSaveData: BasePlayerSaveDataType = {
         "Map_06": {
             completed: false,
             completedHighestDifficulty: null,
+        },
+        "Map_07": {
+            completed: false,
+            completedHighestDifficulty: null,
+        },
+        "Map_08": {
+            completed: false,
+            completedHighestDifficulty: null,
+        },
+        "Map_09": {
+            completed: false,
+            completedHighestDifficulty: null,
+        },
+        "Map_10": {
+            completed: false,
+            completedHighestDifficulty: null,
         }
     },
-    ResearchPoints: 0,
-    ResearchUnlocked: [
-        "command_squad_unlock",
-        "engineer_squad_unlock",
-        "rifle_section_unlock",
-        "scout_car_unlock",
-        "light_armour",
-        "perimeter_artillery_unlock",
-        "pathfinder_squad_unlock",
-        "reinforce_position",
-    ],
-    AssignedResearch: [
-        "command_squad_unlock",
-        'engineer_squad_unlock',
-        'rifle_section_unlock',
-        'scout_car_unlock',
-        'light_armour',
-        'perimeter_artillery_unlock',
-        'pathfinder_squad_unlock',
-        'reinforce_position',
-    ]
-}
+    ResearchPoints: 1000,
+    Research: Object.keys(Research).reduce((acc, key) => {
+        if (Research[key].DefaultUnlocked) {
+            acc[key] = { unlocked: true, assigned: true };
+        } else {
+            acc[key] = { unlocked: false, assigned: false };
+        }
+        return acc;
+    }, {} as { [key: string]: { unlocked: boolean, assigned: boolean } })
+};
 
 export default BasePlayerSaveData;

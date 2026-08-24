@@ -10,7 +10,7 @@
         "resolveJsonModule": true,
         "moduleResolution": "bundler",
         "esModuleInterop": true,
-        "strict": false,
+        "strict": true,
         "skipLibCheck": true,
         "forceConsistentCasingInFileNames": true
     },

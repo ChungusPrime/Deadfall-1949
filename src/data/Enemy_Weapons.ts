@@ -7,6 +7,7 @@ const Enemy_Weapons: Record<string, WeaponDefinition> = {
         Cooldown: 2000,
         ShotsPerAttack: 1,
         Description: "A zombie's claw, capable of tearing through flesh with ease.",
+        SoundKeys: ["Zombie_Claw_Attack_1", "Zombie_Claw_Attack_2"]
     },
 
 };

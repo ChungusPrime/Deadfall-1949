@@ -2,66 +2,54 @@ import TheGround from '../sprites/The Ground v2-4.png';
 import TheGroundAlpha from '../sprites/The Ground v2-4 Alpha.png';
 import TheRoguelike from '../sprites/The Roguelike 1-15-16.png';
 import TheRoguelikeAlpha from '../sprites/The Roguelike 1-15-16 Alpha.png';
-
 import ItemSheet from '../sprites/items.png';
-
 import Map01 from '../maps/map1.json';
 import Map02 from '../maps/map2.json';
 import Map03 from '../maps/map3.json';
 import Map04 from '../maps/map_4.json';
 import Map05 from '../maps/map_5.json';
 import Map06 from '../maps/map6.json';
-
 import Pistol_Shot_A_1 from '../audio/9mm Full Size Pistol - Gunshot A 001.wav';
 import Pistol_Shot_A_2 from '../audio/9mm Full Size Pistol - Gunshot A 002.wav';
 import Pistol_Shot_A_3 from '../audio/9mm Full Size Pistol - Gunshot A 003.wav';
 import Pistol_Shot_A_4 from '../audio/9mm Full Size Pistol - Gunshot A 004.wav';
 import Pistol_Shot_A_5 from '../audio/9mm Full Size Pistol - Gunshot A 005.wav';
-
 import Pistol_Shot_B_1 from '../audio/9mm Full Size Pistol - Gunshot B 001.wav';
 import Pistol_Shot_B_2 from '../audio/9mm Full Size Pistol - Gunshot B 002.wav';
 import Pistol_Shot_B_3 from '../audio/9mm Full Size Pistol - Gunshot B 003.wav';
 import Pistol_Shot_B_4 from '../audio/9mm Full Size Pistol - Gunshot B 004.wav';
 import Pistol_Shot_B_5 from '../audio/9mm Full Size Pistol - Gunshot B 005.wav';
-
 import Rifle_Shot_A_1 from '../audio/7Mag Bolt Action Rifle - Gunshot A 001.wav';
 import Rifle_Shot_A_2 from '../audio/7Mag Bolt Action Rifle - Gunshot A 002.wav';
 import Rifle_Shot_A_3 from '../audio/7Mag Bolt Action Rifle - Gunshot A 003.wav';
 import Rifle_Shot_A_4 from '../audio/7Mag Bolt Action Rifle - Gunshot A 004.wav';
 import Rifle_Shot_A_5 from '../audio/7Mag Bolt Action Rifle - Gunshot A 005.wav';
-
-
-import MenuTheme from '../audio/Epic Triumphant Main.wav';
-
+import MenuTheme from '../audio/OrchAmbient Retribution Main.wav';
 import WorldMap from '../maps/world_image.png';
-
 import Map1Color from '../maps/map1.png';
-
-
 import Map1Image from '../maps/overview-detailed/map1.png';
 import Map2Image from '../maps/overview-detailed/map2.png';
 import Map3Image from '../maps/overview-detailed/map3.png';
 import Map4Image from '../maps/overview-detailed/map_4.png';
 import Map5Image from '../maps/overview-detailed/map_5.png';
 import Map6Image from '../maps/overview-detailed/map6.png';
-
 import MapOutskirts1Image from '../maps/overview-detailed/map_outskirts_1.png';
 import MapOutskirts2Image from '../maps/overview-detailed/map_outskirts_2.png';
 import MapOutskirts3Image from '../maps/overview-detailed/map_outskirts_3.png';
 import MapOutskirts4Image from '../maps/overview-detailed/map_outskirts_4.png';
 import MapOutskirts5Image from '../maps/overview-detailed/map_outskirts_5.png';
-
+import Click1 from '../audio/Old PC Key A.wav';
+import Click2 from '../audio/Old PC Key B.wav';
+import Click3 from '../audio/Old PC Key C.wav';
+import Click4 from '../audio/Old PC Key D.wav';
+import Click5 from '../audio/Old PC Key E.wav';
 import Padlock from '../sprites/padlock.png';
 import Checkbox from '../sprites/check-mark.png';
-
-// Fonts
 import BitCountGrid from '../fonts/BitcountGridSingle-VariableFont_CRSV,ELSH,ELXP,slnt,wght.ttf';
 import BitCount from '../fonts/BitcountSingle-VariableFont_CRSV,ELSH,ELXP,slnt,wght.ttf';
 import Handjet from '../fonts/Handjet-VariableFont_ELGR,ELSH,wght.ttf';
 import Silkscreen from '../fonts/Silkscreen-Regular.ttf';
 import Sixtyfour from '../fonts/Sixtyfour-Regular-VariableFont_BLED,SCAN.ttf';
-
-
 
 export default class Preload extends Phaser.Scene {
 
@@ -78,7 +66,6 @@ export default class Preload extends Phaser.Scene {
 
         this.load.image('padlock', Padlock);
         this.load.image('checkbox', Checkbox);
-        
 
         this.load.tilemapTiledJSON('Map_01', Map01);
         this.load.tilemapTiledJSON('Map_02', Map02);
@@ -103,8 +90,6 @@ export default class Preload extends Phaser.Scene {
         this.load.image('Map6Image', Map6Image);
 
         this.load.image('Map1Color', Map1Color);
-
-
 
         this.load.image('MapOutskirts1Image', MapOutskirts1Image);
         this.load.image('MapOutskirts2Image', MapOutskirts2Image);
@@ -131,6 +116,12 @@ export default class Preload extends Phaser.Scene {
         this.load.audio('Rifle_Shot_A_3', [Rifle_Shot_A_3]);
         this.load.audio('Rifle_Shot_A_4', [Rifle_Shot_A_4]);
         this.load.audio('Rifle_Shot_A_5', [Rifle_Shot_A_5]);
+
+        this.load.audio('Click_1', [Click1]);
+        this.load.audio('Click_2', [Click2]);
+        this.load.audio('Click_3', [Click3]);
+        this.load.audio('Click_4', [Click4]);
+        this.load.audio('Click_5', [Click5]);
 
         let LoadingText = this.add.text(this.scale.width / 2, this.scale.height / 2, "Loading...", { 
             fontSize: 32,

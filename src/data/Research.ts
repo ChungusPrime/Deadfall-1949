@@ -9,6 +9,7 @@ export const Research: Record<string, ResearchItem> = {
         RelatedSquad: "command_squad",
         TreePosition: { x: 0, y: 0 },
         Prerequisites: [],
+        DefaultUnlocked: true,
     },
     "upgrade_command_communications_upgrade": {
         Name: "Command Squad Communications Officer",
@@ -33,7 +34,7 @@ export const Research: Record<string, ResearchItem> = {
     "pathfinder_squad_unlock": {
         Name: "Pathfinder Squad Deployment",
         Description: "Allows the production and deployment of Pathfinder Squads, which are highly mobile and skilled in reconnaissance.",
-        Cost: 0,
+        Cost: 100,
         PointValue: 100,
         RelatedSquad: "pathfinder_squad",
         TreePosition: { x: -96, y: 0 },
@@ -62,7 +63,7 @@ export const Research: Record<string, ResearchItem> = {
     "engineer_squad_unlock": {
         Name: "Combat Engineer Squad Deployment",
         Description: "Allows the production and deployment of Combat Engineers, which are skilled in construction and repair.",
-        Cost: 0,
+        Cost: 100,
         PointValue: 100,
         TreePosition: { x: 0, y: 48 },
         Prerequisites: ["command_squad_unlock"],
@@ -80,7 +81,7 @@ export const Research: Record<string, ResearchItem> = {
     "rifle_section_unlock": {
         Name: "Rifle Section Deployment",
         Description: "Allows the production and deployment of Rifle Sections, which are versatile infantry units.",
-        Cost: 0,
+        Cost: 100,
         PointValue: 200,
         TreePosition: { x: -192, y: 0 },
         Prerequisites: ["command_squad_unlock"],
@@ -130,7 +131,7 @@ export const Research: Record<string, ResearchItem> = {
     "scout_car_unlock": {
         Name: "Scout Car Deployment",
         Description: "Allows the production and deployment of Scout Cars, which are fast and lightly armored vehicles.",
-        Cost: 0,
+        Cost: 300,
         PointValue: 300,
         TreePosition: { x: 96, y: 48 },
         Prerequisites: ["engineer_squad_unlock"],
@@ -150,7 +151,7 @@ export const Research: Record<string, ResearchItem> = {
     "light_armour": {
         Name: "Light Armour",
         Description: "Equips all infantry units with light body armour, increasing their resistance to small arms fire.",
-        Cost: 0,
+        Cost: 100,
         PointValue: 100,
         TreePosition: { x: 48, y: 0 },
         Prerequisites: ["command_squad_unlock"],
@@ -208,7 +209,7 @@ export const Research: Record<string, ResearchItem> = {
     "perimeter_artillery_unlock": {
         Name: "Perimeter Artillery Deployment",
         Description: "Allows the use of the Perimeter Artillery ability, enabling you to call in off-map artillery strikes.",
-        Cost: 0,
+        Cost: 200,
         PointValue: 100,
         TreePosition: { x: 0, y: -48 },
         Prerequisites: ["command_squad_unlock"],
@@ -276,7 +277,7 @@ export const Research: Record<string, ResearchItem> = {
     "reinforce_position": {
         Name: "Reinforce Position",
         Description: "Adds additional defensive stats to the current building.",
-        Cost: 0,
+        Cost: 100,
         PointValue: 100,
         TreePosition: { x: 144, y: 48 },
         Prerequisites: ["scout_car_unlock"],

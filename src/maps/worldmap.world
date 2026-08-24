@@ -2,80 +2,52 @@
     "maps": [
         {
             "fileName": "map2.json",
-            "height": 960,
+            "height": 800,
             "width": 1280,
-            "x": 252,
-            "y": 1125
+            "x": -68,
+            "y": 1285
         },
         {
             "fileName": "map1.json",
             "height": 640,
-            "width": 640,
-            "x": 252,
-            "y": 2085
-        },
-        {
-            "fileName": "map_outskirts_1.json",
-            "height": 640,
-            "width": 640,
-            "x": 892,
+            "width": 960,
+            "x": -68,
             "y": 2085
         },
         {
             "fileName": "map3.json",
-            "height": 1600,
-            "width": 640,
-            "x": -388,
-            "y": 1125
-        },
-        {
-            "fileName": "map_outskirts_2.json",
-            "height": 640,
-            "width": 960,
+            "height": 1440,
+            "width": 1280,
             "x": -1348,
-            "y": 2085
+            "y": 1285
         },
         {
             "fileName": "map_4.json",
-            "height": 960,
-            "width": 960,
-            "x": 1532,
-            "y": 1125
+            "height": 1200,
+            "width": 1760,
+            "x": -1348,
+            "y": 85
         },
         {
             "fileName": "map_outskirts_4.json",
             "height": 640,
             "width": 960,
-            "x": 1532,
+            "x": 892,
             "y": 2085
-        },
-        {
-            "fileName": "map_5.json",
-            "height": 960,
-            "width": 960,
-            "x": -1348,
-            "y": 1125
         },
         {
             "fileName": "map6.json",
             "height": 1200,
-            "width": 2400,
-            "x": -548,
-            "y": -75
+            "width": 1440,
+            "x": 412,
+            "y": 85
         },
         {
             "fileName": "map_outskirts_3.json",
-            "height": 2000,
-            "width": 800,
-            "x": -1348,
-            "y": -875
-        },
-        {
-            "fileName": "map_outskirts_5.json",
-            "height": 2000,
+            "height": 800,
             "width": 640,
-            "x": 1852,
-            "y": -875
+            "x": 1212,
+            "y": 1285
         }
     ],
     "onlyShowAdjacentMaps": false,

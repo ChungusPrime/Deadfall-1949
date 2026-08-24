@@ -1,6 +1,7 @@
 import { Menu } from '../scenes/Menu';
 import { Codex } from '../data/Codex';
 import { DefaultTextStyle, dedent } from '../utils';
+import Cursor2 from '../sprites/tile_0161.png';
 
 export default class CodexItem extends Phaser.GameObjects.Text {
 
@@ -13,7 +14,7 @@ export default class CodexItem extends Phaser.GameObjects.Text {
         this.scene = scene;
 
         this.setOrigin(0, 0);
-        this.setInteractive({ useHandCursor: true });
+        this.setInteractive({ cursor: `url("${Cursor2}"), pointer` });
 
         this.on("pointerover", () => {
 

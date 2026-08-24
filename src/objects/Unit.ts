@@ -1,26 +1,24 @@
 import { Units } from '../data/Units';
 import { GameScene } from '../scenes/Game';
-import UnitSprites from '../data/UnitSprites';
 import { Weapons } from '../data/Weapons';
 import Names from '../data/Names';
 import { Squad } from './Squad';
+import Building from './Building';
 
 export class Unit extends Phaser.GameObjects.Sprite {
 
     public Name: string = "";
     public scene: GameScene;
-    public squad: Squad;
+    public squad!: Squad;
     public weapon: { name: string, cooldown: number, range: number }[];
 
     public isMoving: boolean = false;
     public activeTween: Phaser.Tweens.Tween | null = null;
-    public attackCooldown: number = 0;
     public WeaponRange: number = 0;
     public Hostile: boolean = false;
     public Alive: boolean = true;
     public onDied: (() => void) | null = null;
-    public SightRange: number = 100;
-    public repathCooldown: number = 0;
+    public VisionRange: number = 96;
     public inBuilding: string | null = null;
     public WeaponFlashLight: Phaser.GameObjects.PointLight;
     public xpValue: number = 5;
@@ -82,8 +80,12 @@ export class Unit extends Phaser.GameObjects.Sprite {
         this.stopMovement();
         const movementId = this.movementId;
         this.currentPath = path ?? [];
-        this.currentPathStep = 0;
-        this.isMoving = this.currentPath.length > 0;
+        const currentTile = this.scene.map.worldToTileXY(this.x, this.y);
+        this.currentPathStep = currentTile
+            ? this.currentPath.findIndex(step => step.x !== currentTile.x || step.y !== currentTile.y)
+            : 0;
+        if (this.currentPathStep === -1) this.currentPathStep = this.currentPath.length;
+        this.isMoving = this.currentPathStep < this.currentPath.length;
 
         this.tweenToNextPathTile(movespeed, movementId);
     }
@@ -131,65 +133,54 @@ export class Unit extends Phaser.GameObjects.Sprite {
     }
 
     public update( time: number, delta: number ): void {
-
         this.weapon.forEach((weapon) => {
             if (weapon.cooldown > 0) {
                 weapon.cooldown -= delta;
             }
         });
-
-        if (this.repathCooldown > 0) 
-            this.repathCooldown -= delta;
     }
 
-    public attack(target: Unit, origin: Unit): void {
+    public attack(target: Unit | Building, origin: Unit, weapon: { name: string; cooldown: number; range: number }): void {
 
-        this.weapon.forEach((weapon) => {
 
-            if (weapon.cooldown > 0) return;
-
-            let ShotsPerAttack = Weapons[weapon.name].ShotsPerAttack || 1;
-            let ShotDelay = Weapons[weapon.name].ShotDelay || 100;
+        let ShotsPerAttack = Weapons[weapon.name].ShotsPerAttack || 1;
+        let ShotDelay = Weapons[weapon.name].ShotDelay || 100;
             
-            for (let i = 0; i < ShotsPerAttack; i++) {
+        for (let i = 0; i < ShotsPerAttack; i++) {
 
-                this.scene.time.delayedCall(i * ShotDelay, () => {
+            this.scene.time.delayedCall(i * ShotDelay, () => {
+
+                if ( Weapons[weapon.name].SoundKeys && Weapons[weapon.name].SoundKeys.length > 0 ) {
+                    let soundKey = Weapons[weapon.name].SoundKeys[Phaser.Math.Between(0, Weapons[weapon.name].SoundKeys.length - 1)];
+                    this.scene.sound.play(soundKey, { volume: 0.1 });
+                }
+                this.scene.SpawnBullet({ x: this.x, y: this.y }, { x: target.x, y: target.y });
+
+                this.WeaponFlashLight.setPosition(this.x, this.y).setVisible(true);
+                this.WeaponFlashLight.intensity = 0.4;
+                this.WeaponFlashLight.radius = 48;
+
+                this.scene.tweens.add({
+                    targets: this.WeaponFlashLight,
+                    intensity: 0,
+                    duration: 32,
+                    ease: 'Quad.easeOut',
+                    onComplete: () => {
+                        this.WeaponFlashLight.setVisible(false);
+                        this.WeaponFlashLight.intensity = 0;
+                    }
+                });
+
+
+                if ( target instanceof Unit ) {
 
                     if (target.Alive && target.health > 0 && this.Alive ) {
-
-                        if ( Weapons[weapon.name].SoundKeys && Weapons[weapon.name].SoundKeys.length > 0 ) {
-                            let soundKey = Weapons[weapon.name].SoundKeys[Phaser.Math.Between(0, Weapons[weapon.name].SoundKeys.length - 1)];
-                            this.scene.sound.play(soundKey, { volume: 0.1 });
-                        }
-
-                        this.scene.SpawnBullet(
-                            { x: this.x, y: this.y },
-                            { x: target.x, y: target.y }
-                        );
-
-                        this.WeaponFlashLight.setPosition(this.x, this.y).setVisible(true);
-                        this.WeaponFlashLight.intensity = 0.4;
-                        this.WeaponFlashLight.radius = 48;
-
-                        this.scene.tweens.add({
-                            targets: this.WeaponFlashLight,
-                            intensity: 0,
-                            duration: 32,
-                            ease: 'Quad.easeOut',
-                            onComplete: () => {
-                                this.WeaponFlashLight.setVisible(false);
-                                this.WeaponFlashLight.intensity = 0;
-                            }
-                        });
 
                         if ( target.inBuilding ) {
                             let building = this.scene.Buildings[target.inBuilding];
                             building.Health -= Weapons[weapon.name].Damage;
                             if ( building.Health <= 0 ) {
-                                building.destroy();
-                                building.Squads.forEach((squad) => {
-                                    squad.leaveBuilding(building.ID);
-                                });
+                                building.remove();
                             }
                         } 
                         
@@ -209,17 +200,23 @@ export class Unit extends Phaser.GameObjects.Sprite {
                                 this.squad.addExperience(this.xpValue);
                                 this.scene.ResearchPoints += 5;
                             } else if (target.Hostile) {
-                                target.squad.ReactToAttack({ x: origin.x, y: origin.y });
+                                target.squad.ReactToAttack(origin.squad);
                             }
                                 
                         }
                     }
-                });
-            }
 
-            weapon.cooldown = Phaser.Math.Between(Weapons[weapon.name].Cooldown - this.Weapon_Skill, Weapons[weapon.name].Cooldown);
+                } else if ( target instanceof Building ) {
+                    target.Health -= Weapons[weapon.name].Damage;
+                    if ( target.Health <= 0 ) {
+                        target.remove();
+                    }
+                }
 
-        });
+            });
+        }
+
+        weapon.cooldown = Phaser.Math.Between(Weapons[weapon.name].Cooldown - this.Weapon_Skill, Weapons[weapon.name].Cooldown);
 
     }
 
@@ -227,20 +224,12 @@ export class Unit extends Phaser.GameObjects.Sprite {
         if (!this.Alive) return;
         this.Alive = false;
         this.stopMovement();
-
         const unitData: UnitDefinition = Units[this.Type];
         const deathPosition = { x: this.x, y: this.y };
         this.scene.SpawnCorpse(deathPosition, unitData.SpriteFrame ?? 0);
         this.scene.EmitBloodSplatter(deathPosition);
-
         this.setActive(false).setVisible(false);
-
-        if ( this.Hostile ) {
-            this.scene.EnemyUnits.remove(this);
-        } else {
-            this.scene.PlayerUnits.remove(this);
-        }
-
+        this.scene.Units.remove(this);
         this.onDied?.();
     }
 

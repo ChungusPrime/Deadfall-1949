@@ -10,7 +10,7 @@ export class FloatingSprite extends Phaser.GameObjects.Sprite {
         scene.tweens.add({
             targets: this,
             y: this.y - 10,
-            duration: 1000,
+            duration: 3500,
             ease: 'Sine.easeInOut',
             yoyo: true,
             repeat: -1,

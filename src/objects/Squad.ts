@@ -1,14 +1,15 @@
 import { Squads } from '../data/Squads';
 import { GameScene } from '../scenes/Game';
 import { Unit } from './Unit';
+import { VeterancySpriteMap } from '../utils';
 
 export class Squad extends Phaser.GameObjects.Group {
 
-    public leadUnit: Unit | null = null;
+    public leadUnit!: Unit;
     public members: Unit[] = [];
     public scene: GameScene;
     public isMoving: boolean = false;
-    public marker: Phaser.GameObjects.Sprite | null = null;
+    public marker: Phaser.GameObjects.Sprite;
     public Hostile: boolean = false;
     public inBuilding: string | null = null;
     public Veterancy: number = 1;
@@ -17,6 +18,9 @@ export class Squad extends Phaser.GameObjects.Group {
     public ProductionSkill: number = 5;
     public ScavengingSkill: number = 5;
     public ScoutingSkill: number = 5;
+    public VisionRange: number = 96;
+    public Target: Squad | null = null;
+    public repathCooldown: number = 0;
     private pathRequestID: number = 0;
     private pathRequestPending: boolean = false;
     public SquadType: string = "";
@@ -26,7 +30,7 @@ export class Squad extends Phaser.GameObjects.Group {
         path: null
     };
 
-    constructor(scene: GameScene, x: number, y: number, type: string) {
+    constructor(scene: GameScene, x: number, y: number, type: string, hostile: boolean = false) {
 
         super(scene);
         this.scene = scene;
@@ -39,11 +43,24 @@ export class Squad extends Phaser.GameObjects.Group {
             if (pointer.leftButtonDown()) this.select();
         });
 
+        if ( hostile ) {
+            this.setHostile();
+        }
+
         this.MoveSpeed = Squads[type].MoveSpeed ? Squads[type].MoveSpeed : 8;
         this.SquadType = type.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+        this.ProductionSkill = Squads[type].ProductionSkill ? Squads[type].ProductionSkill : 5;
+        this.ScavengingSkill = Squads[type].ScavengingSkill ? Squads[type].ScavengingSkill : 5;
+        this.VisionRange = Squads[type].VisionRange ? Squads[type].VisionRange : 96;
+        this.Hostile = hostile;
 
         // get tile at xy
         const tile = scene.map.getTileAtWorldXY(x, y, true);
+
+        if (!tile) {
+            console.warn(`No tile found at position (${x}, ${y}) for squad creation.`);
+            return;
+        }
 
         for (let i = 0; i < Squads[type].BaseUnits.length; i++) {
             let memberType = Squads[type].BaseUnits[i];
@@ -70,10 +87,14 @@ export class Squad extends Phaser.GameObjects.Group {
         console.log(this, `Squad gained ${amount} experience. Current Experience: ${this.Experience + amount}`);
         if ( this.Veterancy >= 5 ) return;
         this.Experience += amount;
-        if (this.Experience < 1000) return;
+        if (this.Experience < 20) return;
         console.log(this, `Squad has leveled up! Current Veterancy: ${this.Veterancy + 1}`);
-        this.Experience -= 1000;
+        this.Experience -= 20;
         this.Veterancy++;
+        this.MoveSpeed += 2;
+        this.ProductionSkill += 1;
+        this.ScavengingSkill += 1;
+        this.scene.SpawnFloatingSprite({ x: this.leadUnit.getTopCenter().x, y: this.leadUnit.getTopCenter().y }, VeterancySpriteMap[this.Veterancy]);
         this.members.forEach(member => { member.LevelUp() });
     }
 
@@ -102,6 +123,7 @@ export class Squad extends Phaser.GameObjects.Group {
 
     public update(time: number, delta: number): void {
         this.marker.setPosition(this.leadUnit.getCenter().x, this.leadUnit.getCenter().y);
+        if (this.repathCooldown > 0) this.repathCooldown -= delta;
         if (this.CurrentOrder.type === 'Idle') return;
         const aliveMembers = this.members.filter(member => member.Alive);
         if (aliveMembers.some(member => member.isMoving)) return;
@@ -113,11 +135,14 @@ export class Squad extends Phaser.GameObjects.Group {
         if ( this.leadUnit && !this.leadUnit.Alive ) {
             // if the lead unit is dead, assign a new lead unit
             const aliveMembers = this.members.filter(m => m.Alive);
-            this.leadUnit = aliveMembers.length > 0 ? aliveMembers[0] : null;
+            if (aliveMembers.length > 0) {
+                this.leadUnit = aliveMembers[0];
+            }
         }
 
         if (this.members.every(m => !m.Alive)) {
             if (this.scene.selectedSquad === this) this.scene.selectedSquad = null;
+            this.scene.SpawnFloatingSprite({ x: this.marker.getTopCenter().x, y: this.marker.getTopCenter().y }, 4540);
             this.members.forEach(m => m.destroy());
             this.marker?.destroy();
             const idx = this.scene.Squads.indexOf(this);
@@ -132,7 +157,7 @@ export class Squad extends Phaser.GameObjects.Group {
         if (command.type === 'OccupyBuilding' && this.inBuilding === command.buildingID) return;
 
         if (this.inBuilding) this.leaveBuilding(this.inBuilding);
-        this.cancelCurrentOrder();
+        this.pathRequestID++;
 
         const startTile = this.scene.map.worldToTileXY(this.leadUnit.x, this.leadUnit.y)!;
         const endTile = this.scene.map.worldToTileXY(command.destination.x, command.destination.y, true)!;
@@ -151,9 +176,10 @@ export class Squad extends Phaser.GameObjects.Group {
         this.scene.easystar.calculate();
     }
 
-    public ReactToAttack(origin: WorldPosition): void {
-        if (!this.Hostile || this.pathRequestPending || this.CurrentOrder.type !== 'Idle') return;
-        this.scene.IssueContextualOrder(origin, this);
+    public ReactToAttack(attacker: Squad): void {
+        if (!this.Hostile || this.Target) return;
+        this.Target = attacker;
+        this.repathCooldown = 0;
     }
 
     private startMovement(command: SquadCommand, path: EasyStarPathArray): void {
@@ -175,14 +201,6 @@ export class Squad extends Phaser.GameObjects.Group {
             this.enterBuilding(this.CurrentOrder.buildingID);
         }
 
-        this.members.forEach(member => member.stopMovement());
-        this.isMoving = false;
-        this.CurrentOrder = { type: 'Idle', path: null };
-    }
-
-    private cancelCurrentOrder(): void {
-        this.pathRequestID++;
-        this.pathRequestPending = false;
         this.members.forEach(member => member.stopMovement());
         this.isMoving = false;
         this.CurrentOrder = { type: 'Idle', path: null };

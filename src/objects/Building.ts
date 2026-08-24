@@ -9,50 +9,83 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
     public Squads: Squad[];
     public Health: number;
     public ScavengeDelta: number = 0;
-    
+    public ProductionDelta: number = 0;
     public Name: string;
     public ID: any;
     public Type: string;
-    public ProductionDelta: number = 0;
-
     public Resources: { [key: string]: number } = {};
     public Production: { [key: string]: number } = {};
 
     public scene: GameScene;
 
     constructor(scene: GameScene, object: Phaser.Types.Tilemaps.TiledObject) {
-        super(scene, object.x, object.y, 'TheRoguelikeAlpha', Buildings[object.type].SpriteFrame);
+        super(scene, object.x ?? 0, object.y ?? 0, 'TheRoguelikeAlpha', Buildings[object.type].SpriteFrame);
 
         this.scene = scene;
         this.MaxCapacity = Buildings[object.type].SquadCapacity ?? 0;
-        this.Resources = Buildings[object.type].Resources;
+        if ( Buildings[object.type].Resources ) {
+            this.Resources = Buildings[object.type].Resources ?? {};
+        }
+
+        if ( Buildings[object.type].ResourceProduction ) {
+            this.Production = Buildings[object.type].ResourceProduction ?? {};
+        }
+
         this.Health = Buildings[object.type].Health ?? 500;
         this.Type = object.type;
         this.Name = object.name;
         this.ID = object.properties[0].value;
         this.Squads = [];
-        this.Production = Buildings[object.type].ResourceProduction
+        
 
         this.setOrigin(0, 1)
-        .setDisplaySize(object.width, object.height)
+        .setDisplaySize(object.width ?? 0, object.height ?? 0)
         .setDepth(1)
         .setLighting(true)
         .setInteractive({ useHandCursor: true })
 
         .on('pointerdown', (pointer: Phaser.Input.Pointer, localX: number, localY: number, event: Phaser.Types.Input.EventData) => {
+            console.log(this);
             if ( pointer.leftButtonDown() )
                 return scene.SelectBuilding(this.ID);
             else if ( pointer.rightButtonDown() && scene.selectedSquad ) {
                 event.stopPropagation();
+
+                for ( const objectiveID in this.scene.Objectives ) {
+                    const objective = this.scene.Objectives[objectiveID];
+                    if ( objective.BuildingID === this.ID && objective.BuildingObjType === "Destroy" ) {
+                        return;
+                    }
+                }
+
                 console.log(scene.selectedSquad, `Squad is attempting to enter building ${this.ID}`);
                 scene.IssueContextualOrder(this);
                 return;
+
             }
                 
         });
 
         scene.add.existing(this);
 
+    }
+
+    remove() {
+        // check if building was an objective and mark it as completed if so
+        for ( const objectiveID in this.scene.Objectives ) {
+            const objective = this.scene.Objectives[objectiveID];
+            if ( objective.BuildingID === this.ID && objective.BuildingObjType === "Destroy" ) {
+                objective.Completed = true;
+                objective.Progress = objective.Target ?? 0;
+            }
+        }
+
+        this.Squads.forEach((squad) => {
+            squad.leaveBuilding(this.ID);
+        });
+        
+        delete this.scene.Buildings[this.ID];
+        this.destroy();
     }
 
     update(time: number, delta: number): void {
