@@ -57,6 +57,8 @@ export class GameScene extends Phaser.Scene {
 
         let MapData = Maps[this.mapKey];
 
+        console.log(this.mapKey);
+
         // Set starting hour/minute
         this.DaytimeHour = MapData.StartingTime?.Hour ?? 9;
         this.DaytimeMinute = MapData.StartingTime?.Minute ?? 0;
@@ -262,6 +264,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     public IssueContextualOrder( target: Building | Phaser.Tilemaps.Tile | WorldPosition, squad: Squad | null = this.selectedSquad ): void {
+
         if (!squad) return;
 
         if (target instanceof Building) {
@@ -306,10 +309,8 @@ export class GameScene extends Phaser.Scene {
                 if ( squad.Hostile ) return false;
                 const deltaX = enemy.x - squad.leadUnit.x;
                 const deltaY = enemy.y - squad.leadUnit.y;
-
                 return deltaX * deltaX + deltaY * deltaY <= radiusSquared;
             });
-
             enemy.setVisible(revealed);
             enemy.setData("revealed", revealed);
         }
@@ -339,20 +340,17 @@ export class GameScene extends Phaser.Scene {
         this.DaytimeDelta += delta;
 
         if ( this.DaytimeDelta >= 2000 ) {
-
+            
             this.DaytimeDelta = 0;
             this.DaytimeMinute++;
-
             if ( this.DaytimeMinute == 60 ) {
                 this.DaytimeMinute = 0;
                 this.DaytimeHour++;
-
                 if ( this.DaytimeHour == 24 ) {
                     this.DaytimeHour = 0;
                     this.DaytimeMinute = 0;
                     this.Day++;
                 }
-
             }
 
             this.DayNightCycle.UpdateAmbientLight(this, this.DaytimeHour, this.DaytimeMinute);
@@ -365,9 +363,7 @@ export class GameScene extends Phaser.Scene {
                             event.SpawnEnemySquads.forEach((spawn) => {
                                 for (let index = 0; index < spawn.Quantity; index++) {
                                     const squad = this.CreateSquad(spawn.SpawnLocation.x, spawn.SpawnLocation.y, spawn.SquadType, true);
-                                    const friendlySquads = this.Squads.filter(candidate =>
-                                        !candidate.Hostile && candidate.members.some(member => member.Alive)
-                                    );
+                                    const friendlySquads = this.Squads.filter(candidate => !candidate.Hostile && candidate.members.some(member => member.Alive) );
                                     if (friendlySquads.length > 0) {
                                         squad.Target = friendlySquads[Phaser.Math.Between(0, friendlySquads.length - 1)];
                                     }
@@ -384,6 +380,11 @@ export class GameScene extends Phaser.Scene {
 
         // Handle combat between units
         const activeUnits = this.Units.getChildren().filter(u => (u as Unit).Alive) as Unit[];
+        if (!activeUnits.some(unit => !unit.Hostile)) {
+            this.UI!.ShowGameOverScreen(false);
+            return;
+        }
+
         const RTree = new Phaser.Structs.RTree();
         activeUnits.forEach(u => RTree.insert({ left: u.x, top: u.y, right: u.x, bottom: u.y, unit: u }));
         Object.keys(this.Buildings).forEach( (key) => {
@@ -399,12 +400,18 @@ export class GameScene extends Phaser.Scene {
             // Compare units factions, and if they are hostile, check for targets within range and attack if possible
             // If no hostile units are found, check for objective-marked buildings within range and attack if possible
             unit.weapon.forEach(weapon => {
+
                 if ( weapon.cooldown > 0 ) return;
+
                 const target = this.findTarget(unit, RTree, weapon.range);
+
                 if (target) {
+
                     unit.attack(target, unit, weapon);
                     return;
+
                 } else {
+
                     // Check for objective buildings within range
                     const buildingCandidates = RTree.search({ minX: unit.x - weapon.range, minY: unit.y - weapon.range, maxX: unit.x + weapon.range, maxY: unit.y + weapon.range }) as { building?: Building }[];
                     for (const node of buildingCandidates) {
@@ -414,7 +421,6 @@ export class GameScene extends Phaser.Scene {
                         if (Phaser.Math.Distance.Between(unit.x, unit.y, building.x, building.y) >= weapon.range) {
                             continue;
                         }
-
 
                         for ( const objectiveID in this.Objectives ) {
                             const objective = this.Objectives[objectiveID];
@@ -433,9 +439,11 @@ export class GameScene extends Phaser.Scene {
         this.Squads.forEach(squad => {
             if (!squad.Hostile || !squad.leadUnit?.Alive) return;
 
-            // if the squad has a target, but all members of that target are dead, clear the target
+            // if the squad has a target, but all members of that target are dead, find another active squad
             if (squad.Target && !squad.Target.members.some(member => member.Alive)) {
-                squad.Target = null;
+                const activeFriendlySquads = this.Squads.filter(candidate => !candidate.Hostile && candidate.members.some(member => member.Alive));
+                squad.Target = activeFriendlySquads.length > 0 ? activeFriendlySquads[Phaser.Math.Between(0, activeFriendlySquads.length - 1)] : null;
+                squad.repathCooldown = 0;
             }
 
             // if the squad has no target, find a new target within vision range
@@ -504,22 +512,29 @@ export class GameScene extends Phaser.Scene {
     }
 
     UpdateTimeObjectives(delta: number): void {
-        Object.values(this.Objectives).forEach(obj => {
-            if ( obj.Target === undefined || obj.Completed || obj.Resource || obj.BuildingObjType !== "Hold" ) return;
-            if ( obj.BuildingID ) {
-                const occupied = this.Squads.some(s => !s.Hostile && s.inBuilding === obj.BuildingID);
-                if ( !occupied ) return;
-            }
-            obj.Progress += delta;
-            if ( obj.Progress >= obj.Target ) {
-                obj.Completed = true;
 
-                if ( obj.Main ) {
-                    this.UI!.ShowGameOverScreen(true);
-                    // Trigger end of game or next phase
+        Object.values(this.Objectives).forEach(obj => {
+
+            if ( obj.BuildingID && obj.BuildingObjType === "Hold" ) {
+                const occupied = this.Squads.some(s => !s.Hostile && s.inBuilding === obj.BuildingID);
+                if ( occupied ) {
+                    obj.Progress += delta;
                 }
             }
+
+            if ( obj.surviveGameTime ) {
+                obj.Progress += delta;
+            }
+
+            if ( obj.Progress >= obj.Target ) {
+                obj.Completed = true;
+                if ( obj.Main ) {
+                    this.UI!.ShowGameOverScreen(true);
+                }
+            }
+
         });
+
     }
 
     SelectBuilding (buildingID: string): void {

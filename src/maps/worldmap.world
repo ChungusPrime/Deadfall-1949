@@ -15,20 +15,6 @@
             "y": 2085
         },
         {
-            "fileName": "map3.json",
-            "height": 1440,
-            "width": 1280,
-            "x": -1348,
-            "y": 1285
-        },
-        {
-            "fileName": "map_4.json",
-            "height": 1200,
-            "width": 1760,
-            "x": -1348,
-            "y": 85
-        },
-        {
             "fileName": "map_outskirts_4.json",
             "height": 640,
             "width": 960,
@@ -37,10 +23,10 @@
         },
         {
             "fileName": "map6.json",
-            "height": 1200,
-            "width": 1440,
-            "x": 412,
-            "y": 85
+            "height": 1680,
+            "width": 3200,
+            "x": -1348,
+            "y": -1595
         },
         {
             "fileName": "map_outskirts_3.json",
@@ -48,6 +34,27 @@
             "width": 640,
             "x": 1212,
             "y": 1285
+        },
+        {
+            "fileName": "map4.json",
+            "height": 1200,
+            "width": 1760,
+            "x": -1348,
+            "y": 85
+        },
+        {
+            "fileName": "map3.json",
+            "height": 1440,
+            "width": 1280,
+            "x": -1348,
+            "y": 1285
+        },
+        {
+            "fileName": "map5.json",
+            "height": 1200,
+            "width": 1440,
+            "x": 412,
+            "y": 85
         }
     ],
     "onlyShowAdjacentMaps": false,

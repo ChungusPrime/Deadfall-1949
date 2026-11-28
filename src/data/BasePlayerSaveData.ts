@@ -25,22 +25,6 @@ const BasePlayerSaveData: BasePlayerSaveDataType = {
         "Map_06": {
             completed: false,
             completedHighestDifficulty: null,
-        },
-        "Map_07": {
-            completed: false,
-            completedHighestDifficulty: null,
-        },
-        "Map_08": {
-            completed: false,
-            completedHighestDifficulty: null,
-        },
-        "Map_09": {
-            completed: false,
-            completedHighestDifficulty: null,
-        },
-        "Map_10": {
-            completed: false,
-            completedHighestDifficulty: null,
         }
     },
     ResearchPoints: 1000,

@@ -85,7 +85,13 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
         });
         
         delete this.scene.Buildings[this.ID];
+
+        if ( this.Type == "CommandBunker") {
+            this.scene.UI!.ShowGameOverScreen(false);
+        }
+
         this.destroy();
+
     }
 
     update(time: number, delta: number): void {

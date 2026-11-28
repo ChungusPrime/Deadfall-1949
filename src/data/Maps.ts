@@ -11,14 +11,14 @@ const Maps: Record<string, MapDefinition> = {
             -- Objectives --
             1. Survive for 10 days
             2. Hold Armire Chapel for at least 5 days (Sergeant)
-            3. Destroy Infested Workshop (Captain)
+            3. Amass a food stockpile of 500 (Captain)
         `,
         MaxArmyPointValue: 1000,
 
         Objectives: {
-            "map_1_objective_1": { Main: true, ID: "map_1_objective_1", Description: "Hold out for 10 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 10, Completed: false },
+            "map_1_objective_1": { Main: true, ID: "map_1_objective_1", Description: "Hold out for 10 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 10, Completed: false, surviveGameTime: true },
             "map_1_objective_2": { Main: false, ID: "map_1_objective_2", Description: "Hold Armire Chapel for at least 5 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 5, BuildingID: "map_1_chapel_1", BuildingObjType: "Hold", Completed: false },
-            "map_1_objective_3": { Main: false, ID: "map_1_objective_3", Description: "Destroy Infested Workshop", Progress: 0, Target: 1, Completed: false, BuildingID: "map_1_workshop_2", BuildingObjType: "Destroy"}
+            "map_1_objective_3": { Main: false, ID: "map_1_objective_3", Description: "Scavenge 500 Food", Progress: 0, Target: 500, Completed: false, Resource: "Food" }
         },
 
         Resources: {
@@ -45,13 +45,13 @@ const Maps: Record<string, MapDefinition> = {
             bridge leading to Blackvale and hope we are not overwhelmed.\n
             -- Objectives --
             1. Survive for 10 days
-            2. Destroy at least one of the bridge sections leading into Blackvale (Sergeant)
+            2. Destroy the bridge leading to Blackvale (Sergeant)
             3. Kill at least 1000 Undead (Captain)
         `,
         MaxArmyPointValue: 1500,
         Objectives: {
             "map_2_objective_1": { Main: true, ID: "map_2_objective_1", Description: "Hold out for 10 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 10, Completed: false },
-            "map_2_objective_2": { Main: false, ID: "map_2_objective_2", Description: "Destroy at least one of the bridge sections leading into Blackvale", Progress: 0, Target: 1, BuildingID: "map_2_bridge_section_1", BuildingObjType: "Destroy", Completed: false },
+            "map_2_objective_2": { Main: false, ID: "map_2_objective_2", Description: "Destroy the bridge leading to Blackvale", Progress: 0, Target: 1, BuildingID: "map_2_bridge_section_1", BuildingObjType: "Destroy", Completed: false },
             "map_2_objective_3": { Main: false, ID: "map_2_objective_3", Description: "Kill at least 1000 Undead", Progress: 0, Target: 1000, Completed: false }
         },
         Resources: {
@@ -77,7 +77,7 @@ const Maps: Record<string, MapDefinition> = {
 
     "Map_03": {
         Name: "Mission #3",
-        Description: `Description`,
+        Description: `Mission #3 Description`,
         MaxArmyPointValue: 1500,
         Objectives: {
             "map_3_objective_1": { Main: true, ID: "map_3_objective_1", Description: "Hold out for 10 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 10, Completed: false },
@@ -99,7 +99,7 @@ const Maps: Record<string, MapDefinition> = {
 
     "Map_05": {
         Name: "Mission #5",
-        Description: `Description`,
+        Description: `Mission #5 Description`,
         MaxArmyPointValue: 1500,
         Objectives: {
             "map_5_objective_1": { Main: true, ID: "map_5_objective_1", Description: "Hold out for 10 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 10, Completed: false },
@@ -110,7 +110,7 @@ const Maps: Record<string, MapDefinition> = {
 
     "Map_06": {
         Name: "Mission #6",
-        Description: `Description`,
+        Description: `Mission #6 Description`,
         MaxArmyPointValue: 1500,
         Objectives: {
             "map_6_objective_1": { Main: true, ID: "map_6_objective_1", Description: "Hold out for 10 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 10, Completed: false },

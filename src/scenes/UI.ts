@@ -185,9 +185,17 @@ export class UIScene extends Phaser.Scene {
             }
         });
 
+        if (victory) {
+            // Implement any additional logic for victory, e.g., rewards
+        }
+
         const menuButton = this.add.text(this.scale.width / 2, this.scale.height / 2 + 120, "Back To Menu", { fontSize: '24px', color: '#ffffff', fontFamily: 'Silkscreen' }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on('pointerdown', () => {
             this.scene.stop('Game');
-            this.scene.start("Menu", { showSplash: false });
+            this.scene.start("Menu", { showSplash: false, postGameData: {
+                victory: victory,
+                earnedRP: this.gameScene.ResearchPoints,
+                mapKey: this.gameScene.mapKey
+            }});
         });
     }
 

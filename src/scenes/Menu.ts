@@ -54,11 +54,16 @@ export class Menu extends Phaser.Scene {
         super("Menu");
         this.PlayerSavedData = JSON.parse(localStorage.getItem("Deadfall1949_SaveData") || JSON.stringify(BasePlayerSaveData));
         localStorage.setItem("Deadfall1949_SaveData", JSON.stringify(this.PlayerSavedData));
-        console.log("Loaded Player Save Data:", this.PlayerSavedData);
     }
 
     init(data: any) {
         this.showSplash = data.showSplash;
+        if ( data && data.postGameData) {
+            this.PlayerSavedData.ResearchPoints += data.postGameData.earnedRP;
+            if ( !this.PlayerSavedData.Progress[data.mapKey].completed && data.postGameData.victory)
+                this.PlayerSavedData.Progress[data.mapKey].completed = true;
+            localStorage.setItem("Deadfall1949_SaveData", JSON.stringify(this.PlayerSavedData));
+        }
     }
 
     updateAssignedResearchPointsText() {
@@ -106,9 +111,23 @@ export class Menu extends Phaser.Scene {
 
         /* Build map from world file */
         WorldData.maps.forEach((entry: { fileName: string, x: number, y: number, width: number, height: number }) => {
+
             const relatedImageKey = mapFileNameToKey[entry.fileName].mapKey;
             if (!this.textures.exists(relatedImageKey)) return;
-            if (mapFileNameToKey[entry.fileName].isMission) {
+
+            // check if previous map has been completed:
+            let previousCompleted = false;
+            if ( mapFileNameToKey[entry.fileName].mapName != "Map_01") {
+                if (mapFileNameToKey[entry.fileName].isMission) {
+                    const mapKey = mapFileNameToKey[entry.fileName].mapName;
+                    const previousMapKey = `Map_${String(Number(mapKey.split('_')[1]) - 1).padStart(2, '0')}`;
+                    if (previousMapKey in this.PlayerSavedData.Progress && !this.PlayerSavedData.Progress[previousMapKey].completed) {
+                        previousCompleted = true;
+                    }
+                }
+            }
+
+            if (mapFileNameToKey[entry.fileName].isMission && !previousCompleted) {
                 const mapKey = mapFileNameToKey[entry.fileName].mapName;
                 const btn = new MapButton(this, cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey, mapKey, { x: 0, y: 0 });
                 this.buttons.push(btn);
@@ -116,7 +135,6 @@ export class Menu extends Phaser.Scene {
             } else {
                 const img = this.add.image(cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey).setOrigin(0, 0).setScale(0.25).setTint(0x009966);
                 this.campaignLayer.add(img);
-                console.log(`Added map image: ${relatedImageKey} at (${cx + entry.x * 0.25}, ${cy + entry.y * 0.25})`);
             }
         });
 
@@ -342,14 +360,12 @@ export class Menu extends Phaser.Scene {
         this.cameras.main.filters.internal.addGlow(0x00ff00, 4, 4, 1, true, 100, 15);
 
         this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
-
             if (p.isDown) {
                 if ( this.researchLayer.visible || this.campaignLayer.visible ) {
                     this.contentCamera.scrollX -= (p.x - p.prevPosition.x) / this.contentCamera.zoom;
                     this.contentCamera.scrollY -= (p.y - p.prevPosition.y) / this.contentCamera.zoom;
                 }
             }
-
         }).on("wheel", (pointer: Phaser.Input.Pointer) => {
 
             if ( this.researchLayer.visible || this.campaignLayer.visible ) {

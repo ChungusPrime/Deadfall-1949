@@ -1,6 +1,16 @@
 const path = require('path');
+const { execFileSync } = require('child_process');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const webpack = require('webpack');
+const { version } = require('./package.json');
+
+const commitHash = (
+    process.env.GITHUB_SHA
+    ?? execFileSync('git', ['rev-parse', 'HEAD'], {
+        cwd: __dirname,
+        encoding: 'utf8',
+    }).trim()
+).slice(0, 7);
 
 module.exports = {
     mode: 'development',
@@ -38,6 +48,10 @@ module.exports = {
     plugins: [
         new webpack.ProvidePlugin({
             Phaser: 'phaser',
+        }),
+        new webpack.DefinePlugin({
+            __APP_VERSION__: JSON.stringify(version),
+            __COMMIT_HASH__: JSON.stringify(commitHash),
         }),
         new HtmlWebpackPlugin({
             title: 'Deadfall 1949',

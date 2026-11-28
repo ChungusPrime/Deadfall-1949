@@ -142,7 +142,6 @@ export class Unit extends Phaser.GameObjects.Sprite {
 
     public attack(target: Unit | Building, origin: Unit, weapon: { name: string; cooldown: number; range: number }): void {
 
-
         let ShotsPerAttack = Weapons[weapon.name].ShotsPerAttack || 1;
         let ShotDelay = Weapons[weapon.name].ShotDelay || 100;
             
@@ -154,6 +153,7 @@ export class Unit extends Phaser.GameObjects.Sprite {
                     let soundKey = Weapons[weapon.name].SoundKeys[Phaser.Math.Between(0, Weapons[weapon.name].SoundKeys.length - 1)];
                     this.scene.sound.play(soundKey, { volume: 0.1 });
                 }
+
                 this.scene.SpawnBullet({ x: this.x, y: this.y }, { x: target.x, y: target.y });
 
                 this.WeaponFlashLight.setPosition(this.x, this.y).setVisible(true);
@@ -177,14 +177,14 @@ export class Unit extends Phaser.GameObjects.Sprite {
                     if (target.Alive && target.health > 0 && this.Alive ) {
 
                         if ( target.inBuilding ) {
+
                             let building = this.scene.Buildings[target.inBuilding];
                             building.Health -= Weapons[weapon.name].Damage;
                             if ( building.Health <= 0 ) {
                                 building.remove();
                             }
-                        } 
-                        
-                        else {
+
+                        } else {
 
                             const skill = Phaser.Math.Clamp(this.Weapon_Skill, 0, 100) / 100;
                             const baseAccuracy = Phaser.Math.Clamp(this.BaseAccuracyModifier, 0, 1);
@@ -204,6 +204,7 @@ export class Unit extends Phaser.GameObjects.Sprite {
                             }
                                 
                         }
+
                     }
 
                 } else if ( target instanceof Building ) {
@@ -216,7 +217,7 @@ export class Unit extends Phaser.GameObjects.Sprite {
             });
         }
 
-        weapon.cooldown = Phaser.Math.Between(Weapons[weapon.name].Cooldown - this.Weapon_Skill, Weapons[weapon.name].Cooldown);
+        weapon.cooldown = Phaser.Math.Between(Weapons[weapon.name].Cooldown - (this.Weapon_Skill - Phaser.Math.Between(0, -100)), Weapons[weapon.name].Cooldown);
 
     }
 

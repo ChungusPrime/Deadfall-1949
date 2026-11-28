@@ -3,6 +3,13 @@ import Preload from './scenes/Preload';
 import { GameScene } from './scenes/Game';
 import { UIScene } from './scenes/UI';
 import { Menu } from './scenes/Menu';
+import { displayVersion } from './version';
+
+const buildVersionElement = document.getElementById('build-version');
+if (!buildVersionElement) {
+    throw new Error('Build version element was not found.');
+}
+buildVersionElement.textContent = displayVersion;
 
 const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,

@@ -39,6 +39,7 @@ type ObjectivesList = {
         Target: number;
         BuildingID?: string;
         Completed: boolean;
+        surviveGameTime?: boolean;
         BuildingObjType?: "Hold" | "Destroy";
         ObjectID?: string;
         Resource?: string;
@@ -162,6 +163,7 @@ type WorldPosition = {
 type SquadCommand =
     | { type: 'Move'; destination: WorldPosition }
     | { type: 'OccupyBuilding'; destination: WorldPosition; buildingID: string };
+    
 
 type SquadOrder =
     | { type: 'Idle'; path: null }
