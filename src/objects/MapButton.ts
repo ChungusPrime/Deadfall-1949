@@ -17,8 +17,9 @@ export class MapButton extends Phaser.GameObjects.Sprite {
                 scene.contentCamera.pan(this.getCenter().x, this.getCenter().y, 500, 'Power2');
             PlayRandomClickSound(scene);
             scene.selectedMap = mapKey;
-            scene.selectedMissionDescriptionText.setText(Maps[mapKey].Description + `\n\nMax Army Point Value: ${Maps[mapKey].MaxArmyPointValue}\nHighest Difficulty Achieved: ${scene.PlayerSavedData?.Progress[mapKey]?.completedHighestDifficulty ?? "None"}`);
             scene.selectedMissionText.setText(Maps[mapKey].Name.replace('Map_', 'Mission '));
+            scene.selectedMissionDescriptionText.setPosition(scene.selectedMissionText.getBottomLeft().x, scene.selectedMissionText.getBottomLeft().y + 2);
+            scene.selectedMissionDescriptionText.setText(Maps[mapKey].Description + `\n\nMax Army Point Value: ${Maps[mapKey].MaxArmyPointValue}\nHighest Difficulty Achieved: ${scene.PlayerSavedData?.Progress[mapKey]?.completedHighestDifficulty ?? "None"}`);
             this.selected = true;
             this.outline.fillAlpha = 0.33;
             scene.buttons.forEach(btn => {

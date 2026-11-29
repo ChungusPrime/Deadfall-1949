@@ -12,8 +12,8 @@
             "scale": 2,
             "selectedLayer": 3,
             "viewCenter": {
-                "x": 471.75,
-                "y": 270.25
+                "x": 553.25,
+                "y": 231.25
             }
         },
         "map1.json#The Ground v2-4": {
@@ -91,8 +91,8 @@
             "scale": 0.25,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 2010,
-                "y": 1990
+                "x": 1818,
+                "y": 838
             }
         },
         "map6.json#The Roguelike 1-15-16": {

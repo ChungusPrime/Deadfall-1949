@@ -48,6 +48,7 @@ export class Menu extends Phaser.Scene {
     public buildingsPanelChildren: Phaser.GameObjects.Text[] = [];
     public AbilitiesPanelChildren: Phaser.GameObjects.Text[] = [];
     public SquadsPanelChildren: Phaser.GameObjects.Text[] = [];
+    public DifficultyBackground!: Phaser.GameObjects.Rectangle;
     public showSplash: boolean = true;
 
     constructor () {
@@ -93,7 +94,7 @@ export class Menu extends Phaser.Scene {
         this.researchPointsAvailableText = this.add.text(codexButton.getRightCenter().x + 32, 14, `Research Points: ${this.PlayerSavedData.ResearchPoints}`, { ...DefaultTextStyle, fontSize: 20, align: "left" }).setOrigin(0, 0.5);
         this.armyPointsTotal = this.add.text(this.researchPointsAvailableText.getRightCenter().x + 32, 14, `Army Value: ${this.AssignedResearchPoints}`, { ...DefaultTextStyle, fontSize: 20, align: "left" }).setOrigin(0, 0.5);
 
-        const background = this.add.rectangle(campaignButton.getBottomLeft().x, campaignButton.getBottomLeft().y, this.scale.width, 720, 0x000000).setOrigin(0).setAlpha(0);
+        const background = this.add.rectangle(campaignButton.getBottomLeft().x, campaignButton.getBottomLeft().y, this.scale.width, 800, 0x000000).setOrigin(0).setAlpha(0);
 
         const cx = background.getTopLeft().x;
         const cy = background.getTopLeft().y;
@@ -252,43 +253,48 @@ export class Menu extends Phaser.Scene {
         this.codexLayer.add([...this.HelpPanelChildren]);
 
         /* Info Panel */
-        const selectedMissionBackground = this.add.rectangle(this.scale.width - 280, 32, 280, 686, 0x000000).setVisible(true).setStrokeStyle(1, 0x00cc99, 1).setOrigin(0, 0);
+        const selectedMissionBackground = this.add.rectangle(this.scale.width - 280, 32, 280, 766, 0x000000).setVisible(true).setStrokeStyle(1, 0x00cc99, 1).setOrigin(0, 0);
         this.selectedMissionText = this.add.text(selectedMissionBackground.getTopLeft().x + 5, selectedMissionBackground.getTopLeft().y + 5, "Choose a Mission", { ...DefaultTextStyle,fontSize: 18, align: "left", wordWrap: { width: selectedMissionBackground.width - 5 } }).setOrigin(0, 0).setVisible(true);
         this.selectedMissionDescriptionText = this.add.text(selectedMissionBackground.getTopLeft().x + 5, this.selectedMissionText.getBottomLeft().y + 5, "No mission selected.", { ...DefaultTextStyle, fontSize: 12, align: "left", wordWrap: { width: selectedMissionBackground.width - 5 } }).setOrigin(0, 0).setVisible(true);
         
-        let EasyButton = new MenuButton(this, selectedMissionBackground.getBottomLeft().x, selectedMissionBackground.getBottomCenter().y - 66, "Lieutenant", () => {
+        this.DifficultyBackground = this.add.rectangle(selectedMissionBackground.getBottomCenter().x, selectedMissionBackground.getBottomCenter().y - 135, 180, 130, 0x000000).setVisible(true).setStrokeStyle(1, 0x00cc99, 1).setOrigin(0.5, 0);
+
+        let EasyButton = new MenuButton(this, selectedMissionBackground.getBottomCenter().x, selectedMissionBackground.getBottomCenter().y - 130, "Lieutenant", () => {
             this.DifficultyButtons.forEach(btn => btn.clearTint());
-            this.DifficultyButtons[0].setTint(0x00cc99);
+            this.DifficultyButtons[0].setTint(0x0066ff);
             this.setDifficulty("easy");
             PlayRandomClickSound(this);
-        }).setOrigin(0, 1).setVisible(true);
+        }).setOrigin(0.5, 0).setVisible(true);
+        EasyButton.setBorder("0x00cc99");
         this.DifficultyButtons.push(EasyButton);
 
-        let MediumButton = new MenuButton(this, EasyButton.getTopRight().x + 2, EasyButton.getTopRight().y, "Commander", () => {
+        let MediumButton = new MenuButton(this, EasyButton.getBottomCenter().x + 2, EasyButton.getBottomCenter().y, "Commander", () => {
             this.DifficultyButtons.forEach(btn => btn.clearTint());
-            this.DifficultyButtons[1].setTint(0x00cc99);
+            this.DifficultyButtons[1].setTint(0x0066ff);
             this.setDifficulty("medium");
             PlayRandomClickSound(this);
-        }).setOrigin(0, 0).setVisible(true);
+        }).setOrigin(0.5, 0).setVisible(true);
+        MediumButton.setBorder("0x00cc99");
         this.DifficultyButtons.push(MediumButton);
 
-        let HardButton = new MenuButton(this, EasyButton.getBottomLeft().x, EasyButton.getBottomCenter().y + 2, "Captain", () => {
+        let HardButton = new MenuButton(this, MediumButton.getBottomCenter().x, MediumButton.getBottomCenter().y + 2, "Captain", () => {
             this.DifficultyButtons.forEach(btn => btn.clearTint());
-            this.DifficultyButtons[2].setTint(0x00cc99);
+            this.DifficultyButtons[2].setTint(0x0066ff);
             this.setDifficulty("hard");
             PlayRandomClickSound(this);
-        }).setOrigin(0, 0).setVisible(true);
+        }).setOrigin(0.5, 0).setVisible(true);
+        HardButton.setBorder("0x00cc99");
         this.DifficultyButtons.push(HardButton);
 
-        let EndlessButton = new MenuButton(this, HardButton.getTopRight().x + 2, HardButton.getTopRight().y, "Endless", () => {
+        /*let EndlessButton = new MenuButton(this, HardButton.getTopRight().x + 2, HardButton.getTopRight().y, "Endless", () => {
             this.DifficultyButtons.forEach(btn => btn.clearTint());
             this.DifficultyButtons[3].setTint(0x00cc99);
             this.setDifficulty("endless");
             PlayRandomClickSound(this);
         }).setOrigin(0, 0).setVisible(true);
-        this.DifficultyButtons.push(EndlessButton);
+        this.DifficultyButtons.push(EndlessButton);*/
 
-        this.startButton = new MenuButton(this, HardButton.getBottomLeft().x, HardButton.getBottomLeft().y + 2, "Launch", () => {
+        this.startButton = new MenuButton(this, HardButton.getBottomCenter().x, HardButton.getBottomCenter().y + 2, "Launch", () => {
 
             if ( this.selectedMap ) {
                 this.sound.stopAll();
@@ -313,8 +319,8 @@ export class Menu extends Phaser.Scene {
                 console.log("No map selected!");
             }
         });
-        
-        this.startButton.setOrigin(0, 0).setVisible(true);
+        this.startButton.setBorder("0x00cc99");
+        this.startButton.setOrigin(0.5, 0).setVisible(true);
 
         this.ResearchActionButton = new MenuButton(this, this.startButton.getTopLeft().x, this.startButton.getTopLeft().y, "", () => {
             PlayRandomClickSound(this);
@@ -330,7 +336,7 @@ export class Menu extends Phaser.Scene {
         }).setOrigin(0, 0).setVisible(false);
 
         // Content camera ignores UI; cameras.main ignores all content layers
-        const uiObjects = [campaignButton, researchButton, codexButton, this.researchPointsAvailableText, this.armyPointsTotal, this.startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, EasyButton, MediumButton, HardButton, EndlessButton, this.ResearchActionButton, navBackground];
+        const uiObjects = [campaignButton, researchButton, codexButton, this.researchPointsAvailableText, this.armyPointsTotal, this.startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, EasyButton, MediumButton, HardButton, /*EndlessButton,*/ this.ResearchActionButton, navBackground, this.DifficultyBackground];
         this.contentCamera.ignore(uiObjects);
         this.UiCamera.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
         this.outlineCamera.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
@@ -423,6 +429,7 @@ export class Menu extends Phaser.Scene {
 
         this.ResearchActionButton.setVisible(false);
         this.DifficultyButtons.forEach(btn => btn.setVisible(false));
+        this.DifficultyBackground.setVisible(false);
         this.startButton.setVisible(false);
 
         if ( layer == this.researchLayer ) {

@@ -14,7 +14,7 @@ buildVersionElement.textContent = displayVersion;
 const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
     width: 1280,
-    height: 720,
+    height: 800,
     backgroundColor: '#000000',
     pixelArt: true,
     disableContextMenu: true,

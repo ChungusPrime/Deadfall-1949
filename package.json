@@ -1,6 +1,6 @@
 {
     "name": "deadfall-1949",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "private": true,
     "scripts": {
         "dev": "webpack --config webpack.config.js --mode=development --watch",
