@@ -2,6 +2,7 @@ import { Squads } from '../data/Squads';
 import { GameScene } from '../scenes/Game';
 import { Unit } from './Unit';
 import { VeterancySpriteMap } from '../utils';
+import SquadListBanner from './SquadListBanner';
 
 export class Squad extends Phaser.GameObjects.Group {
 
@@ -17,6 +18,7 @@ export class Squad extends Phaser.GameObjects.Group {
     public MoveSpeed: number = 8;
     public ProductionSkill: number = 5;
     public ScavengingSkill: number = 5;
+    public BuildingSkill: number = 5;
     public ScoutingSkill: number = 5;
     public VisionRange: number = 96;
     public Target: Squad | null = null;
@@ -24,6 +26,7 @@ export class Squad extends Phaser.GameObjects.Group {
     private pathRequestID: number = 0;
     private pathRequestPending: boolean = false;
     public SquadType: string = "";
+    public banner?: SquadListBanner;
 
     public CurrentOrder: SquadOrder = {
         type: "Idle",
@@ -117,7 +120,7 @@ export class Squad extends Phaser.GameObjects.Group {
     public deselect () {
         if ( this.Hostile ) return;
         console.log(this, "Squad deselected");
-        this.scene.selectedSquad = null;
+        if (this.scene.selectedSquad === this) this.scene.selectedSquad = null;
         this.members.forEach((member) => { member.clearTint() });
     }
 
@@ -147,10 +150,10 @@ export class Squad extends Phaser.GameObjects.Group {
             this.marker?.destroy();
             const idx = this.scene.Squads.indexOf(this);
             if (idx !== -1) this.scene.Squads.splice(idx, 1);
+            if (this.banner) this.scene.UI!.removeSquadBanner(this);
             this.destroy();
         }
     }
-
 
     public IssueOrder(command: SquadCommand): void {
         if (!this.leadUnit) return;
@@ -213,9 +216,13 @@ export class Squad extends Phaser.GameObjects.Group {
             member.setPosition(building.getCenter().x, building.getCenter().y);
             member.inBuilding = buildingID;
         });
+        this.marker.setVisible(false);
         this.setVisible(false);
         building.Squads.push(this);
         this.inBuilding = buildingID;
+        if ( building.AllowSupportAbilities && this.SquadType == "Radio Squad") {
+            this.scene.UpdateSupportAbilities();
+        }
     }
 
     public leaveBuilding(buildingID: string): void {
@@ -225,6 +232,7 @@ export class Squad extends Phaser.GameObjects.Group {
             member.setPosition(building.getCenter().x, building.getCenter().y);
             member.inBuilding = null;
         });
+        this.marker.setVisible(true);
         this.setVisible(true);
         this.inBuilding = null;
         const index = this.scene.Buildings[buildingID].Squads.indexOf(this);
@@ -232,6 +240,9 @@ export class Squad extends Phaser.GameObjects.Group {
             this.scene.Buildings[buildingID].Squads.splice(index, 1);
         }
         console.log(this, `Squad has left building ${buildingID}`);
+        if ( building.AllowSupportAbilities && this.SquadType == "Radio Squad") {
+            this.scene.UpdateSupportAbilities();
+        }
     }
 
 }

@@ -35,6 +35,9 @@ export class GameScene extends Phaser.Scene {
     public CharacterPool!: Phaser.GameObjects.Group;
     private nextCorpseIndex: number = 0;
 
+    public SupportAbilitiesEnabled: boolean = false;
+    public SupportAbilities: { [key: string]: boolean } = {};
+
     public Day = 1;
     public DaytimeHour: number = 0;
     public DaytimeMinute: number = 0;
@@ -42,6 +45,7 @@ export class GameScene extends Phaser.Scene {
     public Buildings: { [key: string]: Building } = {};
 
     public DayNightCycle: DayNightCycle;
+    gameReady: boolean = false;
 
     constructor() {
         super({ key: 'Game' });
@@ -133,10 +137,7 @@ export class GameScene extends Phaser.Scene {
             }
         });
 
-    this.fog = this.add.graphics()
-        .fillStyle(0x000000, 0.5)
-        .fillRect(0, 0, this.map.widthInPixels, this.map.heightInPixels)
-        .setDepth(10_000);
+        this.fog = this.add.graphics().fillStyle(0x000000, 0.5).fillRect(0, 0, this.map.widthInPixels, this.map.heightInPixels).setDepth(10_000);
 
         // This Graphics object supplies the alpha mask, but isn't rendered normally.
         this.visionMask = this.make.graphics();
@@ -183,12 +184,24 @@ export class GameScene extends Phaser.Scene {
             }
         });
 
-        // create starting command squad;
-        let CommandSquad = this.CreateSquad(312, 503, "command_squad", false);
-        let EnemySquad = this.CreateSquad(518, 293, "small_zombie_horde", true);
+        const ui = this.scene.get('UI') as UIScene;
+        this.UI = ui;
+
+        const onUIReady = () => {
+            const commandSquad = this.CreateSquad(312, 503, "command_squad", false);
+            this.CreateSquad(360, 32, "small_zombie_horde", true);
+            this.cameras.main.centerOn(commandSquad.leadUnit.x, commandSquad.leadUnit.y);
+            this.gameReady = true;
+        };
+
+        ui.events.once(Phaser.Scenes.Events.CREATE, onUIReady);
+
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            ui.events.off(Phaser.Scenes.Events.CREATE, onUIReady);
+        });
 
         this.scene.launch('UI');
-        this.UI = this.scene.get('UI') as UIScene;
+
     }
 
     public SpawnBullet(start: WorldPosition, destination: WorldPosition): void {
@@ -287,6 +300,8 @@ export class GameScene extends Phaser.Scene {
 
     update(time: number, delta: number): void {
 
+        if (!this.gameReady) return;
+
         this.visionMask.clear();
         this.visionMask.fillStyle(0xffffff, 1);
 
@@ -339,7 +354,7 @@ export class GameScene extends Phaser.Scene {
 
         this.DaytimeDelta += delta;
 
-        if ( this.DaytimeDelta >= 2000 ) {
+        if ( this.DaytimeDelta >= 1000 ) {
             
             this.DaytimeDelta = 0;
             this.DaytimeMinute++;
@@ -474,16 +489,40 @@ export class GameScene extends Phaser.Scene {
         return null;
     }
 
+    UpdateSupportAbilities(): void {
+        this.SupportAbilitiesEnabled = false;
+        for (const buildingID in this.Buildings) {
+            const building = this.Buildings[buildingID];
+            if (building.AllowSupportAbilities) {
+                const radioSquadInBuilding = this.Squads.some(s => s.SquadType === "Radio Squad" && s.inBuilding === buildingID);
+                if (radioSquadInBuilding) {
+                    this.SupportAbilitiesEnabled = true;
+                    break;
+                }
+            }
+        }
+    }
+
     CreateSquad(x: number, y: number, type: string, hostile: boolean = false): Squad {
+
         try {
+
             let squad = new Squad(this, x, y, type, hostile);
+
             squad.members.forEach(member => {
                 this.Units.add(member);
                 member.Hostile = hostile;
             });
+
             this.Squads.push(squad);
+
+            if ( !hostile ) {
+                this.UI!.addSquadBanner(squad);
+            }
+
             return squad;
         }
+
         catch (error) {
             console.error(`Error creating squad of type ${type}:`, error);
             throw error; // rethrow the error after logging it

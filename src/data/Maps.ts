@@ -16,9 +16,9 @@ const Maps: Record<string, MapDefinition> = {
         MaxArmyPointValue: 1000,
 
         Objectives: {
-            "map_1_objective_1": { Main: true, ID: "map_1_objective_1", Description: "Hold out for 10 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 10, Completed: false, surviveGameTime: true },
-            "map_1_objective_2": { Main: false, ID: "map_1_objective_2", Description: "Hold Armire Chapel for at least 5 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 5, BuildingID: "map_1_chapel_1", BuildingObjType: "Hold", Completed: false },
-            "map_1_objective_3": { Main: false, ID: "map_1_objective_3", Description: "Scavenge 500 Food", Progress: 0, Target: 500, Completed: false, Resource: "Food" }
+            "map_1_objective_1": { Main: true, ID: "map_1_objective_1", Description: "Hold out for 5 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 10, Completed: false, surviveGameTime: true },
+            "map_1_objective_2": { Main: false, ID: "map_1_objective_2", Description: "Hold Armire Chapel for at least 2 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 5, BuildingID: "map_1_chapel_1", BuildingObjType: "Hold", Completed: false },
+            "map_1_objective_3": { Main: false, ID: "map_1_objective_3", Description: "Generate 500 Food", Progress: 0, Target: 500, Completed: false, Resource: "Food" }
         },
 
         Resources: {
@@ -32,7 +32,7 @@ const Maps: Record<string, MapDefinition> = {
         StartingTime: { Hour: 9, Minute: 0 },
 
         Timeline: [
-            { Day: 1, Hour: 9, Minute: 5, SpawnEnemySquads: [{ Quantity: 1, SquadType: "small_zombie_horde", SpawnLocation: { x: 200, y: 15 } } ] },
+            { Day: 1, Hour: 9, Minute: 5, SpawnEnemySquads: [{ Quantity: 1, SquadType: "small_zombie_horde", SpawnLocation: { x: 360, y: 32 } } ] },
         ]
 
     },

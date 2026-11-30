@@ -15,6 +15,21 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
     public Type: string;
     public Resources: { [key: string]: number } = {};
     public Production: { [key: string]: number } = {};
+    public BuildMenu: any = null;
+    public CurrentBuildingOrder: { Type: string; Target: number; Progress: number; Completed: boolean; } = {
+        Type: "",
+        Target: 0,
+        Progress: 0,
+        Completed: false
+    };
+
+    public AllowSupportAbilities: boolean = false;
+
+    public TotalSquadSkills: { [key: string]: number } = {
+        ScavengingSkill: 0,
+        BuildingSkill: 0,
+        ProductionSkill: 0,
+    };
 
     public scene: GameScene;
 
@@ -23,12 +38,17 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
 
         this.scene = scene;
         this.MaxCapacity = Buildings[object.type].SquadCapacity ?? 0;
+        this.AllowSupportAbilities = Buildings[object.type].AllowSupportAbilities ?? false;
         if ( Buildings[object.type].Resources ) {
             this.Resources = Buildings[object.type].Resources ?? {};
         }
 
         if ( Buildings[object.type].ResourceProduction ) {
             this.Production = Buildings[object.type].ResourceProduction ?? {};
+        }
+
+        if ( Buildings[object.type].CanProduce ) {
+            this.BuildMenu = Buildings[object.type].CanProduce ?? null;
         }
 
         this.Health = Buildings[object.type].Health ?? 500;
@@ -110,6 +130,16 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
                         }
                     }
                     return;
+                }
+
+                if ( this.CurrentBuildingOrder && !this.CurrentBuildingOrder.Completed ) {
+                    this.CurrentBuildingOrder.Progress += squad.BuildingSkill * delta;
+                    if ( this.CurrentBuildingOrder.Progress >= (this.CurrentBuildingOrder.Target ?? 0) ) {
+                        this.CurrentBuildingOrder.Progress = this.CurrentBuildingOrder.Target ?? 0;
+                        this.CurrentBuildingOrder.Completed = true;
+                        console.log(`Building order completed: ${this.CurrentBuildingOrder.Type}`)
+                        this.CurrentBuildingOrder = { Type: "", Target: 0, Progress: 0, Completed: false };
+                    }
                 }
 
                 if ( this.Resources && Object.keys(this.Resources).length > 0 ) {

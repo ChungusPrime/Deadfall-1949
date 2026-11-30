@@ -59,6 +59,11 @@ export const Buildings: Record<string, BuildingDefinition> = {
         Description: "Training facility for military personnel.",
         SpriteFrame: 1911,
         SquadCapacity: 2,
+        CanProduce: [
+            'combat_engineer_squad',
+            'pathfinder_squad',
+            'rifle_squad'
+        ]
     },
 
     "Workshop": {
@@ -96,6 +101,7 @@ export const Buildings: Record<string, BuildingDefinition> = {
         Description: "Provides communication capabilities for coordinating military operations. Allows access to Support abilities if a Radio Operator is stationed in the building.",
         SpriteFrame: 2678,
         SquadCapacity: 1,
+        AllowSupportAbilities: true
     }
     
 };

@@ -19,19 +19,27 @@
             height: 100vh;
             overflow: hidden;
         }
+        #game {
+            position: relative;
+            width: 1280px;
+            height: 800px;
+        }
         #build-version {
-            position: fixed;
+            position: absolute;
             right: 8px;
             top: 6px;
             color: #00cc99;
             font: 12px monospace;
             opacity: 0.75;
             z-index: 1;
+            font-weight: bolder;
+            pointer-events: none;
         }
     </style>
 </head>
 <body>
-    <div id="game"></div>
-    <div id="build-version" aria-label="Application version"></div>
+    <div id="game">
+        <div id="build-version" aria-label="Application version"></div>
+    </div>
 </body>
 </html>

@@ -58,6 +58,8 @@ type BuildingDefinition = {
     }
     Health?: number;
     SquadCapacity?: number;
+    CanProduce?: string[];
+    AllowSupportAbilities?: boolean;
 }
 
 type MapDefinition = {
