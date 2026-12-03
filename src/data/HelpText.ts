@@ -50,9 +50,12 @@ const HelpText: { [key: string]: { title: string, text: string } } = {
 - Unit Health is a measure of how much damage a unit can take before being incapacitated or killed.
 - Units with higher health can withstand more damage, making them more durable in combat situations.
 - Health can be improved through research or combat, as units gain experience, their health may increase as well.
-- Units that lose all their health will be incapacitated and unable to fight, but can be revived at a barracks.
-- Medics and Medical tents will slowly heal units over time, restoring their health, but not reviving them.
-- Healing units costs Medicine.`
+- Friendly units that lose all their health become invisible and follow their squad leader without delaying orders, but cannot attack or be targeted. Enemy deaths are permanent.
+- Medical Tents show a 96-pixel healing radius. If any living squad member is within range, every member gains 1 health every 2 seconds.
+- Living friendly Medics provide the same squad-wide healing and revival within 16 pixels, including their own squad. Overlapping healing sources do not stack.
+- Healing starts only after the squad has gone 5 seconds without taking damage. Each hit resets this delay and the healing interval.
+- Healing revives incapacitated members. Members inside buildings remain hidden until they leave.
+- Healing requires at least one living squad member. If every member is incapacitated, the squad is permanently destroyed.`
     },
 
     "unit_resistances_help": {

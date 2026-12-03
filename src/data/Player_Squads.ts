@@ -24,6 +24,9 @@ export const Player_Squads: Record<string, SquadDefinition> = {
         ProductionSkill: 45,
         DeploymentTime: 1000 * 60,
         VisionRange: 16 * 8,
+        ProductionCost: [
+            { "ResourceName": 100 }
+         ]
     },
 
     "pathfinder_squad": {

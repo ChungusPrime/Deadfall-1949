@@ -9,6 +9,11 @@ import Map03 from '../maps/map3.json';
 import Map04 from '../maps/map4.json';
 import Map05 from '../maps/map5.json';
 import Map06 from '../maps/map6.json';
+import Bazooka_Close_1 from '../audio/Bazooka Blast Close 001.wav';
+import Bazooka_Close_2 from '../audio/Bazooka Blast Close 002.wav';
+import Bazooka_Close_3 from '../audio/Bazooka Blast Close 003.wav';
+import Bazooka_Close_4 from '../audio/Bazooka Blast Close 004.wav';
+import Bazooka_Close_5 from '../audio/Bazooka Blast Close 005.wav';
 import Pistol_Shot_A_1 from '../audio/9mm Full Size Pistol - Gunshot A 001.wav';
 import Pistol_Shot_A_2 from '../audio/9mm Full Size Pistol - Gunshot A 002.wav';
 import Pistol_Shot_A_3 from '../audio/9mm Full Size Pistol - Gunshot A 003.wav';
@@ -50,6 +55,7 @@ import BitCount from '../fonts/BitcountSingle-VariableFont_CRSV,ELSH,ELXP,slnt,w
 import Handjet from '../fonts/Handjet-VariableFont_ELGR,ELSH,wght.ttf';
 import Silkscreen from '../fonts/Silkscreen-Regular.ttf';
 import Sixtyfour from '../fonts/Sixtyfour-Regular-VariableFont_BLED,SCAN.ttf';
+import Explosion from '../sprites/293.png';
 
 export default class Preload extends Phaser.Scene {
 
@@ -63,6 +69,7 @@ export default class Preload extends Phaser.Scene {
         this.load.spritesheet('TheRoguelike', TheRoguelike, { frameWidth: 16, frameHeight: 16 });
         this.load.spritesheet('TheRoguelikeAlpha', TheRoguelikeAlpha, { frameWidth: 16, frameHeight: 16 });
         this.load.spritesheet('Items', ItemSheet, { frameWidth: 32, frameHeight: 32 });
+        this.load.spritesheet('Explosion', Explosion, { frameWidth: 64, frameHeight: 64 });
 
         this.load.image('padlock', Padlock);
         this.load.image('checkbox', Checkbox);
@@ -99,6 +106,12 @@ export default class Preload extends Phaser.Scene {
 
         this.load.audio('MenuTheme', [MenuTheme]);
 
+        this.load.audio('Bazooka_Close_1', [Bazooka_Close_1]);
+        this.load.audio('Bazooka_Close_2', [Bazooka_Close_2]);
+        this.load.audio('Bazooka_Close_3', [Bazooka_Close_3]);
+        this.load.audio('Bazooka_Close_4', [Bazooka_Close_4]);
+        this.load.audio('Bazooka_Close_5', [Bazooka_Close_5]);
+
         this.load.audio('Pistol_Shot_A_1', [Pistol_Shot_A_1]);
         this.load.audio('Pistol_Shot_A_2', [Pistol_Shot_A_2]);
         this.load.audio('Pistol_Shot_A_3', [Pistol_Shot_A_3]);
@@ -128,6 +141,13 @@ export default class Preload extends Phaser.Scene {
             fontFamily: "Augusta",
             align: "center"
         }).setOrigin(0.5);
+
+        this.anims.create({
+            key: "explosion-1", 
+            frames: this.anims.generateFrameNumbers('Explosion', { start: 0, end: 8 }),
+            frameRate: 8,
+            repeat: 0
+        });
 
         const loadingBarBackground = this.add.graphics();
         loadingBarBackground.fillStyle(0x707070, 1);

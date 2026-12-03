@@ -27,7 +27,8 @@ type SquadDefinition = {
     VisionRange?: number;
     //* A description of the squad, which provides additional information about its role and capabilities */
     Description?: string;
-
+    //* The production cost of the squad, which defines the resources required to produce it */
+    ProductionCost?: { [key: string]: number }[];
 }
 
 type ObjectivesList = {
@@ -43,6 +44,7 @@ type ObjectivesList = {
         BuildingObjType?: "Hold" | "Destroy";
         ObjectID?: string;
         Resource?: string;
+        ResearchPointReward?: number;
     }
 };
 
@@ -60,6 +62,7 @@ type BuildingDefinition = {
     SquadCapacity?: number;
     CanProduce?: string[];
     AllowSupportAbilities?: boolean;
+    HealingRadius?: number;
 }
 
 type MapDefinition = {
@@ -122,6 +125,8 @@ type UnitDefinition = {
     BaseAccuracyModifier?: number;
     /** The sprite frame index for the unit's visual representation */
     SpriteFrame?: number;
+    /** The healing radius for units that can heal */
+    HealingRadius?: number;
 }
 
 type WeaponDefinition = {

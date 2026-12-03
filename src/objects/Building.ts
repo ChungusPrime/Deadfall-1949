@@ -5,6 +5,7 @@ import { ResourceSpriteMap } from "../utils";
 
 export default class Building extends Phaser.Physics.Arcade.Sprite {
 
+    public light: Phaser.GameObjects.Light | null = null;
     public MaxCapacity: number;
     public Squads: Squad[];
     public Health: number;
@@ -15,7 +16,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
     public Type: string;
     public Resources: { [key: string]: number } = {};
     public Production: { [key: string]: number } = {};
-    public BuildMenu: any = null;
+    public CanProduce: string[] = [];
     public CurrentBuildingOrder: { Type: string; Target: number; Progress: number; Completed: boolean; } = {
         Type: "",
         Target: 0,
@@ -24,6 +25,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
     };
 
     public AllowSupportAbilities: boolean = false;
+    public HealingRadius: number;
 
     public TotalSquadSkills: { [key: string]: number } = {
         ScavengingSkill: 0,
@@ -39,6 +41,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
         this.scene = scene;
         this.MaxCapacity = Buildings[object.type].SquadCapacity ?? 0;
         this.AllowSupportAbilities = Buildings[object.type].AllowSupportAbilities ?? false;
+        this.HealingRadius = Buildings[object.type].HealingRadius ?? 0;
         if ( Buildings[object.type].Resources ) {
             this.Resources = Buildings[object.type].Resources ?? {};
         }
@@ -48,7 +51,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
         }
 
         if ( Buildings[object.type].CanProduce ) {
-            this.BuildMenu = Buildings[object.type].CanProduce ?? null;
+            this.CanProduce = Buildings[object.type].CanProduce ?? [];
         }
 
         this.Health = Buildings[object.type].Health ?? 500;
@@ -88,6 +91,12 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
 
         scene.add.existing(this);
 
+        if (this.HealingRadius > 0) {
+            const center = this.getCenter();
+            const healingArea = scene.add.circle(center.x, center.y, this.HealingRadius, 0x55cc88, 0.08).setStrokeStyle(1, 0x55cc88, 0.5).setDepth(0);
+            this.once('destroy', () => healingArea.destroy());
+        }
+
     }
 
     remove() {
@@ -97,6 +106,9 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
             if ( objective.BuildingID === this.ID && objective.BuildingObjType === "Destroy" ) {
                 objective.Completed = true;
                 objective.Progress = objective.Target ?? 0;
+                if ( objective.ResearchPointReward ) {
+                    this.scene.addResource("ResearchPoints", objective.ResearchPointReward);
+                }
             }
         }
 
@@ -109,6 +121,28 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
         if ( this.Type == "CommandBunker") {
             this.scene.UI!.ShowGameOverScreen(false);
         }
+
+        let explosionSprite = this.scene.add.sprite(this.getTopCenter().x, this.getTopCenter().y, 'Explosion').play('explosion-1').on('animationcomplete', function(sprite: Phaser.GameObjects.Sprite) {
+            explosionSprite.destroy();
+        });
+
+        this.light = this.scene.lights.addLight(explosionSprite.x, explosionSprite.y, 196, 0xFE9900, 1);
+
+        this.scene.sound.play('Bazooka_Close_1', { volume: 0.5, loop: false });
+
+        this.scene.add.tween({
+            targets: this.light,
+            intensity: { from: 1, to: 0 },
+            radius: { from: 196, to: 0 },
+            duration: 1000,
+            yoyo: false,
+            repeat: 0,
+            ease: 'Sine.easeInOut'
+        }).on('complete', () => {
+            if (this.light) {
+                this.scene.lights.removeLight(this.light);
+            }
+        });
 
         this.destroy();
 
@@ -132,7 +166,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
                     return;
                 }
 
-                if ( this.CurrentBuildingOrder && !this.CurrentBuildingOrder.Completed ) {
+                if ( this.CurrentBuildingOrder.Type != "" && !this.CurrentBuildingOrder.Completed ) {
                     this.CurrentBuildingOrder.Progress += squad.BuildingSkill * delta;
                     if ( this.CurrentBuildingOrder.Progress >= (this.CurrentBuildingOrder.Target ?? 0) ) {
                         this.CurrentBuildingOrder.Progress = this.CurrentBuildingOrder.Target ?? 0;

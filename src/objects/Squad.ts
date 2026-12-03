@@ -27,6 +27,10 @@ export class Squad extends Phaser.GameObjects.Group {
     private pathRequestPending: boolean = false;
     public SquadType: string = "";
     public banner?: SquadListBanner;
+    public damageCooldownDelta: number = 0;
+
+    public healing: boolean = false;
+    public healCooldownDelta: number = 0;
 
     public CurrentOrder: SquadOrder = {
         type: "Idle",
@@ -44,7 +48,7 @@ export class Squad extends Phaser.GameObjects.Group {
         .setInteractive({ useHandCursor: true })
         .on('pointerdown', (pointer: Phaser.Input.Pointer) => {
             if (pointer.leftButtonDown()) this.select();
-        });
+        }).setVisible(false);
 
         if ( hostile ) {
             this.setHostile();
@@ -110,27 +114,61 @@ export class Squad extends Phaser.GameObjects.Group {
     public select () {
         console.log(this);
         if ( this.Hostile ) return;
-        this.scene.selectedSquad = this;
+        this.scene.selectedSquad = [this];
         this.scene.Squads.forEach((squad) => {
-            if ( squad !== this ) squad.deselect();
+            if ( squad !== this ) 
+                squad.deselect();
         });
-        this.members.forEach((member) => { member.setTint(0x00ff00) });
+        this.members.forEach((member) => member.glow.setActive(true));
+        this.scene.UI!.selectUnitUI();
     }
 
     public deselect () {
         if ( this.Hostile ) return;
         console.log(this, "Squad deselected");
-        if (this.scene.selectedSquad === this) this.scene.selectedSquad = null;
-        this.members.forEach((member) => { member.clearTint() });
+        if (this.scene.selectedSquad?.includes(this)) 
+            this.scene.selectedSquad = this.scene.selectedSquad.filter(s => s !== this);
+        if (this.scene.selectedSquad?.length === 0)
+            this.scene.selectedSquad = null;
+        this.members.forEach((member) => member.glow.setActive(false));
     }
 
     public update(time: number, delta: number): void {
+
+        this.members.forEach(member => {
+            if (!member.Alive && member.active) {
+                member.setPosition(this.leadUnit.x, this.leadUnit.y);
+            }
+        });
+
         this.marker.setPosition(this.leadUnit.getCenter().x, this.leadUnit.getCenter().y);
-        if (this.repathCooldown > 0) this.repathCooldown -= delta;
+
+        if (this.repathCooldown > 0) 
+            this.repathCooldown -= delta;
+
         if (this.CurrentOrder.type === 'Idle') return;
-        const aliveMembers = this.members.filter(member => member.Alive);
-        if (aliveMembers.some(member => member.isMoving)) return;
+        if (this.members.some(member => member.Alive && member.active && member.isMoving)) return;
         this.completeCurrentOrder();
+
+    }
+
+    public updateHealing(delta: number, inHealingRadius: boolean): void {
+        const healingDelta = Math.max(0, delta - this.damageCooldownDelta);
+        this.damageCooldownDelta = Math.max(0, this.damageCooldownDelta - delta);
+
+        this.healing = this.damageCooldownDelta === 0 && !this.Hostile &&
+            inHealingRadius && this.members.some(member => member.Alive);
+        
+        if (this.healing) {
+            this.healCooldownDelta += healingDelta;
+            while (this.healCooldownDelta >= 2000) {
+                this.healCooldownDelta -= 2000;
+                this.members.forEach(member => member.addHealth(1));
+            }
+        } else {
+            this.healCooldownDelta = 0;
+        }
+
     }
 
     public onMemberDied(): void {
@@ -144,9 +182,23 @@ export class Squad extends Phaser.GameObjects.Group {
         }
 
         if (this.members.every(m => !m.Alive)) {
-            if (this.scene.selectedSquad === this) this.scene.selectedSquad = null;
+            this.healing = false;
+            this.healCooldownDelta = 0;
+            this.pathRequestID++;
+            this.pathRequestPending = false;
+            if (this.scene.selectedSquad?.includes(this)) {
+                this.scene.selectedSquad = this.scene.selectedSquad.filter(s => s !== this);
+                if (this.scene.selectedSquad.length === 0) this.scene.selectedSquad = null;
+                this.scene.UI?.hideCurrentlySelected();
+            }
+            if (this.inBuilding) this.leaveBuilding(this.inBuilding);
             this.scene.SpawnFloatingSprite({ x: this.marker.getTopCenter().x, y: this.marker.getTopCenter().y }, 4540);
-            this.members.forEach(m => m.destroy());
+            this.members.forEach(member => {
+                member.stopMovement();
+                this.scene.Units.remove(member);
+                member.WeaponFlashLight.destroy();
+                member.destroy();
+            });
             this.marker?.destroy();
             const idx = this.scene.Squads.indexOf(this);
             if (idx !== -1) this.scene.Squads.splice(idx, 1);
@@ -228,12 +280,11 @@ export class Squad extends Phaser.GameObjects.Group {
     public leaveBuilding(buildingID: string): void {
         const building = this.scene.Buildings[buildingID];
         this.members.forEach((member) => {
-            member.setVisible(true);
+            member.setVisible(member.Alive);
             member.setPosition(building.getCenter().x, building.getCenter().y);
             member.inBuilding = null;
         });
-        this.marker.setVisible(true);
-        this.setVisible(true);
+        this.marker.setVisible(false);
         this.inBuilding = null;
         const index = this.scene.Buildings[buildingID].Squads.indexOf(this);
         if (index !== -1) {

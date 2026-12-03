@@ -1,8 +1,9 @@
 {
     "name": "deadfall-1949",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "private": true,
     "scripts": {
+        "test": "node --test",
         "dev": "webpack --config webpack.config.js --mode=development --watch",
         "build": "webpack --config webpack.config.js --mode=production",
         "prod": "webpack --config webpack.config.js --mode=production"

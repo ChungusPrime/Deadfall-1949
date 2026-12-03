@@ -71,6 +71,7 @@ export const Buildings: Record<string, BuildingDefinition> = {
         Description: "Produces materials for construction and manufacturing.",
         SpriteFrame: 1908,
         SquadCapacity: 1,
+        Health: 500,
         ResourceProduction: {
             "Materials": 5,
         },
@@ -78,8 +79,9 @@ export const Buildings: Record<string, BuildingDefinition> = {
 
     "MedTent": {
         Name: "Medical Tent",
-        Description: "Produces Medical supplies and heals/reinforces nearby units.",
+        Description: "Produces Medical supplies. Heals and revives friendly squads within 32 pixels by 1 health every 2 seconds after 5 seconds without damage.",
         SpriteFrame: 1909,
+        HealingRadius: 32,
         SquadCapacity: 1,
         ResourceProduction: {
             "Medicine": 5,

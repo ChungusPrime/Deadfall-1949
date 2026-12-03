@@ -155,6 +155,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 10,
+        HealingRadius: 16
     },
 
     "assault": {

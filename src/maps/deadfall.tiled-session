@@ -3,7 +3,7 @@
         "height": 4300,
         "width": 2
     },
-    "activeFile": "map2.json",
+    "activeFile": "map1.json",
     "expandedProjectPaths": [
         "."
     ],
@@ -13,11 +13,11 @@
                 7,
                 4
             ],
-            "scale": 3,
-            "selectedLayer": 4,
+            "scale": 2,
+            "selectedLayer": 2,
             "viewCenter": {
-                "x": 433.3333333333333,
-                "y": 320.16666666666663
+                "x": 778.25,
+                "y": 100.25
             }
         },
         "map1.json#The Ground v2-4": {
@@ -30,14 +30,14 @@
             "scaleInDock": 3
         },
         "map1.json#The Roguelike 1-15-16 Alpha": {
-            "scaleInDock": 3
+            "scaleInDock": 2
         },
         "map2.json": {
-            "scale": 0.75,
-            "selectedLayer": 2,
+            "scale": 0.33,
+            "selectedLayer": 0,
             "viewCenter": {
-                "x": 495.33333333333337,
-                "y": 743.3333333333334
+                "x": 313.63636363636397,
+                "y": 65.15151515151501
             }
         },
         "map2.json#The Ground v2-4": {
@@ -50,11 +50,11 @@
             "scaleInDock": 1
         },
         "map3.json": {
-            "scale": 0.33,
-            "selectedLayer": 0,
+            "scale": 0.5,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 640.9090909090909,
-                "y": 719.6969696969696
+                "x": 1733,
+                "y": -153
             }
         },
         "map3.json#The Roguelike 1-15-16": {
@@ -64,11 +64,11 @@
             "scaleInDock": 1
         },
         "map4.json": {
-            "scale": 1.5,
+            "scale": 0.33,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 880.3333333333333,
-                "y": 600.3333333333333
+                "x": 1680.3030303030305,
+                "y": -416.66666666666674
             }
         },
         "map4.json#The Roguelike 1-15-16": {
@@ -78,11 +78,11 @@
             "scaleInDock": 1
         },
         "map5.json": {
-            "scale": 2,
+            "scale": 0.33,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 750.75,
-                "y": 600.25
+                "x": -165.151515151515,
+                "y": 1265.1515151515152
             }
         },
         "map5.json#The Roguelike 1-15-16": {
@@ -92,11 +92,11 @@
             "scaleInDock": 1
         },
         "map6.json": {
-            "scale": 0.25,
+            "scale": 0.33,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 1818,
-                "y": 838
+                "x": 1680.3030303030305,
+                "y": 1262.1212121212122
             }
         },
         "map6.json#The Roguelike 1-15-16": {
@@ -148,8 +148,8 @@
             "scale": 0.33,
             "selectedLayer": 0,
             "viewCenter": {
-                "x": 746.969696969697,
-                "y": 398.4848484848485
+                "x": -965.151515151515,
+                "y": 65.15151515151501
             }
         },
         "map_outskirts_3.json#The Roguelike 1-15-16": {
@@ -159,11 +159,11 @@
             "scaleInDock": 1
         },
         "map_outskirts_4.json": {
-            "scale": 0.33,
-            "selectedLayer": 0,
+            "scale": 3,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 480.30303030303037,
-                "y": 319.69696969696975
+                "x": -154.83333333333331,
+                "y": 122.16666666666664
             }
         },
         "map_outskirts_4.json#The Roguelike 1-15-16": {
@@ -196,16 +196,16 @@
     ],
     "project": "deadfall.tiled-project",
     "recentFiles": [
+        "map2.json",
+        "map5.json",
+        "map4.json",
+        "map_outskirts_1.json",
+        "map_outskirts_2.json",
+        "map_outskirts_4.json",
+        "map3.json",
         "map6.json",
         "map_outskirts_3.json",
         "map1.json",
-        "map3.json",
-        "map_outskirts_4.json",
-        "map_outskirts_2.json",
-        "map_outskirts_1.json",
-        "map4.json",
-        "map5.json",
-        "map2.json",
         "map_4.json"
     ],
     "tileset.embedInMap": true,

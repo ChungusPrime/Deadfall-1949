@@ -6,15 +6,24 @@ import { Unit } from "../objects/Unit";
 import SquadListBanner from "../objects/SquadListBanner";
 
 export class UIScene extends Phaser.Scene {
+
     private gameScene!: GameScene;
     private objectiveTexts: Phaser.GameObjects.Text[] = [];
     private resourceLayer!: Phaser.GameObjects.Layer;
     public SquadListLayer!: Phaser.GameObjects.Layer;
     private squadListCamera!: Phaser.Cameras.Scene2D.Camera;
     private minimapUnitsGraphics!: Phaser.GameObjects.Graphics;
-    tooltipBackground!: Phaser.GameObjects.Rectangle;
-    tooltip!: Phaser.GameObjects.Text;
-    sidebarSquadListBG!: Phaser.GameObjects.Rectangle;
+    public tooltipBackground!: Phaser.GameObjects.Rectangle;
+    public tooltip!: Phaser.GameObjects.Text;
+    public sidebarSquadListBG!: Phaser.GameObjects.Rectangle;
+    public selectedBuildingSquadsBG: Phaser.GameObjects.Rectangle = null!;
+    public selectedBuildingProductBG: Phaser.GameObjects.Rectangle = null!;
+    public selectedUnitBG: Phaser.GameObjects.Rectangle = null!;
+    public selectedSquadIcons: Phaser.GameObjects.Sprite[] = [];
+    public selectedBuildingProductIcons: Phaser.GameObjects.Sprite[] = [];
+    public selectedBuildingSquadIcons: Phaser.GameObjects.Sprite[] = [];
+    public DeselectButton!: Phaser.GameObjects.Text;
+    public supportAbilityLabel!: Phaser.GameObjects.Text;
 
     constructor() {
         super({ key: 'UI' });
@@ -78,6 +87,29 @@ export class UIScene extends Phaser.Scene {
         });
 
         let supportAbilityBackground = this.add.rectangle(X, this.sidebarSquadListBG.getBottomLeft().y + 1, 200, 100, 0x000000, 1).setOrigin(0, 0).setVisible(true).setStrokeStyle(1, 0xffffff, 1);
+        let supportAbilityLabel = this.add.text(
+            supportAbilityBackground.getTopCenter().x,
+            supportAbilityBackground.getTopCenter().y + 4, 
+            'Support Status: Offline',
+            { ...DefaultUIStyle })
+        .setOrigin(0.5, 0).setColor('#9c1b1b');
+
+        this.supportAbilityLabel = supportAbilityLabel;
+
+        Object.keys(this.gameScene.SupportAbilities).forEach((key) => {
+            this.gameScene.SupportAbilities[key].Label = this.add.text(
+                supportAbilityBackground.getTopCenter().x,
+                supportAbilityBackground.getTopCenter().y + 24 + Object.keys(this.gameScene.SupportAbilities).indexOf(key) * 20,
+                `${key}: ${this.gameScene.SupportAbilities[key].Ready ? 'Ready' : 'Cooldown'}`,
+                { ...DefaultUIStyle }
+            )
+            .setOrigin(0.5, 0)
+            .setColor('#9c1b1b')
+            .setInteractive({ useHandCursor: true })
+            .on('pointerdown', () => {
+                this.gameScene.ActivateAbilityTargeting(key);
+            });
+        });
 
         // Create Objectives UI
         let objBg = this.add.rectangle(this.scale.width, this.scale.height - 150, 250, 150, 0x000000, 1).setOrigin(1, 0).setStrokeStyle(1, 0xffffff, 1);
@@ -92,9 +124,18 @@ export class UIScene extends Phaser.Scene {
         this.updateTime();
         this.updateResources();
 
-        // create build menu
+        // create selected unit UI
+        this.selectedUnitBG = this.add.rectangle(100, this.scale.height - 100, 200, 100, 0x000000, 1).setOrigin(0, 0).setStrokeStyle(1, 0xffffff, 1).setVisible(true);
 
-        // create support ability menu
+        // create selected building UI
+        this.selectedBuildingSquadsBG = this.add.rectangle(100, this.scale.height - 100, 100, 100, 0x000000, 1).setOrigin(0, 0).setStrokeStyle(1, 0xffffff, 1).setVisible(true);
+        this.selectedBuildingProductBG = this.add.rectangle(210, this.scale.height - 100, 100, 100, 0x000000, 1).setOrigin(0, 0).setStrokeStyle(1, 0xffffff, 1).setVisible(true);
+        
+        this.DeselectButton = this.add.text(100, this.scale.height - 120, 'X', { ...DefaultUIStyle }).setOrigin(0, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => {
+            this.hideCurrentlySelected();
+            this.DeselectButton.setVisible(false);
+            this.gameScene.selectedSquad?.forEach(squad => squad.deselect());
+        });
 
         // create tooltip
         this.tooltipBackground = this.add.rectangle(0, 0, 200, 50, 0x000000, 0.75).setOrigin(0, 0).setVisible(false);
@@ -201,18 +242,64 @@ export class UIScene extends Phaser.Scene {
         });
     }
 
+    hideCurrentlySelected() {
+        this.selectedBuildingSquadsBG.setVisible(false);
+        this.selectedBuildingProductBG.setVisible(false);
+        this.selectedUnitBG.setVisible(false);
+        this.selectedBuildingProductIcons.forEach(icon => icon.destroy());
+        this.selectedBuildingSquadIcons.forEach(icon => icon.destroy());
+        this.selectedSquadIcons.forEach(icon => icon.destroy());
+        this.selectedSquadIcons = [];
+        this.selectedBuildingProductIcons = [];
+        this.selectedBuildingSquadIcons = [];
+        this.DeselectButton.setVisible(false);
+    }
+
+    selectUnitUI () {
+        this.hideCurrentlySelected();
+        this.selectedUnitBG.setVisible(true);
+        this.DeselectButton.setVisible(true);
+        if ( !this.gameScene.selectedSquad || this.gameScene.selectedSquad.length === 0 ) return;
+        if ( this.gameScene.selectedSquad.length === 1 )  {
+            let squad = this.gameScene.selectedSquad[0];
+            squad.members.forEach((member, index) => {
+                const squadIcon = this.add.sprite(50 + index * 50, this.scale.height - 100, 'squadIconTexture').setOrigin(0.5);
+                this.selectedSquadIcons.push(squadIcon);
+            });
+        } else if ( this.gameScene.selectedSquad.length > 1 ) {
+            this.gameScene.selectedSquad?.forEach((squad, squadIndex) => {
+                const squadIcon = this.add.sprite(50 + squadIndex * 50, this.scale.height - 100, 'squadIconTexture').setOrigin(0.5);
+                this.selectedSquadIcons.push(squadIcon);
+            });
+        }
+    }
+
     selectBuildingUI (building: Building) {
+
+        this.hideCurrentlySelected();
+
+        this.selectedBuildingSquadsBG.setVisible(true);
+        this.selectedBuildingProductBG.setVisible(true);
+        this.DeselectButton.setVisible(true);
 
         if ( building.Squads && building.Squads.length > 0) {
             // Show each squad associated with the building
             console.log(building.Squads);
             building.Squads.forEach(squad => {
-
+                // create icon sprite for the squad
+                const squadIcon = this.add.sprite(0, 0, 'squadIconTexture').setOrigin(0.5);
+                this.selectedSquadIcons.push(squadIcon);
             });
         }
 
-        if ( building.BuildMenu ) {
-            console.log(building.BuildMenu);
+        if ( building.CanProduce ) {
+            console.log(building.CanProduce);
+            let x = 50; // Example spacing for product icons
+            building.CanProduce.forEach(product => {
+                const productIcon = this.add.sprite(x, 0, 'productIconTexture').setOrigin(0.5);
+                this.selectedBuildingProductIcons.push(productIcon);
+                x += 50; // Update x for the next icon
+            });
         }
 
     }

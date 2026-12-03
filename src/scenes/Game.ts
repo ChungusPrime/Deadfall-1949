@@ -12,7 +12,7 @@ export class GameScene extends Phaser.Scene {
     public easystar!: EasyStar.js;
     private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
     public mapKey!: string;
-    public selectedSquad: Squad | null = null;
+    public selectedSquad: Squad[] | null = null;
     public UI: UIScene | null = null;
     public Difficulty: "easy" | "medium" | "hard" = "medium";
     public Objectives: ObjectivesList = {};
@@ -35,8 +35,16 @@ export class GameScene extends Phaser.Scene {
     public CharacterPool!: Phaser.GameObjects.Group;
     private nextCorpseIndex: number = 0;
 
+    public selectionBox!: Phaser.GameObjects.Rectangle;
+    private selectionDrag: { pointer: Phaser.Input.Pointer, startX: number, startY: number, screenX: number, screenY: number, moved: boolean } | null = null;
+
+    public TargetingAbility: boolean = false;
+    public CurrentTargetingAbilityKey: string = '';
     public SupportAbilitiesEnabled: boolean = false;
-    public SupportAbilities: { [key: string]: boolean } = {};
+    public SupportAbilities: { [key: string]: {Cooldown: number, MaxCooldown: number, Ready: boolean, Label: Phaser.GameObjects.Text | null} } = {
+        "Perimeter Artillery": { Cooldown: 0, MaxCooldown: 30000, Ready: true, Label: null },
+        "Mortar Barrage": { Cooldown: 0, MaxCooldown: 30000, Ready: true, Label: null }
+    };
 
     public Day = 1;
     public DaytimeHour: number = 0;
@@ -75,6 +83,9 @@ export class GameScene extends Phaser.Scene {
         this.Food = MapData.Resources?.Food ?? 0;
         this.Medicine = MapData.Resources?.Medicine ?? 0;
         this.Objectives = MapData.Objectives;
+
+        this.selectionBox = this.add.rectangle(0, 0, 0, 0, 0x00ff00, 0.3).setOrigin(0, 0).setDepth(99999).setVisible(false);
+        this.selectionDrag = null;
 
         const g = this.make.graphics({ x: 0, y: 0 });
         g.fillStyle(0xaa0000, 1);
@@ -137,7 +148,7 @@ export class GameScene extends Phaser.Scene {
             }
         });
 
-        this.fog = this.add.graphics().fillStyle(0x000000, 0.5).fillRect(0, 0, this.map.widthInPixels, this.map.heightInPixels).setDepth(10_000);
+        this.fog = this.add.graphics().fillStyle(0x00001a, 0.7).fillRect(0, 0, this.map.widthInPixels, this.map.heightInPixels).setDepth(10000);
 
         // This Graphics object supplies the alpha mask, but isn't rendered normally.
         this.visionMask = this.make.graphics();
@@ -168,21 +179,43 @@ export class GameScene extends Phaser.Scene {
         this.cursors = this.input.keyboard!.createCursorKeys();
 
         this.physics.world.setBounds(0, 0, this.map.widthInPixels, this.map.heightInPixels);
-        this.cameras.main.setBounds(0, 0, this.map.widthInPixels, this.map.heightInPixels).setZoom(2);
+        this.cameras.main.setBounds(0, 0, this.map.widthInPixels, this.map.heightInPixels).setZoom(4);
 
         this.Squads = [];
         this.Units = this.add.group({ runChildUpdate: true });
 
         this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+
+            if ( pointer.button === 0 && pointer.leftButtonDown() ) {
+                if (this.TargetingAbility) {
+                    this.TargetingAbility = false;
+                    this.UseSupportAbility(this.CurrentTargetingAbilityKey);
+                } else {
+                    this.startSelectionDrag(pointer);
+                }
+            }
+
             if ( pointer.middleButtonDown() && this.selectedSquad ) {
-                this.selectedSquad.deselect();
-            } 
+                this.selectedSquad.forEach(squad => squad.deselect());
+                this.UI?.hideCurrentlySelected();
+            }
+
             else if ( pointer.rightButtonDown() ) {
+                if (this.TargetingAbility && pointer.rightButtonDown()) {
+                    console.log(`Cancelled targeting for ability: ${this.CurrentTargetingAbilityKey}`);
+                    this.TargetingAbility = false;
+                    this.CurrentTargetingAbilityKey = "";
+                    return;
+                }
                 const worldPoint = pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
                 this.IssueContextualOrder(worldPoint);
                 return;
             }
+
         });
+
+        this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.updateSelectionDrag(pointer));
+        this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => this.finishSelectionDrag(pointer));
 
         const ui = this.scene.get('UI') as UIScene;
         this.UI = ui;
@@ -202,6 +235,52 @@ export class GameScene extends Phaser.Scene {
 
         this.scene.launch('UI');
 
+    }
+
+    private startSelectionDrag(pointer: Phaser.Input.Pointer): void {
+        const start = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+        this.selectionDrag = { pointer, startX: start.x, startY: start.y, screenX: pointer.x, screenY: pointer.y, moved: false };
+        this.selectionBox.setVisible(false);
+    }
+
+    private updateSelectionDrag(pointer: Phaser.Input.Pointer): void {
+        const drag = this.selectionDrag;
+        if (!drag || drag.pointer !== pointer) return;
+
+        if (Math.hypot(pointer.x - drag.screenX, pointer.y - drag.screenY) >= 4) drag.moved = true;
+        if (!drag.moved) return;
+
+        const end = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+        this.selectionBox
+            .setPosition(Math.min(drag.startX, end.x), Math.min(drag.startY, end.y))
+            .setSize(Math.abs(end.x - drag.startX), Math.abs(end.y - drag.startY))
+            .setVisible(true);
+    }
+
+    private finishSelectionDrag(pointer: Phaser.Input.Pointer, outside: boolean = false): void {
+        const drag = this.selectionDrag;
+        if (!drag || drag.pointer !== pointer || (!pointer.leftButtonReleased() && !pointer.wasCanceled)) return;
+
+        if (!outside && !pointer.wasCanceled) {
+            this.updateSelectionDrag(pointer);
+            if (drag.moved) {
+                const area = this.selectionBox;
+                const squads = new Set<Squad>();
+                for (const child of this.Units.getChildren()) {
+                    if (!(child instanceof Unit) || !child.active || !child.visible || !child.Alive || child.squad.Hostile) continue;
+                    const center = child.getCenter();
+                    if (center.x >= area.x && center.x <= area.x + area.width &&
+                        center.y >= area.y && center.y <= area.y + area.height) {
+                        squads.add(child.squad);
+                    }
+                }
+                console.log('Selected friendly squads:', [...squads]);
+                this.selectedSquad = [...squads];
+            }
+        }
+
+        this.selectionDrag = null;
+        this.selectionBox.setVisible(false);
     }
 
     public SpawnBullet(start: WorldPosition, destination: WorldPosition): void {
@@ -276,13 +355,13 @@ export class GameScene extends Phaser.Scene {
         this.BloodParticlePool.explode(12, position.x, position.y);
     }
 
-    public IssueContextualOrder( target: Building | Phaser.Tilemaps.Tile | WorldPosition, squad: Squad | null = this.selectedSquad ): void {
+    public IssueContextualOrder( target: Building | Phaser.Tilemaps.Tile | WorldPosition, squad: Squad[] | null = this.selectedSquad ): void {
 
-        if (!squad) return;
+        if (!squad || squad.length === 0) return;
 
         if (target instanceof Building) {
             const center = target.getCenter();
-            squad.IssueOrder({ type: 'OccupyBuilding', buildingID: target.ID, destination: { x: center.x, y: center.y } });
+            squad.forEach(s => s.IssueOrder({ type: 'OccupyBuilding', buildingID: target.ID, destination: { x: center.x, y: center.y } }));
             return;
         }
 
@@ -292,10 +371,29 @@ export class GameScene extends Phaser.Scene {
         const collisionTile = this.map.getTileAt(tile.x, tile.y, false, 'Collision');
         if (collisionTile && collisionTile.index !== -1) return;
 
-        squad.IssueOrder({
+        squad.forEach(s => s.IssueOrder({
             type: 'Move',
             destination: { x: tile.getCenterX(), y: tile.getCenterY() }
-        });
+        }));
+    }
+
+    ActivateAbilityTargeting(key: string): void {
+        if (!this.SupportAbilities[key] || !this.SupportAbilities[key].Ready) return;
+        console.log("Activating targeting for ability: " + key);
+        this.TargetingAbility = true;
+        this.CurrentTargetingAbilityKey = key;
+    }
+
+    UseSupportAbility(key: string): void {
+        if (!this.SupportAbilities[key] || !this.SupportAbilities[key].Ready) return;
+        console.log(`Using support ability: ${key}`);
+        this.SupportAbilities[key].Ready = false;
+        this.SupportAbilities[key].Cooldown = this.SupportAbilities[key].MaxCooldown;
+        if (this.SupportAbilities[key].Label) {
+            this.SupportAbilities[key].Label.setText(`${key}: ${this.SupportAbilities[key].Ready ? 'Ready' : this.formatDeltaTime(this.SupportAbilities[key].Cooldown)}`);
+        }
+        this.TargetingAbility = false;
+        this.CurrentTargetingAbilityKey = '';
     }
 
     update(time: number, delta: number): void {
@@ -304,6 +402,19 @@ export class GameScene extends Phaser.Scene {
 
         this.visionMask.clear();
         this.visionMask.fillStyle(0xffffff, 1);
+
+        Object.keys(this.SupportAbilities).forEach((key) => {
+            this.SupportAbilities[key].Cooldown -= delta;
+            if ( this.SupportAbilities[key].Cooldown <= 0 ) {
+                this.SupportAbilities[key].Cooldown = 0;
+                this.SupportAbilities[key].Ready = true;
+            } else {
+                this.SupportAbilities[key].Ready = false;
+            }
+            if ( this.SupportAbilities[key].Label ) {
+                this.SupportAbilities[key].Label.setText(`${key}: ${this.SupportAbilities[key].Ready ? 'Ready' : this.formatDeltaTime(this.SupportAbilities[key].Cooldown)}`);
+            }
+        });
 
         for (const squad of this.Squads) {
             if ( squad.Hostile ) continue;
@@ -326,7 +437,7 @@ export class GameScene extends Phaser.Scene {
                 const deltaY = enemy.y - squad.leadUnit.y;
                 return deltaX * deltaX + deltaY * deltaY <= radiusSquared;
             });
-            enemy.setVisible(revealed);
+            enemy.setVisible(revealed && enemy.Alive && enemy.inBuilding === null);
             enemy.setData("revealed", revealed);
         }
 
@@ -337,6 +448,9 @@ export class GameScene extends Phaser.Scene {
             Object.keys(this.Objectives).forEach((key) => {
                 let obj = this.Objectives[key];
                 obj.Progress = obj.Target; // Mark objective as completed
+                if ( obj.ResearchPointReward ) {
+                    this.addResource("ResearchPoints", obj.ResearchPointReward);
+                }
             });
         }
 
@@ -344,10 +458,10 @@ export class GameScene extends Phaser.Scene {
             building.update(time, delta);
         });
 
-        if (this.cursors.up.isDown) this.cameras.main.scrollY -= 4;
-        if (this.cursors.down.isDown) this.cameras.main.scrollY += 4;
-        if (this.cursors.left.isDown) this.cameras.main.scrollX -= 4;
-        if (this.cursors.right.isDown) this.cameras.main.scrollX += 4;
+        if (this.cursors.up.isDown) this.cameras.main.scrollY -= 3;
+        if (this.cursors.down.isDown) this.cameras.main.scrollY += 3;
+        if (this.cursors.left.isDown) this.cameras.main.scrollX -= 3;
+        if (this.cursors.right.isDown) this.cameras.main.scrollX += 3;
 
         this.Squads.forEach(squad => squad.update(time, delta));
         this.UpdateTimeObjectives(delta);
@@ -395,16 +509,22 @@ export class GameScene extends Phaser.Scene {
 
         // Handle combat between units
         const activeUnits = this.Units.getChildren().filter(u => (u as Unit).Alive) as Unit[];
-        if (!activeUnits.some(unit => !unit.Hostile)) {
+        if (!this.Squads.some(squad => !squad.Hostile)) {
             this.UI!.ShowGameOverScreen(false);
             return;
         }
 
         const RTree = new Phaser.Structs.RTree();
         activeUnits.forEach(u => RTree.insert({ left: u.x, top: u.y, right: u.x, bottom: u.y, unit: u }));
+        
         Object.keys(this.Buildings).forEach( (key) => {
             const b = this.Buildings[key] as Building;
             RTree.insert({ left: b.x, top: b.y, right: b.x + b.width, bottom: b.y + b.height, building: b });
+        });
+
+        const healingSquads = this.findHealingSquads(RTree, activeUnits);
+        this.Squads.forEach(squad => {
+            squad.updateHealing(delta, healingSquads.has(squad));
         });
         
         activeUnits.forEach(unit => {
@@ -472,16 +592,43 @@ export class GameScene extends Phaser.Scene {
 
             // if the squad has a target, issue a move order towards the target's lead unit
             squad.repathCooldown = 1000;
-            this.IssueContextualOrder(squad.Target.leadUnit, squad);
+            this.IssueContextualOrder(squad.Target.leadUnit, [squad]);
         });
 
+    }
+
+    private findHealingSquads(tree: Phaser.Structs.RTree, units: Unit[]): Set<Squad> {
+        const squads = new Set<Squad>();
+        for (const source of [...Object.values(this.Buildings), ...units]) {
+            if (!source.active || !(source.HealingRadius > 0)) continue;
+            if (source instanceof Unit) {
+                if (!source.Alive || source.Hostile || source.squad.Hostile) continue;
+            } else if (source.Health <= 0) {
+                continue;
+            }
+
+            const center = source.getCenter();
+            const radius = source.HealingRadius;
+            const candidates = tree.search({
+                minX: center.x - radius, minY: center.y - radius,
+                maxX: center.x + radius, maxY: center.y + radius
+            }) as { unit?: Unit }[];
+
+            for (const { unit } of candidates) {
+                if (!unit || !unit.Alive || unit.Hostile || unit.squad.Hostile) continue;
+                const dx = unit.x - center.x;
+                const dy = unit.y - center.y;
+                if (dx * dx + dy * dy <= radius * radius) squads.add(unit.squad);
+            }
+        }
+        return squads;
     }
 
     private findTarget(unit: Unit, tree: Phaser.Structs.RTree, range: number): Unit | null {
         const candidates = tree.search({ minX: unit.x - range, minY: unit.y - range, maxX: unit.x + range, maxY: unit.y + range }) as { unit?: Unit }[];
         for (const node of candidates) {
             const candidate = node.unit;
-            if (!candidate || candidate === unit) continue; // Skip non-unit nodes and self
+            if (!candidate || !candidate.Alive || candidate === unit) continue; // Skip dead units, non-unit nodes and self
             if (candidate.Hostile === unit.Hostile) continue; // Skip same faction
             if (Phaser.Math.Distance.Between(unit.x, unit.y, candidate.x, candidate.y) <= range)
                 return candidate;
@@ -497,10 +644,16 @@ export class GameScene extends Phaser.Scene {
                 const radioSquadInBuilding = this.Squads.some(s => s.SquadType === "Radio Squad" && s.inBuilding === buildingID);
                 if (radioSquadInBuilding) {
                     this.SupportAbilitiesEnabled = true;
+                    this.UI?.supportAbilityLabel.setText('Support Status: Online').setColor('#14d114');
                     break;
                 }
             }
         }
+
+        if (!this.SupportAbilitiesEnabled) {
+            this.UI?.supportAbilityLabel.setText('Support Status: Offline').setColor('#9c1b1b');
+        }
+
     }
 
     CreateSquad(x: number, y: number, type: string, hostile: boolean = false): Squad {
@@ -544,6 +697,9 @@ export class GameScene extends Phaser.Scene {
                 obj.Progress += amount;
                 if ( obj.Progress >= obj.Target )
                     obj.Completed = true;
+                if ( obj.Completed && obj.ResearchPointReward ) {
+                    this.addResource("ResearchPoints", obj.ResearchPointReward);
+                }
             }
         });
 
@@ -567,6 +723,9 @@ export class GameScene extends Phaser.Scene {
 
             if ( obj.Progress >= obj.Target ) {
                 obj.Completed = true;
+                if ( obj.ResearchPointReward ) {
+                    this.addResource("ResearchPoints", obj.ResearchPointReward);
+                }
                 if ( obj.Main ) {
                     this.UI!.ShowGameOverScreen(true);
                 }
@@ -586,4 +745,12 @@ export class GameScene extends Phaser.Scene {
         }
     }
 
+    private formatDeltaTime(milliseconds: number): string {
+        const totalSeconds = Math.floor(milliseconds / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+    }
+
 }
+

@@ -16,9 +16,18 @@ const Maps: Record<string, MapDefinition> = {
         MaxArmyPointValue: 1000,
 
         Objectives: {
-            "map_1_objective_1": { Main: true, ID: "map_1_objective_1", Description: "Hold out for 5 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 10, Completed: false, surviveGameTime: true },
-            "map_1_objective_2": { Main: false, ID: "map_1_objective_2", Description: "Hold Armire Chapel for at least 2 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 5, BuildingID: "map_1_chapel_1", BuildingObjType: "Hold", Completed: false },
-            "map_1_objective_3": { Main: false, ID: "map_1_objective_3", Description: "Generate 500 Food", Progress: 0, Target: 500, Completed: false, Resource: "Food" }
+            "map_1_objective_1": { 
+                Main: true,
+                ID: "map_1_objective_1",
+                Description: "Hold out for 5 days",
+                Progress: 0,
+                Target: MS_PER_IN_GAME_DAY * 5,
+                Completed: false,
+                surviveGameTime: true,
+                ResearchPointReward: 50
+            },
+            "map_1_objective_2": { Main: false, ID: "map_1_objective_2", Description: "Hold Armire Chapel for at least 2 days", Progress: 0, Target: MS_PER_IN_GAME_DAY * 2, BuildingID: "map_1_chapel_1", BuildingObjType: "Hold", Completed: false },
+            "map_1_objective_3": { Main: false, ID: "map_1_objective_3", Description: "Destroy Infested Workshop", BuildingID: "map_1_workshop_2", Progress: 0, Target: 1, BuildingObjType: "Destroy", Completed: false }
         },
 
         Resources: {
