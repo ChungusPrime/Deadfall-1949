@@ -22,11 +22,13 @@ export const Player_Squads: Record<string, SquadDefinition> = {
         ScavengingSkill: 15,
         BuildingSkill: 50,
         ProductionSkill: 45,
-        DeploymentTime: 1000 * 60,
+        DeploymentTime: 1000 * 30,
         VisionRange: 16 * 8,
         ProductionCost: [
-            { "ResourceName": 100 }
-         ]
+            { "Food": 50 },
+            { "Manpower": 50},
+            { "Materials": 50 }
+        ]
     },
 
     "pathfinder_squad": {

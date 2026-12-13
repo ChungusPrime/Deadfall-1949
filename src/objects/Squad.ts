@@ -237,6 +237,16 @@ export class Squad extends Phaser.GameObjects.Group {
         this.repathCooldown = 0;
     }
 
+    public HoldPosition(): void {
+        if (!this.pathRequestPending && !this.isMoving && this.CurrentOrder.type === 'Idle') return;
+
+        this.pathRequestID++;
+        this.pathRequestPending = false;
+        this.members.forEach(member => member.stopMovement());
+        this.isMoving = false;
+        this.CurrentOrder = { type: 'Idle', path: null };
+    }
+
     private startMovement(command: SquadCommand, path: EasyStarPathArray): void {
         const movingMembers = this.members.filter(member => member.Alive);
         if (movingMembers.length === 0) return;
@@ -252,8 +262,12 @@ export class Squad extends Phaser.GameObjects.Group {
     }
 
     private completeCurrentOrder(): void {
+        
         if (this.CurrentOrder.type === 'OccupyBuilding') {
-            this.enterBuilding(this.CurrentOrder.buildingID);
+            const building = this.scene.Buildings[this.CurrentOrder.buildingID];
+            if ( building.Squads.length < building.MaxCapacity) {
+                this.enterBuilding(this.CurrentOrder.buildingID);
+            }
         }
 
         this.members.forEach(member => member.stopMovement());

@@ -8,7 +8,8 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 15,
         Hazard_Res: 20,
         Weapon_Skill: 50,
-        SpriteFrame: 3764,
+        SpriteFrame: 1,
+        MoveAnim: "human-move"
     },
 
     "lead_engineer": {
@@ -19,7 +20,8 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 5,
         Hazard_Res: 20,
         Weapon_Skill: 20,
-        SpriteFrame: 3766,
+        SpriteFrame: 1,
+        MoveAnim: "human-move"
     },
 
     "combat_engineer": {
@@ -30,7 +32,8 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Hazard_Res: 20,
         Weapon: ["pistol"],
         Weapon_Skill: 30,
-        SpriteFrame: 3760
+        SpriteFrame: 1,
+        MoveAnim: "human-move"
     },
 
     "pathfinder": {
@@ -41,7 +44,8 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 30,
-        SpriteFrame: 3763,
+        SpriteFrame: 1,
+        MoveAnim: "human-move"
     },
 
     "pathfinder_sergeant": {
@@ -52,7 +56,8 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 15,
         Hazard_Res: 20,
         Weapon_Skill: 40,
-        SpriteFrame: 3763,
+        SpriteFrame: 1,
+        MoveAnim: "human-move"
     },
 
     "rifleman": {
@@ -63,7 +68,8 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Hazard_Res: 15,
         Weapon: ["bolt_action_rifle"],
         Weapon_Skill: 40,
-        SpriteFrame: 3759
+        SpriteFrame: 1,
+        MoveAnim: "human-move"
     },
 
     "veteran_rifleman": {
@@ -74,7 +80,8 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Hazard_Res: 20,
         Weapon: ["semi_automatic_rifle"],
         Weapon_Skill: 85,
-        SpriteFrame: 3762,
+        SpriteFrame: 1,
+        MoveAnim: "human-move"
     },
 
     "sergeant": {
@@ -85,6 +92,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 15,
         Hazard_Res: 20,
         Weapon_Skill: 50,
+        MoveAnim: "human-move"
     },
 
     "raider": {
@@ -95,6 +103,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 30,
+        MoveAnim: "human-move"
     },
 
     "flamer": {
@@ -105,6 +114,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Hazard_Res: 15,
         Weapon: ["flame_thrower"],
         Weapon_Skill: 30,
+        MoveAnim: "human-move"
     },
 
     "sterilser": {
@@ -115,6 +125,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 30,
+        MoveAnim: "human-move"
     },
 
     "radio_operator": {
@@ -125,6 +136,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 10,
+        MoveAnim: "human-move"
     },
 
     "sniper": {
@@ -135,6 +147,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 80,
+        MoveAnim: "human-move"
     },
 
     "spotter": {
@@ -145,6 +158,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 25,
+        MoveAnim: "human-move"
     },
 
     "medic": {
@@ -155,7 +169,8 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 10,
-        HealingRadius: 16
+        HealingRadius: 16,
+        MoveAnim: "human-move"
     },
 
     "assault": {
@@ -166,6 +181,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 30,
+        MoveAnim: "human-move"
     },
 
     "machine_gunner": {
@@ -176,6 +192,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 30,
+        MoveAnim: "human-move"
     },
 
     "howitzer": {
@@ -186,6 +203,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 20,
+        MoveAnim: "human-move"
     },
 
     "loader": {
@@ -196,6 +214,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 10,
+        MoveAnim: "human-move"
     },
 
     "gunner": {
@@ -206,6 +225,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 10,
+        MoveAnim: "human-move"
     },
 
     "anti_tank": {
@@ -216,6 +236,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 30,
+        MoveAnim: "human-move"
     },
 
     "commander": {
@@ -226,6 +247,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 15,
         Hazard_Res: 20,
         Weapon_Skill: 50,
+        MoveAnim: "human-move"
     },
 
     "at_cannon_gunner": {
@@ -236,6 +258,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 20,
+        MoveAnim: "human-move"
     },
 
     "mortar_gunner": {
@@ -246,6 +269,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 20,
+        MoveAnim: "human-move"
     },
 
     "rocket_launcher_gunner": {
@@ -256,6 +280,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 20,
+        MoveAnim: "human-move"
     },
 
     "heavy_machine_gun_gunner": {
@@ -266,6 +291,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 20,
+        MoveAnim: "human-move"
     },
 
     "land_raider": {
@@ -276,6 +302,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 15,
         Hazard_Res: 20,
         Weapon_Skill: 30,
+        MoveAnim: "human-move"
     },
 
     "scout_car": {
@@ -286,6 +313,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 10,
         Hazard_Res: 15,
         Weapon_Skill: 20,
+        MoveAnim: "human-move"
     },
 
     "light_tank": {
@@ -296,6 +324,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 15,
         Hazard_Res: 20,
         Weapon_Skill: 30,
+        MoveAnim: "human-move"
     },
 
     "assault_tank": {
@@ -306,6 +335,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 15,
         Hazard_Res: 20,
         Weapon_Skill: 40,
+        MoveAnim: "human-move"
     },
 
     "auto_turret": {
@@ -316,6 +346,7 @@ export const Player_Units: Record<string, UnitDefinition> = {
         Explosive_Res: 15,
         Hazard_Res: 20,
         Weapon_Skill: 40,
+        MoveAnim: "human-move"
     },
 
 

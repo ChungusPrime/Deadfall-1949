@@ -127,6 +127,8 @@ type UnitDefinition = {
     SpriteFrame?: number;
     /** The healing radius for units that can heal */
     HealingRadius?: number;
+    /** The animation key for the unit's movement animation */
+    MoveAnim?: string;
 }
 
 type WeaponDefinition = {
@@ -138,6 +140,7 @@ type WeaponDefinition = {
     ShotDelay?: number;
     DamageRadius?: number;
     Description?: string;
+    ProjectileSpriteKey: string;
     SoundKeys: string[];
 }
 
@@ -154,6 +157,12 @@ type BasePlayerSaveDataType = {
             unlocked: boolean;
             assigned: boolean;
         }
+    };
+    Options: {
+        'MusicVolume': number;
+        'SFXVolume': number;
+        'FriendlyUnitsAlwaysOutline': boolean;
+        'EnemyUnitsAlwaysOutline': boolean;
     };
 }
 

@@ -28,6 +28,8 @@ export class Unit extends Phaser.GameObjects.Sprite {
     private movementId: number = 0;
     public Type: string = "";
     public glow!: Phaser.Filters.Glow;
+    public moveAnim: string = "";
+    public IdleFrame: number = 0;
 
     // stats
     public health: number;
@@ -39,10 +41,11 @@ export class Unit extends Phaser.GameObjects.Sprite {
     public BaseAccuracyModifier: number = 0.5;
 
     constructor(scene: GameScene, x: number, y: number, type: string) {
-        super(scene, x, y, "TheRoguelikeAlpha", 0);
+        super(scene, x, y, "Characters", 0);
         this.scene = scene;
         let unitData: UnitDefinition = Units[type];
         this.setFrame(unitData.SpriteFrame ?? 0);
+        this.IdleFrame = unitData.SpriteFrame ?? 0;
         this.Type = type;
 
         this.weapon = [];
@@ -59,10 +62,12 @@ export class Unit extends Phaser.GameObjects.Sprite {
         this.BaseAccuracyModifier = unitData.BaseAccuracyModifier ?? 0.5;
         this.HealingRadius = unitData.HealingRadius ?? 0;
 
+        this.moveAnim = unitData.MoveAnim ?? "human-move";
+
         this.xpValue = 5;
         this.WeaponRange = Array.isArray(this.weapon) ? Math.max(...this.weapon.map(w => w.range)) : 0;
         this.setDisplaySize(8, 8);
-        this.setOrigin(0.5, 0.5).setDisplayOrigin(0.5, 0.5).setLighting(true);
+        this.setOrigin(0.5, 0.5).setDisplayOrigin(0.5, 0.5).setDepth(2).setLighting(true);
 
         this.WeaponFlashLight = this.scene.add.pointlight(this.x, this.y, 0xffd27a, 80, 0.35, 0.05).setVisible(false);
         
@@ -102,16 +107,10 @@ export class Unit extends Phaser.GameObjects.Sprite {
         this.currentPathStep = startStep ?? (currentTile ? this.currentPath.findIndex(step => step.x !== currentTile.x || step.y !== currentTile.y) : 0);
         if (this.currentPathStep === -1) this.currentPathStep = this.currentPath.length;
         this.isMoving = this.currentPathStep < this.currentPath.length;
+        if (this.isMoving && !this.anims.isPlaying) {
+            this.play(this.moveAnim, true);
+        }
         this.tweenToNextPathTile(movespeed, movementId);
-    }
-
-    public stopMovement(): void {
-        this.movementId++;
-        this.activeTween?.stop();
-        this.activeTween = null;
-        this.isMoving = false;
-        this.currentPath = [];
-        this.currentPathStep = 0;
     }
 
     private tweenToNextPathTile(movespeed: number, movementId: number): void {
@@ -120,6 +119,7 @@ export class Unit extends Phaser.GameObjects.Sprite {
         if (this.currentPathStep >= this.currentPath.length) {
             this.activeTween = null;
             this.isMoving = false;
+            this.stopMovementAnimation();
             return;
         }
 
@@ -130,10 +130,18 @@ export class Unit extends Phaser.GameObjects.Sprite {
             return;
         }
 
-        const isLastStep = this.currentPathStep === this.currentPath.length - 1;
-        const targetX = isLastStep ? Phaser.Math.Between(tile.getLeft(), tile.getRight()) : tile.getCenterX();
-        const targetY = isLastStep ? Phaser.Math.Between(tile.getTop(), tile.getBottom()) : tile.getCenterY();
+        //const isLastStep = this.currentPathStep === this.currentPath.length - 1;
+        //const targetX = isLastStep ? Phaser.Math.Between(tile.getLeft(), tile.getRight()) : tile.getCenterX();
+        //const targetY = isLastStep ? Phaser.Math.Between(tile.getTop(), tile.getBottom()) : tile.getCenterY();
+        const targetX = Phaser.Math.Between(tile.getLeft(), tile.getRight());
+        const targetY = Phaser.Math.Between(tile.getTop(), tile.getBottom());
         const distance = Phaser.Math.Distance.Between(this.x, this.y, targetX, targetY);
+
+        if (targetX < this.x) {
+            this.setFlipX(true);
+        } else if (targetX > this.x) {
+            this.setFlipX(false);
+        }
 
         this.activeTween = this.scene.tweens.add({
             targets: this,
@@ -149,95 +157,105 @@ export class Unit extends Phaser.GameObjects.Sprite {
         });
     }
 
+    public stopMovement(): void {
+        this.movementId++;
+        this.activeTween?.stop();
+        this.activeTween = null;
+        this.isMoving = false;
+        this.currentPath = [];
+        this.currentPathStep = 0;
+        this.stopMovementAnimation();
+    }
+
+    private stopMovementAnimation(): void {
+        this.anims.stop();
+        this.setFrame(this.IdleFrame);
+    }
+
     public update( time: number, delta: number ): void {
         this.weapon.forEach((weapon) => {
-            if (weapon.cooldown > 0) {
+            if (weapon.cooldown > 0)
                 weapon.cooldown -= delta;
-            }
         });
     }
 
     public attack(target: Unit | Building, origin: Unit, weapon: { name: string; cooldown: number; range: number }): void {
         if (!this.Alive || !target.active || (target instanceof Unit && !target.Alive)) return;
 
-        let ShotsPerAttack = Weapons[weapon.name].ShotsPerAttack || 1;
-        let ShotDelay = Weapons[weapon.name].ShotDelay || 100;
+        const weaponDefinition = Weapons[weapon.name];
+        const damageTarget = target instanceof Unit && target.inBuilding !== null
+            ? this.scene.Buildings[target.inBuilding]
+            : target;
+
+        if (!damageTarget?.active) return;
+
+        const shotsPerAttack = weaponDefinition.ShotsPerAttack ?? 1;
+        const shotDelay = weaponDefinition.ShotDelay ?? 100;
             
-        for (let i = 0; i < ShotsPerAttack; i++) {
+        for (let i = 0; i < shotsPerAttack; i++) {
 
-            this.scene.time.delayedCall(i * ShotDelay, () => {
-                if (!this.active || !this.Alive || !target.active || (target instanceof Unit && !target.Alive)) return;
+            this.scene.time.delayedCall(i * shotDelay, () => {
+                if (!this.active || !this.Alive || !damageTarget.active || (damageTarget instanceof Unit && !damageTarget.Alive)) return;
 
-                if ( Weapons[weapon.name].SoundKeys && Weapons[weapon.name].SoundKeys.length > 0 ) {
-                    let soundKey = Weapons[weapon.name].SoundKeys[Phaser.Math.Between(0, Weapons[weapon.name].SoundKeys.length - 1)];
+                const soundKeys = weaponDefinition.SoundKeys.filter(soundKey => this.scene.cache.audio.exists(soundKey));
+                if (soundKeys.length > 0) {
+                    const soundKey = soundKeys[Phaser.Math.Between(0, soundKeys.length - 1)];
                     this.scene.sound.play(soundKey, { volume: 0.1 });
+                } else {
+                    console.warn(`No loaded attack sound found for weapon "${weapon.name}".`);
                 }
 
-                this.scene.SpawnBullet({ x: this.x, y: this.y }, { x: target.x, y: target.y });
+                const destination = damageTarget instanceof Building
+                    ? damageTarget.getCenter()
+                    : { x: damageTarget.x, y: damageTarget.y };
 
-                this.WeaponFlashLight.setPosition(this.x, this.y).setVisible(true);
-                this.WeaponFlashLight.intensity = 0.4;
-                this.WeaponFlashLight.radius = 48;
+                this.scene.SpawnBullet(
+                    { x: this.x, y: this.y },
+                    destination,
+                    weaponDefinition.ProjectileSpriteKey
+                );
 
-                this.scene.tweens.add({
-                    targets: this.WeaponFlashLight,
-                    intensity: 0,
-                    duration: 32,
-                    ease: 'Quad.easeOut',
-                    onComplete: () => {
-                        this.WeaponFlashLight.setVisible(false);
-                        this.WeaponFlashLight.intensity = 0;
-                    }
-                });
-
-
-                if ( target instanceof Unit ) {
-
-                    if (target.Alive && target.health > 0 && this.Alive ) {
-
-                        if ( target.inBuilding ) {
-
-                            let building = this.scene.Buildings[target.inBuilding];
-                            building.Health -= Weapons[weapon.name].Damage;
-                            if ( building.Health <= 0 ) {
-                                building.remove();
-                            }
-
-                        } else {
-
-                            const skill = Phaser.Math.Clamp(this.Weapon_Skill, 0, 100) / 100;
-                            const baseAccuracy = Phaser.Math.Clamp(this.BaseAccuracyModifier, 0, 1);
-                            const HitChance = baseAccuracy + skill * (1 - baseAccuracy);
-
-                            if (Math.random() <= HitChance) {
-                                console.log(`${this.Name} hit ${target.Name} with ${weapon.name} for ${Weapons[weapon.name].Damage} damage with a hit chance of ${Math.round(HitChance * 100)}%`);
-                                let dead = target.takeDamage(Weapons[weapon.name].Damage);
-                                if (dead) {
-                                    this.squad.addExperience(this.xpValue);
-                                    this.scene.ResearchPoints += 5;
-                                }
-                            }
-
-                            if (target.Hostile) {
-                                target.squad.ReactToAttack(origin.squad);
-                            }
-                                
+                if ( weaponDefinition.ProjectileSpriteKey == "bullet" ) {
+                    this.WeaponFlashLight.setPosition(this.x, this.y).setVisible(true);
+                    this.WeaponFlashLight.intensity = 0.4;
+                    this.WeaponFlashLight.radius = 48;
+                    this.scene.tweens.add({
+                        targets: this.WeaponFlashLight,
+                        intensity: 0,
+                        duration: 32,
+                        ease: 'Quad.easeOut',
+                        onComplete: () => {
+                            this.WeaponFlashLight.setVisible(false);
+                            this.WeaponFlashLight.intensity = 0;
                         }
+                    });
+                }
 
-                    }
+                if (damageTarget instanceof Building) {
+                    damageTarget.takeDamage(weaponDefinition.Damage);
+                    return;
+                }
 
-                } else if ( target instanceof Building ) {
-                    if ( target.Health !== undefined ) {
-                        target.Health -= Weapons[weapon.name].Damage;
-                        if ( target.Health <= 0 )
-                            target.remove();
+                const skill = Phaser.Math.Clamp(this.Weapon_Skill, 0, 100) / 100;
+                const baseAccuracy = Phaser.Math.Clamp(this.BaseAccuracyModifier, 0, 1);
+                const HitChance = baseAccuracy + skill * (1 - baseAccuracy);
+
+                if (Math.random() <= HitChance) {
+                    console.log(`${this.Name} hit ${damageTarget.Name} with ${weapon.name} for ${weaponDefinition.Damage} damage with a hit chance of ${Math.round(HitChance * 100)}%`);
+                    let dead = damageTarget.takeDamage(weaponDefinition.Damage);
+                    if (dead) {
+                        this.squad.addExperience(this.xpValue);
+                        this.scene.ResearchPoints += 5;
                     }
                 }
 
+                if (damageTarget.Hostile) {
+                    damageTarget.squad.ReactToAttack(origin.squad);
+                }
             });
         }
 
-        weapon.cooldown = Phaser.Math.Between(Weapons[weapon.name].Cooldown - (this.Weapon_Skill - Phaser.Math.Between(0, -100)), Weapons[weapon.name].Cooldown);
+        weapon.cooldown = Phaser.Math.Between(weaponDefinition.Cooldown - (this.Weapon_Skill - Phaser.Math.Between(0, -100)), weaponDefinition.Cooldown);
 
     }
 

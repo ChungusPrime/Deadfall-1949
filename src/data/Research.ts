@@ -150,7 +150,7 @@ export const Research: Record<string, ResearchItem> = {
     // -- Unit Perks --
     "light_armour": {
         Name: "Light Armour",
-        Description: "Equips all infantry units with light body armour, increasing their resistance to small arms fire.",
+        Description: "Equips all infantry units with light body armour, increasing their defensive stats.",
         Cost: 100,
         PointValue: 100,
         TreePosition: { x: 48, y: 0 },
@@ -158,7 +158,7 @@ export const Research: Record<string, ResearchItem> = {
     },
     "medium_armour": {
         Name: "Medium Armour",
-        Description: "Equips all infantry units with medium body armour, further increasing their resistance to small arms fire.",
+        Description: "Equips all infantry units with medium body armour, further increasing their defensive stats.",
         Cost: 1000,
         PointValue: 100,
         TreePosition: { x: 48, y: 48 },
@@ -166,7 +166,7 @@ export const Research: Record<string, ResearchItem> = {
     },
     "heavy_armour": {
         Name: "Heavy Armour",
-        Description: "Equips all infantry units with heavy body armour, significantly increasing their resistance to small arms fire.",
+        Description: "Equips all infantry units with heavy body armour, significantly increasing their defensive stats.",
         Cost: 2000,
         PointValue: 100,
         TreePosition: { x: 48, y: 96 },
@@ -179,6 +179,14 @@ export const Research: Record<string, ResearchItem> = {
         PointValue: 100,
         TreePosition: { x: 48, y: 144 },
         Prerequisites: ["heavy_armour"],
+    },
+    "powered_armour": {
+        Name: "Crusader Powered Armour",
+        Description: "Equips all infantry units with powered body armour, greatly enhancing their defensive stats but reducing their mobility.",
+        Cost: 5000,
+        PointValue: 100,
+        TreePosition: { x: 48, y: 192 },
+        Prerequisites: ["ultralight_armour"],
     },
     "high_velocity_ammunition": {
         Name: "High-Velocity Ammunition",
@@ -276,7 +284,7 @@ export const Research: Record<string, ResearchItem> = {
     // -- Building Upgrades --
     "reinforce_position": {
         Name: "Reinforce Position",
-        Description: "Adds additional defensive stats to the current building.",
+        Description: "Adds additional defensive stats to this building.",
         Cost: 100,
         PointValue: 100,
         TreePosition: { x: 144, y: 48 },
@@ -284,7 +292,7 @@ export const Research: Record<string, ResearchItem> = {
     },
     "machinegun_nest": {
         Name: "Machinegun Nest",
-        Description: "Adds a light machinegun nest to the current building, allowing it to fire at enemies while a friendly unit is inside.",
+        Description: "Adds a light machinegun nest to the current building. Automatically fires at enemies within range.",
         Cost: 8000,
         PointValue: 100,
         TreePosition: { x: 144, y: 96 },
@@ -292,7 +300,7 @@ export const Research: Record<string, ResearchItem> = {
     },
     "expansion": {
         Name: "Fighting Position Expansion",
-        Description: "Allows an additional Squad to be stationed in the target building.",
+        Description: "Allows an additional Squad to be stationed in this building.",
         Cost: 8000,
         PointValue: 100,
         TreePosition: { x: 144, y: 144 },

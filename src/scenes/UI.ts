@@ -4,6 +4,7 @@ import Building from '../objects/Building';
 import { ResourceSpriteMap, DefaultUIStyle, VeterancySpriteMap } from "../utils";
 import { Unit } from "../objects/Unit";
 import SquadListBanner from "../objects/SquadListBanner";
+import { MenuButton } from '../objects/MenuButton';
 
 export class UIScene extends Phaser.Scene {
 
@@ -11,19 +12,32 @@ export class UIScene extends Phaser.Scene {
     private objectiveTexts: Phaser.GameObjects.Text[] = [];
     private resourceLayer!: Phaser.GameObjects.Layer;
     public SquadListLayer!: Phaser.GameObjects.Layer;
-    private squadListCamera!: Phaser.Cameras.Scene2D.Camera;
+    public squadListCamera!: Phaser.Cameras.Scene2D.Camera;
+    public squadListScrollbarTrack!: Phaser.GameObjects.Rectangle;
+    public squadListScrollbarThumb!: Phaser.GameObjects.Rectangle;
     private minimapUnitsGraphics!: Phaser.GameObjects.Graphics;
     public tooltipBackground!: Phaser.GameObjects.Rectangle;
     public tooltip!: Phaser.GameObjects.Text;
     public sidebarSquadListBG!: Phaser.GameObjects.Rectangle;
     public selectedBuildingSquadsBG: Phaser.GameObjects.Rectangle = null!;
     public selectedBuildingProductBG: Phaser.GameObjects.Rectangle = null!;
-    public selectedUnitBG: Phaser.GameObjects.Rectangle = null!;
+    public BuildingProgressText!: Phaser.GameObjects.Text;
     public selectedSquadIcons: Phaser.GameObjects.Sprite[] = [];
     public selectedBuildingProductIcons: Phaser.GameObjects.Sprite[] = [];
     public selectedBuildingSquadIcons: Phaser.GameObjects.Sprite[] = [];
     public DeselectButton!: Phaser.GameObjects.Text;
     public supportAbilityLabel!: Phaser.GameObjects.Text;
+
+    // Selected Squad Placeholders
+    public selectedUnitBG: Phaser.GameObjects.Rectangle = null!;
+    public squadNamePlaceholder!: Phaser.GameObjects.Text;
+    public squadVeterancyPlaceholder!: Phaser.GameObjects.Sprite;
+    // if 1 squad is selected, display individual units in squad
+    // if multiple squads are selected, display each squad sprite
+    public UnitPlaceholders!: Phaser.GameObjects.Sprite[];
+    public unitNameHealthPlaceholders!: Phaser.GameObjects.Text[];
+    public squadExperiencePlaceholder!: Phaser.GameObjects.Text;
+    public minimap!: Phaser.GameObjects.Image;
 
     constructor() {
         super({ key: 'UI' });
@@ -32,51 +46,101 @@ export class UIScene extends Phaser.Scene {
     create(): void {
         this.gameScene = this.scene.get('Game') as GameScene;
 
+        let Sidebar = this.add.rectangle(0, 0, 200, this.scale.height, 0x00331a, 1).setOrigin(0, 0);
+
         // Minimap
-        let minimapLayer = this.add.layer();
-        let minimapBG = this.add.rectangle(1, 1, 200, 200, 0x000000, 0.75).setOrigin(0, 0).setStrokeStyle(1, 0xffffff, 1);
-        let minimap = this.add.image(2, 2, 'Map1Color').setOrigin(0, 0).setAbove(minimapBG).setDisplaySize(196, 196)
+        this.minimap = this.add.image(1, 1, 'Map1Image').setOrigin(0, 0).setDisplaySize(198, 160)
         .setInteractive({ useHandCursor: true }).on('pointerdown', (pointer: Phaser.Input.Pointer) => {
             if (pointer.leftButtonDown()) {
-                const worldX = (pointer.x / minimap.displayWidth) * this.gameScene.map.widthInPixels;
-                const worldY = (pointer.y / minimap.displayHeight) * this.gameScene.map.heightInPixels;
+                const worldX = (pointer.x / this.minimap.displayWidth) * this.gameScene.map.widthInPixels;
+                const worldY = (pointer.y / this.minimap.displayHeight) * this.gameScene.map.heightInPixels;
                 this.gameScene.cameras.main.centerOn(worldX, worldY);
             }
         });
 
         this.minimapUnitsGraphics = this.add.graphics();
         this.minimapUnitsGraphics.setDepth(10);
-        
-        minimapLayer.add([minimapBG, minimap]);
 
         // Resource display
-        let X = minimapBG.getBottomLeft().x;
-        let Y2 = minimapBG.getBottomLeft().y + 1;
+        let X = this.minimap.getBottomLeft().x;
+        let Y = this.minimap.getBottomLeft().y + 1;
+
+        let rbg = this.add.rectangle(X, Y, 199, 60, 0x000000, 0).setOrigin(0, 0).setName('ResourceBackground')
         
         this.resourceLayer = this.add.layer([
-            this.add.rectangle(X, Y2, 200, 60, 0x000000, 0.75).setOrigin(0, 0).setStrokeStyle(1, 0xffffff, 1),
-            this.add.text(X, Y2, 'Day:', { ...DefaultUIStyle }).setName('DayTimeText'),
-            this.add.sprite(X, Y2 + 20, 'TheRoguelikeAlpha', ResourceSpriteMap["Manpower"]).setOrigin(0).setDisplaySize(16, 16),
-            this.add.text(X + 20, Y2 + 18, '0', DefaultUIStyle).setOrigin(0, 0).setName('ManpowerText'),
-            this.add.sprite(X + 70, Y2 + 20, 'TheRoguelikeAlpha', ResourceSpriteMap["Materials"]).setOrigin(0).setDisplaySize(16, 16),
-            this.add.text(X + 90, Y2 + 18, '0', DefaultUIStyle).setOrigin(0, 0).setName('MaterialsText'),
-            this.add.sprite(X + 140, Y2 + 20, 'TheRoguelikeAlpha', ResourceSpriteMap["Fuel"]).setOrigin(0).setDisplaySize(16, 16),
-            this.add.text(X + 160, Y2 + 18, '0', DefaultUIStyle).setOrigin(0, 0).setName('FuelText'),
-            this.add.sprite(X, Y2 + 40, 'TheRoguelikeAlpha', ResourceSpriteMap["Food"]).setOrigin(0).setDisplaySize(16, 16),
-            this.add.text(X + 20, Y2 + 38, '0', DefaultUIStyle).setOrigin(0, 0).setName('FoodText'),
-            this.add.sprite(X + 70, Y2 + 40, 'TheRoguelikeAlpha', ResourceSpriteMap["Medicine"]).setOrigin(0).setDisplaySize(16, 16),
-            this.add.text(X + 90, Y2 + 38, '0', DefaultUIStyle).setOrigin(0, 0).setName('MedicineText'),
-            this.add.sprite(X + 140, Y2 + 40, 'TheRoguelikeAlpha', ResourceSpriteMap["Research"]).setOrigin(0).setDisplaySize(16, 16),
-            this.add.text(X + 160, Y2 + 38, '0', DefaultUIStyle).setOrigin(0, 0).setName('ResearchPointsText')
+            rbg,
+            this.add.text(X + 4, Y, 'Day:', { ...DefaultUIStyle }).setName('DayTimeText'),
+            this.add.sprite(X, Y + 20, 'TheRoguelikeAlpha', ResourceSpriteMap["Manpower"]).setOrigin(0).setDisplaySize(16, 16),
+            this.add.text(X + 20, Y + 18, '0', DefaultUIStyle).setOrigin(0, 0).setName('ManpowerText'),
+            this.add.sprite(X + 70, Y + 20, 'TheRoguelikeAlpha', ResourceSpriteMap["Materials"]).setOrigin(0).setDisplaySize(16, 16),
+            this.add.text(X + 90, Y + 18, '0', DefaultUIStyle).setOrigin(0, 0).setName('MaterialsText'),
+            this.add.sprite(X + 140, Y + 20, 'TheRoguelikeAlpha', ResourceSpriteMap["Fuel"]).setOrigin(0).setDisplaySize(16, 16),
+            this.add.text(X + 160, Y + 18, '0', DefaultUIStyle).setOrigin(0, 0).setName('FuelText'),
+            this.add.sprite(X, Y + 40, 'TheRoguelikeAlpha', ResourceSpriteMap["Food"]).setOrigin(0).setDisplaySize(16, 16),
+            this.add.text(X + 20, Y + 38, '0', DefaultUIStyle).setOrigin(0, 0).setName('FoodText'),
+            this.add.sprite(X + 70, Y + 40, 'TheRoguelikeAlpha', ResourceSpriteMap["Medicine"]).setOrigin(0).setDisplaySize(16, 16),
+            this.add.text(X + 90, Y + 38, '0', DefaultUIStyle).setOrigin(0, 0).setName('MedicineText'),
+            this.add.sprite(X + 140, Y + 40, 'TheRoguelikeAlpha', ResourceSpriteMap["Research"]).setOrigin(0).setDisplaySize(16, 16),
+            this.add.text(X + 160, Y + 38, '0', DefaultUIStyle).setOrigin(0, 0).setName('ResearchPointsText')
         ]);
 
-        // Sidebar squad list
-        this.sidebarSquadListBG = this.add.rectangle(X, Y2 + 61, minimapBG.width, 400, 0x000000, 0.75).setOrigin(0, 0).setInteractive().setStrokeStyle(1, 0xffffff, 1);
+        this.updateResources();
 
-        this.squadListCamera = this.cameras.add(X + 1, Y2 + 62, this.sidebarSquadListBG.width - 2, this.sidebarSquadListBG.height - 2).setZoom(1).setName('SquadListCamera').setBackgroundColor(0x000000);
-        this.squadListCamera.setBounds(X + 1, Y2 + 62, this.squadListCamera.width, this.squadListCamera.height);
+        let rbgBL = rbg.getBottomLeft();
 
-        this.SquadListLayer = this.add.layer();
+        let objectivesButton = new MenuButton(this, rbgBL.x, rbgBL.y + 1, 'Objectives', () => {
+            this.showObjectivesSidebar();
+        }).setOrigin(0).setFontSize(12);
+
+        let squadListButton = new MenuButton(this, objectivesButton.getTopRight().x + 1, objectivesButton.getTopRight().y, 'Squads', () => {
+            this.showSquadListSidebar();
+        }).setOrigin(0).setFontSize(12);
+
+        let supportButton = new MenuButton(this, objectivesButton.getBottomLeft().x, objectivesButton.getBottomLeft().y + 1, 'Support', () => {
+            this.showSupportAbilitiesSidebar();
+        }).setOrigin(0).setFontSize(12);
+
+        let menuButton = new MenuButton(this, supportButton.getTopRight().x + 1, supportButton.getTopRight().y, 'Menu', () => {
+            console.log('Menu button clicked');
+        }).setOrigin(0).setFontSize(12);
+
+        X = supportButton.getBottomLeft().x;
+        Y = supportButton.getBottomLeft().y;
+
+        // Squad List
+        this.sidebarSquadListBG = this.add.rectangle(X, Y + 1, Sidebar.width, 400, 0x000000, 0).setOrigin(0, 0).setInteractive().setVisible(false);
+
+        this.squadListCamera = this.cameras.add(
+            this.sidebarSquadListBG.x + 1,
+            this.sidebarSquadListBG.y + 1,
+            this.sidebarSquadListBG.width - 23,
+            this.sidebarSquadListBG.height - 2
+        ).setZoom(1).setName('SquadListCamera').setBackgroundColor(0x000000).setVisible(false);
+        this.squadListCamera.setBounds(
+            this.sidebarSquadListBG.x + 1,
+            this.sidebarSquadListBG.y + 1,
+            this.squadListCamera.width,
+            this.squadListCamera.height
+        );
+        this.squadListCamera.setScroll(this.sidebarSquadListBG.x + 1, this.sidebarSquadListBG.y + 1);
+
+        this.squadListScrollbarTrack = this.add.rectangle(
+            this.squadListCamera.x + this.squadListCamera.width + 1,
+            this.squadListCamera.y,
+            20,
+            this.squadListCamera.height,
+            0x000000
+        ).setOrigin(0, 0).setVisible(false);
+
+        this.squadListScrollbarThumb = this.add.rectangle(
+            this.squadListScrollbarTrack.x + 1,
+            this.squadListScrollbarTrack.y + 1,
+            18,
+            20,
+            0xffffff
+        ).setOrigin(0, 0).setVisible(false);
+
+        this.SquadListLayer = this.add.layer().setVisible(false);
         this.cameras.main.ignore(this.SquadListLayer);
 
         this.input.on('wheel', (pointer: Phaser.Input.Pointer, _objects: Phaser.GameObjects.GameObject[], _deltaX: number, deltaY: number) => {
@@ -84,15 +148,17 @@ export class UIScene extends Phaser.Scene {
             if (!camera.visible || pointer.x < camera.x || pointer.x >= camera.x + camera.width ||
                 pointer.y < camera.y || pointer.y >= camera.y + camera.height) return;
             camera.scrollY = camera.clampY(camera.scrollY + deltaY);
+            this.updateSquadListScrollbar();
         });
 
-        let supportAbilityBackground = this.add.rectangle(X, this.sidebarSquadListBG.getBottomLeft().y + 1, 200, 100, 0x000000, 1).setOrigin(0, 0).setVisible(true).setStrokeStyle(1, 0xffffff, 1);
+        // Support Ability UI
+        let supportAbilityBackground = this.add.rectangle(X, 700, 200, 100, 0x000000, 1).setOrigin(0, 0).setVisible(false);
         let supportAbilityLabel = this.add.text(
             supportAbilityBackground.getTopCenter().x,
             supportAbilityBackground.getTopCenter().y + 4, 
             'Support Status: Offline',
             { ...DefaultUIStyle })
-        .setOrigin(0.5, 0).setColor('#9c1b1b');
+        .setOrigin(0.5, 0).setColor('#9c1b1b').setVisible(false);
 
         this.supportAbilityLabel = supportAbilityLabel;
 
@@ -108,28 +174,44 @@ export class UIScene extends Phaser.Scene {
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => {
                 this.gameScene.ActivateAbilityTargeting(key);
-            });
+            }).setVisible(false);
         });
 
-        // Create Objectives UI
-        let objBg = this.add.rectangle(this.scale.width, this.scale.height - 150, 250, 150, 0x000000, 1).setOrigin(1, 0).setStrokeStyle(1, 0xffffff, 1);
-        let Y = this.scale.height - 152;
+        // Objectives UI
+        X = supportButton.getBottomLeft().x;
+        Y = supportButton.getBottomLeft().y + 1;
         Object.keys(this.gameScene.Objectives).forEach((key, index) => {
             const objective = this.gameScene.Objectives[key];
-            const objectiveText = this.add.text(objBg.getTopLeft().x + 2, Y, `${objective.Description} - 0%`, { ...DefaultUIStyle, wordWrap: { width: 245 } }).setOrigin(0, 0).setName(`ObjectiveText_${objective.ID}`);
+            const objectiveText = this.add.text(X, Y, `${objective.Description} - 0%`, { ...DefaultUIStyle, wordWrap: { width: 199 } }).setOrigin(0, 0).setName(`ObjectiveText_${objective.ID}`);
             Y += objectiveText.height + 5;
             this.objectiveTexts.push(objectiveText);
         });
 
-        this.updateTime();
-        this.updateResources();
-
-        // create selected unit UI
+        /* Selected Squad(s) Setup */
         this.selectedUnitBG = this.add.rectangle(100, this.scale.height - 100, 200, 100, 0x000000, 1).setOrigin(0, 0).setStrokeStyle(1, 0xffffff, 1).setVisible(true);
+        this.squadNamePlaceholder = this.add.text(100, this.scale.height - 120, 'Squad Name', { ...DefaultUIStyle }).setOrigin(0, 0).setVisible(true);
+        this.squadVeterancyPlaceholder = this.add.sprite(100, this.scale.height - 100, 'veterancyPlaceholder').setOrigin(0, 0).setVisible(true);
+        this.squadExperiencePlaceholder = this.add.text(100, this.scale.height - 80, 'XP: 0/100', { ...DefaultUIStyle }).setOrigin(0, 0).setVisible(true);
+
+        this.UnitPlaceholders = [];
+
+        for (let i = 0; i < 9; i++) {
+            this.UnitPlaceholders.push(
+                this.add.sprite(100 + i * 50, this.scale.height - 100, 'unitPlaceholder').setOrigin(0.5, 0.5).setVisible(true)
+            );
+        }
+
+        this.unitNameHealthPlaceholders = [];
+        for (let i = 0; i < 9; i++) {
+            this.unitNameHealthPlaceholders.push(
+                this.add.text(100 + i * 50, this.scale.height - 75, 'Rifleman - 10/10', { ...DefaultUIStyle }).setOrigin(0.5, 0.5).setVisible(true)
+            );
+        }
 
         // create selected building UI
         this.selectedBuildingSquadsBG = this.add.rectangle(100, this.scale.height - 100, 100, 100, 0x000000, 1).setOrigin(0, 0).setStrokeStyle(1, 0xffffff, 1).setVisible(true);
         this.selectedBuildingProductBG = this.add.rectangle(210, this.scale.height - 100, 100, 100, 0x000000, 1).setOrigin(0, 0).setStrokeStyle(1, 0xffffff, 1).setVisible(true);
+        this.BuildingProgressText = this.add.text(210, this.scale.height - 120, '0/0', { ...DefaultUIStyle }).setOrigin(0, 0).setVisible(true);
         
         this.DeselectButton = this.add.text(100, this.scale.height - 120, 'X', { ...DefaultUIStyle }).setOrigin(0, 0).setInteractive({ useHandCursor: true }).on('pointerdown', () => {
             this.hideCurrentlySelected();
@@ -143,11 +225,41 @@ export class UIScene extends Phaser.Scene {
         .setOrigin(0, 0)
         .setVisible(false);
 
+        this.updateTime();
+
         this.squadListCamera.ignore(this.children.getAll().filter(child => child !== this.SquadListLayer));
     }
 
+    hideSidebarMenus(): void {
+        this.sidebarSquadListBG.setVisible(false);
+        this.squadListCamera.setVisible(false);
+        this.squadListScrollbarThumb.setVisible(false);
+        this.squadListScrollbarTrack.setVisible(false);
+        this.objectiveTexts.forEach(text => text.setVisible(false));
+        Object.values(this.gameScene.SupportAbilities).forEach(ability => ability.Label!.setVisible(false));
+        this.SquadListLayer.setVisible(false);
+    }
+
+    showObjectivesSidebar(): void {
+        this.hideSidebarMenus();
+        this.objectiveTexts.forEach(text => text.setVisible(true));
+    }
+
+    showSupportAbilitiesSidebar(): void {
+        this.hideSidebarMenus();
+        Object.values(this.gameScene.SupportAbilities).forEach(ability => ability.Label!.setVisible(true));
+    }
+
+    showSquadListSidebar(): void {
+        this.hideSidebarMenus();
+        this.sidebarSquadListBG.setVisible(true);
+        this.squadListCamera.setVisible(true);
+        this.SquadListLayer.setVisible(true);
+        this.updateSquadList();
+    }
+
     addSquadBanner(squad: Squad): void {
-        squad.banner = new SquadListBanner(this, 0, 0, squad);
+        squad.banner = new SquadListBanner(this, 0, 0, squad, this.squadListCamera.width - 2);
         this.SquadListLayer.add(squad.banner);
         this.updateSquadList();
     }
@@ -167,6 +279,38 @@ export class UIScene extends Phaser.Scene {
         });
         const contentHeight = squads.length ? 4 + squads.length * 32 : 0;
         this.squadListCamera.setBounds(x + 1, y + 1, this.squadListCamera.width, Math.max(this.squadListCamera.height, contentHeight));
+        this.squadListCamera.scrollY = this.squadListCamera.clampY(this.squadListCamera.scrollY);
+        this.updateSquadListScrollbar(contentHeight);
+    }
+
+    private updateSquadListScrollbar(contentHeight = this.squadListCamera.getBounds().height): void {
+        if (!this.squadListCamera.visible || contentHeight <= this.squadListCamera.height) {
+            this.squadListScrollbarThumb.setVisible(false);
+            this.squadListScrollbarTrack.setVisible(false);
+            return;
+        }
+
+        this.squadListScrollbarThumb.setVisible(true);
+        this.squadListScrollbarTrack.setVisible(true);
+
+        const visibleRatio = this.squadListCamera.height / contentHeight;
+        this.squadListScrollbarThumb.setDisplaySize(
+            this.squadListScrollbarThumb.width,
+            this.squadListScrollbarTrack.height * visibleRatio
+        );
+
+        const minScrollY = this.sidebarSquadListBG.y + 1;
+        const maxScrollY = minScrollY + contentHeight - this.squadListCamera.height;
+        const scrollPercent = Phaser.Math.Clamp(
+            (this.squadListCamera.scrollY - minScrollY) / (maxScrollY - minScrollY),
+            0,
+            1
+        );
+
+        this.squadListScrollbarThumb.setY(
+            this.squadListScrollbarTrack.y
+            + scrollPercent * (this.squadListScrollbarTrack.height - this.squadListScrollbarThumb.displayHeight)
+        );
     }
 
     update(time: number, delta: number): void {
@@ -178,28 +322,14 @@ export class UIScene extends Phaser.Scene {
             objectiveText.setText(`${objective.Description} - ${percent.toFixed(2)}%`);
         });
 
-        this.gameScene.Squads.forEach((squad, index) => {
-            /*if ( squad.Hostile ) return;
-            const squadIdentifier = this.SquadListLayer.getChildren()[index] as SquadListIdentifier;
-            const totalhealth = squad.members.reduce((sum, member) => sum + member.maxHealth, 0);
-            const currenthealth = squad.members.reduce((sum, member) => sum + member.health, 0);
-            (squadIdentifier as any).squad_health_text.setText(`${currenthealth} / ${totalhealth}`);*/
-        });
-
         this.minimapUnitsGraphics.clear();
 
-        // draw a dot on the minimap for each unit with graphics
-        (this.gameScene.Units.getChildren() as Unit[]).filter(unit => unit.Hostile).forEach(unit => {
-            let minimapX = (unit.x / this.gameScene.map.widthInPixels) * 196 + 2;
-            let minimapY = (unit.y / this.gameScene.map.heightInPixels) * 196 + 2;
-            this.minimapUnitsGraphics.fillStyle(0xff0000, 1);
-            this.minimapUnitsGraphics.fillCircle(minimapX, minimapY, 2);
-        });
-
-        (this.gameScene.Units.getChildren() as Unit[]).filter(unit => !unit.Hostile).forEach(unit => {
-            let minimapX = (unit.x / this.gameScene.map.widthInPixels) * 196 + 2;
-            let minimapY = (unit.y / this.gameScene.map.heightInPixels) * 196 + 2;
-            this.minimapUnitsGraphics.fillStyle(0x00ff00, 1);
+        (this.gameScene.Units.getChildren() as Unit[]).forEach(unit => {
+            let color = unit.Hostile ? 0xff0000 : 0x00ff00;
+            const padding = 1;
+            const minimapX = this.minimap.x + padding + (unit.x / this.gameScene.map.widthInPixels) * (this.minimap.displayWidth - padding * 2);
+            const minimapY = this.minimap.y + padding + (unit.y / this.gameScene.map.heightInPixels) * (this.minimap.displayHeight - padding * 2);
+            this.minimapUnitsGraphics.fillStyle(color, 1);
             this.minimapUnitsGraphics.fillCircle(minimapX, minimapY, 2);
         });
 
@@ -209,10 +339,11 @@ export class UIScene extends Phaser.Scene {
 
         this.gameScene.scene.pause('Game');
         this.squadListCamera.setVisible(false);
-        const message = victory ? "Victory!" : "Defeat!";
+        this.squadListScrollbarTrack.setVisible(false);
+        this.squadListScrollbarThumb.setVisible(false);
         const color = victory ? "#00ff00" : "#ff0000";
-        const background = this.add.rectangle(this.scale.width / 2, this.scale.height / 2, this.scale.width, this.scale.height, 0x000000, 0.75).setOrigin(0.5);
-        const gameOverText = this.add.text(this.scale.width / 2, this.scale.height / 2, message, { fontSize: '48px', color: color, fontFamily: 'Silkscreen' }).setOrigin(0.5);
+        this.add.rectangle(this.scale.width / 2, this.scale.height / 2, this.scale.width, this.scale.height, 0x000000, 0.75).setOrigin(0.5);
+        this.add.text(this.scale.width / 2, this.scale.height / 2, victory ? "Victory!" : "Defeat!", { fontSize: '48px', color: color, fontFamily: 'Silkscreen' }).setOrigin(0.5);
         const researchEarnedText = this.add.text(this.scale.width / 2, this.scale.height / 2 + 80, 'Research Points Gained: 0', { fontSize: '36px', color: '#ffffff', fontFamily: 'Silkscreen' }).setOrigin(0.5);
 
         this.tweens.addCounter({
@@ -251,6 +382,7 @@ export class UIScene extends Phaser.Scene {
         this.selectedSquadIcons.forEach(icon => icon.destroy());
         this.selectedSquadIcons = [];
         this.selectedBuildingProductIcons = [];
+        this.selectedBuildingSquadIcons.forEach(icon => icon.destroy());
         this.selectedBuildingSquadIcons = [];
         this.DeselectButton.setVisible(false);
     }
@@ -297,10 +429,16 @@ export class UIScene extends Phaser.Scene {
             let x = 50; // Example spacing for product icons
             building.CanProduce.forEach(product => {
                 const productIcon = this.add.sprite(x, 0, 'productIconTexture').setOrigin(0.5);
+                productIcon.setInteractive();
+                productIcon.on('pointerdown', () => {
+                    building.StartBuilding(product);
+                });
                 this.selectedBuildingProductIcons.push(productIcon);
                 x += 50; // Update x for the next icon
             });
         }
+
+        this.BuildingProgressText.setVisible(true);
 
     }
 

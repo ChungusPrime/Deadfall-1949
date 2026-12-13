@@ -2,6 +2,7 @@ import Buildings from "../data/Buildings";
 import { GameScene } from "../scenes/Game";
 import { Squad } from "./Squad";
 import { ResourceSpriteMap } from "../utils";
+import Squads from "../data/Player_Squads";
 
 export default class Building extends Phaser.Physics.Arcade.Sprite {
 
@@ -34,32 +35,31 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
     };
 
     public scene: GameScene;
+    public healingArea!: Phaser.GameObjects.Arc;
 
     constructor(scene: GameScene, object: Phaser.Types.Tilemaps.TiledObject) {
+
         super(scene, object.x ?? 0, object.y ?? 0, 'TheRoguelikeAlpha', Buildings[object.type].SpriteFrame);
 
         this.scene = scene;
         this.MaxCapacity = Buildings[object.type].SquadCapacity ?? 0;
         this.AllowSupportAbilities = Buildings[object.type].AllowSupportAbilities ?? false;
         this.HealingRadius = Buildings[object.type].HealingRadius ?? 0;
-        if ( Buildings[object.type].Resources ) {
+
+        if ( Buildings[object.type].Resources )
             this.Resources = Buildings[object.type].Resources ?? {};
-        }
 
-        if ( Buildings[object.type].ResourceProduction ) {
+        if ( Buildings[object.type].ResourceProduction )
             this.Production = Buildings[object.type].ResourceProduction ?? {};
-        }
 
-        if ( Buildings[object.type].CanProduce ) {
+        if ( Buildings[object.type].CanProduce )
             this.CanProduce = Buildings[object.type].CanProduce ?? [];
-        }
 
         this.Health = Buildings[object.type].Health ?? 500;
         this.Type = object.type;
         this.Name = object.name;
-        this.ID = object.properties[0].value;
+        this.ID = object.properties[0].value ?? null;
         this.Squads = [];
-        
 
         this.setOrigin(0, 1)
         .setDisplaySize(object.width ?? 0, object.height ?? 0)
@@ -93,13 +93,53 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
 
         if (this.HealingRadius > 0) {
             const center = this.getCenter();
-            const healingArea = scene.add.circle(center.x, center.y, this.HealingRadius, 0x55cc88, 0.08).setStrokeStyle(1, 0x55cc88, 0.5).setDepth(0);
-            this.once('destroy', () => healingArea.destroy());
+            this.healingArea = scene.add.circle(center.x, center.y, this.HealingRadius, 0x55cc88, 0.08).setStrokeStyle(1, 0x55cc88, 0.5).setDepth(0);
         }
 
     }
 
+    StartBuilding(product: string) {
+
+        let SquadToBuild = Squads[product];
+
+        if (!SquadToBuild) {
+            console.error(`Squad ${product} not found`);
+            return;
+        }
+
+        SquadToBuild.ProductionCost?.forEach((cost) => {
+            const resource = Object.keys(cost)[0];
+            if ( this.scene.getResource(resource) < cost[resource] ) {
+                console.error(`Not enough ${resource} to build ${product}`);
+                return;
+            }
+        });
+
+        // Deduct resources after checking availability
+        SquadToBuild.ProductionCost?.forEach((cost) => {
+            const resource = Object.keys(cost)[0];
+            this.scene.removeResource(resource, cost[resource]);
+        });
+
+        this.CurrentBuildingOrder = { Type: product, Progress: 0, Target: SquadToBuild.DeploymentTime!, Completed: false };
+
+        this.scene.UI!.BuildingProgressText.setText(`0/${SquadToBuild.DeploymentTime!}`);
+
+    }
+
+    takeDamage(amount: number): boolean {
+        if (!this.active || amount <= 0) return false;
+
+        this.Health = Math.max(0, this.Health - amount);
+        if (this.Health > 0) return false;
+
+        this.remove();
+        return true;
+    }
+
     remove() {
+        if (!this.active) return;
+
         // check if building was an objective and mark it as completed if so
         for ( const objectiveID in this.scene.Objectives ) {
             const objective = this.scene.Objectives[objectiveID];
@@ -112,7 +152,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
             }
         }
 
-        this.Squads.forEach((squad) => {
+        [...this.Squads].forEach((squad) => {
             squad.leaveBuilding(this.ID);
         });
         
@@ -126,12 +166,12 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
             explosionSprite.destroy();
         });
 
-        this.light = this.scene.lights.addLight(explosionSprite.x, explosionSprite.y, 196, 0xFE9900, 1);
+        let light = this.scene.lights.addLight(explosionSprite.x, explosionSprite.y, 196, 0xFE9900, 1);
 
         this.scene.sound.play('Bazooka_Close_1', { volume: 0.5, loop: false });
 
         this.scene.add.tween({
-            targets: this.light,
+            targets: light,
             intensity: { from: 1, to: 0 },
             radius: { from: 196, to: 0 },
             duration: 1000,
@@ -139,10 +179,14 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
             repeat: 0,
             ease: 'Sine.easeInOut'
         }).on('complete', () => {
-            if (this.light) {
-                this.scene.lights.removeLight(this.light);
+            if (light) {
+                this.scene.lights.removeLight(light);
             }
         });
+
+        if ( this.healingArea ) {
+            this.healingArea.destroy();
+        }
 
         this.destroy();
 
@@ -155,7 +199,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
             if ( squad.inBuilding === this.ID && squad.Hostile == false ) {
 
                 if ( this.Production && Object.keys(this.Production).length > 0 ) {
-                    this.ProductionDelta += squad.ProductionSkill * delta;
+                    this.ProductionDelta += delta + squad.ProductionSkill;
                     if ( this.ProductionDelta >= 12000 ) {
                         this.ProductionDelta = 0;
                         for ( const resource in this.Production ) {
@@ -168,11 +212,16 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
 
                 if ( this.CurrentBuildingOrder.Type != "" && !this.CurrentBuildingOrder.Completed ) {
                     this.CurrentBuildingOrder.Progress += squad.BuildingSkill * delta;
+                    this.scene.UI!.BuildingProgressText.setText(`${this.CurrentBuildingOrder.Progress}/${this.CurrentBuildingOrder.Target}`);
                     if ( this.CurrentBuildingOrder.Progress >= (this.CurrentBuildingOrder.Target ?? 0) ) {
                         this.CurrentBuildingOrder.Progress = this.CurrentBuildingOrder.Target ?? 0;
                         this.CurrentBuildingOrder.Completed = true;
                         console.log(`Building order completed: ${this.CurrentBuildingOrder.Type}`)
+                        if ( this.CurrentBuildingOrder.Type === "combat_engineer_squad" ) {
+                            this.scene.CreateSquad(this.getCenter().x, this.getCenter().y, "combat_engineer_squad", false);
+                        }
                         this.CurrentBuildingOrder = { Type: "", Target: 0, Progress: 0, Completed: false };
+                        this.scene.UI!.BuildingProgressText.setText(`0/0`);
                     }
                 }
 

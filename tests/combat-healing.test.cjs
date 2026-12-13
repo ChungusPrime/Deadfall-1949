@@ -10,6 +10,7 @@ class Sprite {
     setVisible(visible) { this.visible = visible; return this; }
     setActive(active) { this.active = active; return this; }
     setPosition(x, y) { this.x = x; this.y = y; return this; }
+    setFrame(frame) { this.frame = frame; return this; }
     getCenter() { return { x: this.x, y: this.y }; }
     getTopCenter() { return this.getCenter(); }
     setData() {}
@@ -24,6 +25,7 @@ const Phaser = {
     Structs: { RTree },
     Math: {
         Between: (min) => min,
+        Angle: { Between: (x1, y1, x2, y2) => Math.atan2(y2 - y1, x2 - x1) },
         Distance: { Between: (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1) }
     }
 };
@@ -92,7 +94,7 @@ function fixture(hostile = false) {
             visible: true, Hostile: hostile, Type: 'rifleman', inBuilding: null,
             input: { enabled: true }, WeaponFlashLight: new Sprite(),
             currentPath: [], currentPathStep: 0, movementId: 0, activeTween: null,
-            isMoving: false, weapon: [],
+            isMoving: false, weapon: [], anims: { stop() {}, isPlaying: false },
             onDied: () => squad.onMemberDied()
         });
         squad.members.push(unit);
@@ -140,6 +142,75 @@ test('enemy deaths still stop movement, leave combat, and remove wiped squads', 
     assert.equal(unit.active, false);
     assert.equal(registered.has(unit), false);
     assert.equal(scene.Squads.includes(squad), false);
+});
+
+test('holding position cancels active and pending squad movement', () => {
+    const { squad, addUnit } = fixture(true);
+    const first = addUnit();
+    const second = addUnit();
+    let stopped = 0;
+    for (const member of [first, second]) {
+        member.isMoving = true;
+        member.activeTween = { stop: () => { stopped++; } };
+    }
+    squad.isMoving = true;
+    squad.pathRequestPending = true;
+    squad.pathRequestID = 4;
+    squad.CurrentOrder = { type: 'Move', destination: { x: 100, y: 100 }, path: [] };
+
+    squad.HoldPosition();
+
+    assert.equal(stopped, 2);
+    assert.equal(squad.pathRequestID, 5);
+    assert.equal(squad.pathRequestPending, false);
+    assert.equal(squad.isMoving, false);
+    assert.equal(squad.CurrentOrder.type, 'Idle');
+    assert.equal(first.isMoving, false);
+    assert.equal(second.isMoving, false);
+});
+
+test('enemy squads halt in weapon range and resume pursuing when friendlies move away', () => {
+    const enemyFixture = fixture(true);
+    const enemy = enemyFixture.addUnit(0, 0);
+    enemy.weapon = [{ name: 'rifle', cooldown: 500, range: 20 }];
+    enemyFixture.squad.VisionRange = 96;
+
+    const friendlyFixture = fixture();
+    const friendly = friendlyFixture.addUnit(20, 0);
+    friendly.scene = enemyFixture.scene;
+    friendlyFixture.squad.scene = enemyFixture.scene;
+    enemyFixture.scene.Squads.push(friendlyFixture.squad);
+    enemyFixture.registered.add(friendly);
+    enemyFixture.squad.Target = friendlyFixture.squad;
+
+    Object.setPrototypeOf(enemyFixture.scene, GameScene.prototype);
+    let ordersIssued = 0;
+    enemyFixture.scene.IssueContextualOrder = () => { ordersIssued++; };
+
+    enemyFixture.squad.isMoving = true;
+    enemyFixture.squad.CurrentOrder = { type: 'Move', destination: { x: 20, y: 0 }, path: [] };
+    enemy.isMoving = true;
+    let movementStopped = false;
+    enemy.activeTween = { stop: () => { movementStopped = true; } };
+
+    let tree = new RTree();
+    tree.insert({ left: enemy.x, top: enemy.y, right: enemy.x, bottom: enemy.y, unit: enemy });
+    tree.insert({ left: friendly.x, top: friendly.y, right: friendly.x, bottom: friendly.y, unit: friendly });
+    enemyFixture.scene.updateEnemyPursuit(enemyFixture.squad, tree);
+
+    assert.equal(movementStopped, true);
+    assert.equal(enemyFixture.squad.CurrentOrder.type, 'Idle');
+    assert.equal(ordersIssued, 0);
+
+    friendly.setPosition(21, 0);
+    enemyFixture.squad.repathCooldown = 0;
+    tree = new RTree();
+    tree.insert({ left: enemy.x, top: enemy.y, right: enemy.x, bottom: enemy.y, unit: enemy });
+    tree.insert({ left: friendly.x, top: friendly.y, right: friendly.x, bottom: friendly.y, unit: friendly });
+    enemyFixture.scene.updateEnemyPursuit(enemyFixture.squad, tree);
+
+    assert.equal(ordersIssued, 1);
+    assert.equal(enemyFixture.squad.repathCooldown, 1000);
 });
 
 test('incapacitated members stop their tweens, follow the new leader, and do not delay orders', () => {
@@ -555,6 +626,38 @@ test('dead attackers and dead targets cannot fire, including already queued burs
     target.Alive = false;
     calls.forEach(callback => callback());
     assert.equal(target.health, 10);
+});
+
+test('the projectile pool applies the sprite key selected by the weapon', () => {
+    const calls = [];
+    const bullet = {};
+    for (const method of ['setTexture', 'setActive', 'setVisible', 'setOrigin', 'setScale', 'setDepth', 'setRotation']) {
+        bullet[method] = value => {
+            calls.push([method, value]);
+            return bullet;
+        };
+    }
+
+    let tween;
+    let returnedToPool = false;
+    const scene = {
+        BulletPool: {
+            get: (x, y) => {
+                calls.push(['get', x, y]);
+                return bullet;
+            },
+            killAndHide: value => { returnedToPool = value === bullet; }
+        },
+        tweens: { add: config => { tween = config; } }
+    };
+
+    GameScene.prototype.SpawnBullet.call(scene, { x: 1, y: 2 }, { x: 5, y: 6 }, 'acid');
+
+    assert.deepEqual(calls[0], ['get', 1, 2]);
+    assert.deepEqual(calls[1], ['setTexture', 'acid']);
+    assert.equal(tween.targets, bullet);
+    tween.onComplete();
+    assert.equal(returnedToPool, true);
 });
 
 test('target selection ignores units killed after the spatial tree was built', () => {

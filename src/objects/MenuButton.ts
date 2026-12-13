@@ -1,9 +1,10 @@
 
 import { Menu } from '../scenes/Menu';
+import { UIScene } from '../scenes/UI';
 import Cursor2 from '../sprites/tile_0161.png';
 
 export class MenuButton extends Phaser.GameObjects.Text {
-    constructor(scene: Menu, x: number, y: number, text: string, callback: () => void) {
+    constructor(scene: Menu | UIScene, x: number, y: number, text: string, callback: () => void) {
         super(scene, x, y, text, {
             fontSize: 16,
             fontFamily: "Silkscreen",

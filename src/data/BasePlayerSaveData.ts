@@ -35,7 +35,13 @@ const BasePlayerSaveData: BasePlayerSaveDataType = {
             acc[key] = { unlocked: false, assigned: false };
         }
         return acc;
-    }, {} as { [key: string]: { unlocked: boolean, assigned: boolean } })
+    }, {} as { [key: string]: { unlocked: boolean, assigned: boolean } }),
+    Options: {
+        'MusicVolume': 1.0,
+        'SFXVolume': 1.0,
+        'FriendlyUnitsAlwaysOutline': false,
+        'EnemyUnitsAlwaysOutline': false
+    }
 };
 
 export default BasePlayerSaveData;

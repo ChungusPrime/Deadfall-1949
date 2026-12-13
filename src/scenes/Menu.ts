@@ -1,7 +1,8 @@
 import BasePlayerSaveData from '../data/BasePlayerSaveData';
-import { DefaultTextStyle, PlayRandomClickSound, mapFileNameToKey } from '../utils';
+import { DefaultTextStyle, PlayRandomClickSound } from '../utils';
 import { Research } from '../data/Research';
 import { Codex } from '../data/Codex';
+import { mapFileNameToKey } from '../data/Maps';
 import { MapButton } from '../objects/MapButton';
 import { MenuButton } from '../objects/MenuButton';
 import WorldData from '../maps/worldmap.world';
