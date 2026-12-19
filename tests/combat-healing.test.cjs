@@ -11,6 +11,8 @@ class Sprite {
     setActive(active) { this.active = active; return this; }
     setPosition(x, y) { this.x = x; this.y = y; return this; }
     setFrame(frame) { this.frame = frame; return this; }
+    setFlipX(flipX) { this.flipX = flipX; return this; }
+    play() { this.anims.isPlaying = true; return this; }
     getCenter() { return { x: this.x, y: this.y }; }
     getTopCenter() { return this.getCenter(); }
     setData() {}
@@ -25,6 +27,7 @@ const Phaser = {
     Structs: { RTree },
     Math: {
         Between: (min) => min,
+        Clamp: (value, min, max) => Math.min(max, Math.max(min, value)),
         Angle: { Between: (x1, y1, x2, y2) => Math.atan2(y2 - y1, x2 - x1) },
         Distance: { Between: (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1) }
     }
@@ -40,9 +43,12 @@ function load(relativePath) {
     }).outputText;
     const localRequire = (name) => {
         if (name.endsWith('/Weapons')) {
-            return { Weapons: { rifle: { ShotsPerAttack: 2, ShotDelay: 100, Cooldown: 500 } } };
+            return { Weapons: { rifle: { ShotsPerAttack: 2, ShotDelay: 100, Cooldown: 500, Damage: 10, SoundKeys: ['rifle'], ProjectileSpriteKey: 'melee' } } };
         }
         if (name.endsWith('/Units')) return { Units: { rifleman: { SpriteFrame: 0 } } };
+        if (name.endsWith('/utils')) {
+            return { PlayRandomDeathSound() {}, getSFXVolume: () => 0.1, VeterancySpriteMap: {} };
+        }
         if (['./Unit', './Squad', './Building', '../objects/Unit', '../objects/Squad', '../objects/Building'].includes(name)) {
             return load(path.relative(path.resolve(__dirname, '..', 'src'), path.resolve(path.dirname(filename), `${name}.ts`)));
         }
@@ -94,6 +100,8 @@ function fixture(hostile = false) {
             visible: true, Hostile: hostile, Type: 'rifleman', inBuilding: null,
             input: { enabled: true }, WeaponFlashLight: new Sprite(),
             currentPath: [], currentPathStep: 0, movementId: 0, activeTween: null,
+            pursuitRequestId: 0, pursuitRequestPending: false, movementDestination: null, movementOffset: null,
+            Target: null, VisionRange: 96, MoveSpeed: 10, repathCooldown: 0,
             isMoving: false, weapon: [], anims: { stop() {}, isPlaying: false },
             onDied: () => squad.onMemberDied()
         });
@@ -133,15 +141,42 @@ test('friendly casualties stay registered, invisible, untargetable, and revive f
     assert.equal(unit.health, unit.maxHealth);
 });
 
-test('enemy deaths still stop movement, leave combat, and remove wiped squads', () => {
-    const { scene, squad, registered, addUnit } = fixture(true);
-    const unit = addUnit();
-    unit.isMoving = true;
-    unit.takeDamage(10);
-    assert.equal(unit.isMoving, false);
-    assert.equal(unit.active, false);
-    assert.equal(registered.has(unit), false);
-    assert.equal(scene.Squads.includes(squad), false);
+test('a squadless enemy death removes its sprite and weapon light', () => {
+    const { registered, addUnit } = fixture(true);
+    const enemy = addUnit();
+    enemy.squad = null;
+    enemy.onDied = null;
+    enemy.isMoving = true;
+    enemy.activeTween = { stop() {} };
+    const light = enemy.WeaponFlashLight;
+
+    assert.equal(enemy.takeDamage(10), true);
+    assert.equal(enemy.isMoving, false);
+    assert.equal(registered.has(enemy), false);
+    assert.equal(enemy.active, false);
+    assert.equal(light.active, false);
+});
+
+test('a squadless enemy can attack without squad experience', () => {
+    const { scene, addUnit } = fixture(true);
+    const attacker = addUnit();
+    const target = addUnit();
+    attacker.squad = null;
+    attacker.Weapon_Skill = 0;
+    attacker.BaseAccuracyModifier = 1;
+    target.Hostile = false;
+    target.takeDamage = () => true;
+    const calls = [];
+    scene.time = { delayedCall: (_delay, callback) => calls.push(callback) };
+    scene.cache = { audio: { exists: () => true } };
+    let playedVolume;
+    scene.sound = { play: (_key, config) => { playedVolume = config.volume; } };
+    scene.SpawnBullet = () => {};
+    scene.ResearchPoints = 0;
+    attacker.attack(target, { name: 'rifle', cooldown: 0, range: 20 });
+    calls[0]();
+    assert.equal(scene.ResearchPoints, 5);
+    assert.equal(playedVolume, 0.1);
 });
 
 test('holding position cancels active and pending squad movement', () => {
@@ -169,48 +204,271 @@ test('holding position cancels active and pending squad movement', () => {
     assert.equal(second.isMoving, false);
 });
 
-test('enemy squads halt in weapon range and resume pursuing when friendlies move away', () => {
+test('friendly followers form a star and the squad finishes when only the leader arrives', () => {
+    const { scene, squad, addUnit } = fixture();
+    const leader = addUnit(8, 8);
+    const followers = Array.from({ length: 5 }, () => addUnit(8, 8));
+    const tweens = [];
+    scene.map = {
+        worldToTileXY: (x, y) => ({ x: Math.floor(x / 16), y: Math.floor(y / 16) }),
+        getTileAt: (x, y) => ({
+            getLeft: () => x * 16, getRight: () => x * 16 + 16,
+            getTop: () => y * 16, getBottom: () => y * 16 + 16
+        })
+    };
+    scene.tweens = { add: config => { tweens.push(config); return { stop() {} }; } };
+
+    squad.startMovement(
+        { type: 'Move', destination: { x: 47, y: 15 } },
+        [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }]
+    );
+
+    const leaderTween = tweens.find(tween => tween.targets === leader);
+    const followerTweens = followers.map(follower => tweens.find(tween => tween.targets === follower));
+    assert.deepEqual([leaderTween.x, leaderTween.y], [24, 8]);
+    assert.equal(new Set(followerTweens.map(tween => `${tween.x},${tween.y}`)).size, 5);
+    for (const tween of followerTweens) {
+        assert.ok(Math.abs(Math.hypot(tween.x - 24, tween.y - 8) - 8) < 0.000001);
+    }
+
+    leaderTween.onComplete();
+    const finalLeaderTween = tweens.filter(tween => tween.targets === leader)[1];
+    assert.deepEqual([finalLeaderTween.x, finalLeaderTween.y], [40, 8]);
+    finalLeaderTween.onComplete();
+    squad.update(0, 16);
+
+    assert.equal(squad.isMoving, false);
+    assert.equal(squad.CurrentOrder.type, 'Idle');
+    assert.ok(followers.every(follower => follower.isMoving));
+});
+
+test('building orders complete when the leader arrives while followers are still moving', () => {
+    const { scene, squad, addUnit } = fixture();
+    const leader = addUnit(8, 8);
+    const follower = addUnit(8, 8);
+    const tweens = [];
+    const building = Object.assign(new Sprite(), {
+        ID: 'bunker', Squads: [], MaxCapacity: 1, AllowSupportAbilities: false
+    });
+    scene.Buildings.bunker = building;
+    scene.map = {
+        worldToTileXY: (x, y) => ({ x: Math.floor(x / 16), y: Math.floor(y / 16) }),
+        getTileAt: (x, y) => ({
+            getLeft: () => x * 16, getRight: () => x * 16 + 16,
+            getTop: () => y * 16, getBottom: () => y * 16 + 16
+        })
+    };
+    scene.tweens = { add: config => { tweens.push(config); return { stop() {} }; } };
+    squad.setVisible = () => squad;
+
+    squad.startMovement(
+        { type: 'OccupyBuilding', buildingID: 'bunker', destination: { x: 24, y: 8 } },
+        [{ x: 0, y: 0 }, { x: 1, y: 0 }]
+    );
+
+    const leaderTween = tweens.find(tween => tween.targets === leader);
+    assert.equal(follower.isMoving, true);
+    leaderTween.onComplete();
+    squad.update(0, 16);
+
+    assert.equal(squad.CurrentOrder.type, 'Idle');
+    assert.equal(squad.inBuilding, 'bunker');
+    assert.equal(building.Squads.includes(squad), true);
+    assert.equal(follower.isMoving, false);
+    assert.equal(follower.inBuilding, 'bunker');
+});
+
+test('independent enemies stop at their own range and resume independently', () => {
     const enemyFixture = fixture(true);
-    const enemy = enemyFixture.addUnit(0, 0);
-    enemy.weapon = [{ name: 'rifle', cooldown: 500, range: 20 }];
-    enemyFixture.squad.VisionRange = 96;
+    const longRange = enemyFixture.addUnit(0, 0);
+    const shortRange = enemyFixture.addUnit(16, 0);
+    longRange.weapon = [{ name: 'rifle', cooldown: 500, range: 64 }];
+    shortRange.weapon = [{ name: 'rifle', cooldown: 0, range: 8 }];
+    longRange.squad = shortRange.squad = null;
 
     const friendlyFixture = fixture();
-    const friendly = friendlyFixture.addUnit(20, 0);
-    friendly.scene = enemyFixture.scene;
-    friendlyFixture.squad.scene = enemyFixture.scene;
-    enemyFixture.scene.Squads.push(friendlyFixture.squad);
-    enemyFixture.registered.add(friendly);
-    enemyFixture.squad.Target = friendlyFixture.squad;
+    const friendly = friendlyFixture.addUnit(48, 0);
+    longRange.Target = shortRange.Target = friendly;
 
     Object.setPrototypeOf(enemyFixture.scene, GameScene.prototype);
-    let ordersIssued = 0;
-    enemyFixture.scene.IssueContextualOrder = () => { ordersIssued++; };
-
-    enemyFixture.squad.isMoving = true;
-    enemyFixture.squad.CurrentOrder = { type: 'Move', destination: { x: 20, y: 0 }, path: [] };
-    enemy.isMoving = true;
-    let movementStopped = false;
-    enemy.activeTween = { stop: () => { movementStopped = true; } };
+    const requests = [];
+    enemyFixture.scene.map = {
+        worldToTileXY: (x, y) => ({ x: Math.floor(x / 16), y: Math.floor(y / 16) }),
+        getTileAtWorldXY: (x, y) => ({ x: Math.floor(x / 16), y: Math.floor(y / 16) }),
+        getTileAt: (x, y, nonNull, layer) => layer ? null : ({
+            getLeft: () => x * 16, getRight: () => x * 16 + 16,
+            getTop: () => y * 16, getBottom: () => y * 16 + 16
+        })
+    };
+    enemyFixture.scene.easystar = {
+        findPath: (x, y, endX, endY, callback) => requests.push({ x, y, endX, endY, callback }),
+        calculate() {}
+    };
+    enemyFixture.scene.tweens = { add: () => ({ stop() {} }) };
+    for (const member of [longRange, shortRange]) {
+        member.anims.isPlaying = true;
+        member.setFlipX = () => {};
+        member.isMoving = true;
+        member.activeTween = { stop() {} };
+    }
 
     let tree = new RTree();
-    tree.insert({ left: enemy.x, top: enemy.y, right: enemy.x, bottom: enemy.y, unit: enemy });
     tree.insert({ left: friendly.x, top: friendly.y, right: friendly.x, bottom: friendly.y, unit: friendly });
-    enemyFixture.scene.updateEnemyPursuit(enemyFixture.squad, tree);
+    longRange.updatePursuit(tree, [friendly]);
+    shortRange.updatePursuit(tree, [friendly]);
+    assert.equal(longRange.isMoving, false);
+    assert.equal(shortRange.isMoving, true);
+    assert.equal(requests.length, 1);
+    assert.deepEqual([requests[0].x, requests[0].y, requests[0].endX, requests[0].endY], [1, 0, 3, 0]);
+    requests[0].callback([{ x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 0 }]);
+    assert.equal(shortRange.isMoving, true);
 
-    assert.equal(movementStopped, true);
-    assert.equal(enemyFixture.squad.CurrentOrder.type, 'Idle');
-    assert.equal(ordersIssued, 0);
+    shortRange.setPosition(40, 0);
+    shortRange.updatePursuit(tree, [friendly]);
+    assert.equal(shortRange.isMoving, false);
 
-    friendly.setPosition(21, 0);
-    enemyFixture.squad.repathCooldown = 0;
+    friendly.setPosition(120, 0);
+    longRange.repathCooldown = shortRange.repathCooldown = 0;
     tree = new RTree();
-    tree.insert({ left: enemy.x, top: enemy.y, right: enemy.x, bottom: enemy.y, unit: enemy });
     tree.insert({ left: friendly.x, top: friendly.y, right: friendly.x, bottom: friendly.y, unit: friendly });
-    enemyFixture.scene.updateEnemyPursuit(enemyFixture.squad, tree);
+    longRange.updatePursuit(tree, [friendly]);
+    shortRange.updatePursuit(tree, [friendly]);
+    assert.equal(requests.length, 3);
+    assert.deepEqual([requests[1].x, requests[2].x], [0, 2]);
+});
 
-    assert.equal(ordersIssued, 1);
-    assert.equal(enemyFixture.squad.repathCooldown, 1000);
+test('entering range cancels a pending pursuit path, including a same-tile path', () => {
+    const enemyFixture = fixture(true);
+    const enemy = enemyFixture.addUnit(0, 0);
+    enemy.squad = null;
+    enemy.weapon = [{ name: 'rifle', cooldown: 0, range: 8 }];
+    const friendlyFixture = fixture();
+    const friendly = friendlyFixture.addUnit(12, 0);
+    enemy.Target = friendly;
+    Object.setPrototypeOf(enemyFixture.scene, GameScene.prototype);
+    const requests = [];
+    const tweens = [];
+    enemyFixture.scene.map = {
+        worldToTileXY: () => ({ x: 0, y: 0 }),
+        getTileAtWorldXY: () => ({ x: 0, y: 0 }),
+        getTileAt: (x, y, nonNull, layer) => layer ? null : ({
+            getLeft: () => 0, getRight: () => 16, getTop: () => 0, getBottom: () => 16
+        })
+    };
+    enemyFixture.scene.easystar = {
+        findPath: (x, y, endX, endY, callback) => requests.push(callback),
+        calculate() {}
+    };
+    enemyFixture.scene.tweens = { add: config => { tweens.push(config); return { stop() {} }; } };
+    enemy.anims.isPlaying = true;
+    enemy.setFlipX = () => {};
+    let tree = new RTree();
+    tree.insert({ left: friendly.x, top: friendly.y, right: friendly.x, bottom: friendly.y, unit: friendly });
+    enemy.updatePursuit(tree, [friendly]);
+    assert.equal(requests.length, 1);
+
+    friendly.setPosition(8, 0);
+    tree = new RTree();
+    tree.insert({ left: friendly.x, top: friendly.y, right: friendly.x, bottom: friendly.y, unit: friendly });
+    enemy.updatePursuit(tree, [friendly]);
+    requests[0]([]);
+    assert.equal(tweens.length, 0);
+
+    friendly.setPosition(12, 0);
+    enemy.repathCooldown = 0;
+    tree = new RTree();
+    tree.insert({ left: friendly.x, top: friendly.y, right: friendly.x, bottom: friendly.y, unit: friendly });
+    enemy.updatePursuit(tree, [friendly]);
+    requests[1]([]);
+    assert.equal(enemy.isMoving, true);
+    assert.deepEqual([tweens[0].x, tweens[0].y], [12, 0]);
+});
+
+test('squadless enemies choose and replace targets independently', () => {
+    const { scene, addUnit } = fixture(true);
+    const first = addUnit(0, 0);
+    const second = addUnit(100, 0);
+    first.squad = second.squad = null;
+    first.weapon = second.weapon = [{ name: 'rifle', cooldown: 0, range: 1 }];
+    first.pursue = second.pursue = () => {};
+    const friendlyFixture = fixture();
+    const nearFirst = friendlyFixture.addUnit(20, 0);
+    const nearSecond = friendlyFixture.addUnit(90, 0);
+    Object.setPrototypeOf(scene, GameScene.prototype);
+    scene.map = { getTileAtWorldXY: () => ({ x: 0, y: 0 }), getTileAt: () => null };
+    scene.easystar = { calculate() {} };
+    const tree = new RTree();
+    for (const unit of [nearFirst, nearSecond]) {
+        tree.insert({ left: unit.x, top: unit.y, right: unit.x, bottom: unit.y, unit });
+    }
+
+    first.updatePursuit(tree, [nearFirst, nearSecond]);
+    second.updatePursuit(tree, [nearFirst, nearSecond]);
+    assert.equal(first.Target, nearFirst);
+    assert.equal(second.Target, nearSecond);
+    nearFirst.Alive = false;
+    first.updatePursuit(tree, [nearSecond]);
+    assert.equal(first.Target, nearSecond);
+    assert.equal(second.Target, nearSecond);
+});
+
+test('timeline enemy waves preserve unit counts and use a shared spawn marker', () => {
+    const scene = Object.assign(Object.create(GameScene.prototype), {
+        EnemySpawnPoints: [{ x: 12, y: 34 }],
+        mapKey: 'test-map'
+    });
+    const spawned = [];
+    scene.CreateEnemyUnit = (x, y, type) => spawned.push({ x, y, type });
+    for (const [file, fiends, zombies, waves] of [
+        ['Map_01.ts', 2, 8, 4], ['Map_02.ts', 4, 12, 9]
+    ]) {
+        const source = readFileSync(path.resolve(__dirname, '..', 'src', 'data', 'Maps', file), 'utf8');
+        const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+        const module = { exports: {} };
+        vm.runInNewContext(code, {
+            module, exports: module.exports,
+            require: () => ({ MS_PER_IN_GAME_DAY: 1, dedent: strings => strings.join('') })
+        });
+        const timeline = module.exports.default.Timeline;
+        assert.equal(timeline.length, waves);
+        for (const event of timeline) {
+            spawned.length = 0;
+            scene.spawnEnemyUnits(event.SpawnEnemyUnits);
+            assert.equal(spawned.filter(unit => unit.type === 'blight_fiend').length, fiends);
+            assert.equal(spawned.filter(unit => unit.type === 'zombie').length, zombies);
+            assert.ok(spawned.every(unit => unit.x === 12 && unit.y === 34));
+        }
+    }
+    scene.EnemySpawnPoints = [];
+    assert.throws(() => scene.spawnEnemyUnits([{ UnitType: 'zombie', Quantity: 1 }]), /no EnemySpawn markers/);
+});
+
+test('enemy spawning registers hidden standalone hostile units', () => {
+    class EnemyUnit {
+        constructor(scene, x, y, type) { Object.assign(this, { scene, x, y, type, squad: null }); }
+        setVisible(visible) { this.visible = visible; return this; }
+    }
+    const source = readFileSync(path.resolve(__dirname, '..', 'src', 'scenes', 'Game.ts'), 'utf8');
+    const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+    const module = { exports: {} };
+    vm.runInNewContext(code, {
+        module, exports: module.exports,
+        require: name => {
+            if (name === '../objects/Unit') return { Unit: EnemyUnit };
+            if (name === '../data/Enemy_Units') return { default: { zombie: {} } };
+            return {};
+        },
+        Phaser
+    });
+    const created = [];
+    const scene = Object.assign(Object.create(module.exports.GameScene.prototype), {
+        map: { getTileAtWorldXY: () => ({ getLeft: () => 10, getRight: () => 20, getTop: () => 30, getBottom: () => 40 }) },
+        Units: { add: unit => created.push(unit) }
+    });
+    const unit = scene.CreateEnemyUnit(12, 34, 'zombie');
+    assert.deepEqual([unit.x, unit.y, unit.type, unit.Hostile, unit.visible, unit.squad], [10, 30, 'zombie', true, false, null]);
+    assert.equal(created[0], unit);
+    assert.throws(() => scene.CreateEnemyUnit(12, 34, 'unknown'), /Unknown enemy unit type/);
 });
 
 test('incapacitated members stop their tweens, follow the new leader, and do not delay orders', () => {
@@ -501,7 +759,7 @@ test('RTree healing finds multiple squads across tents without stacking overlapp
     assert.equal(secondUnit.health, 6);
 });
 
-test('destroyed tents and enemy squads do not heal', () => {
+test('destroyed tents do not heal', () => {
     const friendly = fixture();
     const unit = friendly.addUnit();
     unit.health = 1;
@@ -509,13 +767,31 @@ test('destroyed tents and enemy squads do not heal', () => {
     tent.active = false;
     updateSquad(friendly.squad, 0, 2000);
     assert.equal(unit.health, 1);
-    const enemy = fixture(true);
-    const hostile = enemy.addUnit();
-    hostile.health = 1;
-    enemy.addTent();
-    updateSquad(enemy.squad, 0, 2000);
-    assert.equal(enemy.squad.healing, false);
-    assert.equal(hostile.health, 1);
+});
+
+test('destroyed buildings remove their explosion light after the tween completes', () => {
+    const { scene, addTent } = fixture();
+    const building = addTent();
+    building.ID = 'tent0';
+    building.scene = scene;
+    const light = {};
+    let removedLight;
+    let complete;
+    const explosion = { x: 0, y: 0, play() { return this; }, on() { return this; } };
+    scene.Objectives = {};
+    scene.lights = { addLight: () => light, removeLight: value => { removedLight = value; } };
+    scene.sound = { play() {} };
+    scene.add = {
+        sprite: () => explosion,
+        tween: () => ({ on: (event, callback) => { complete = callback; } })
+    };
+    building.destroy = function () { this.active = false; this.scene = undefined; };
+
+    building.remove();
+    assert.equal(building.scene, undefined);
+    assert.equal(scene.Buildings.tent0, undefined);
+    complete();
+    assert.equal(removedLight, light);
 });
 
 test('medics heal and revive their own squad after the damage cooldown without stacking with tents', () => {
@@ -608,21 +884,21 @@ test('dead attackers and dead targets cannot fire, including already queued burs
     scene.time = { delayedCall: (_delay, callback) => calls.push(callback) };
     const weapon = { name: 'rifle', cooldown: 0, range: 100 };
     attacker.Alive = false;
-    attacker.attack(target, attacker, weapon);
+    attacker.attack(target, weapon);
     assert.equal(calls.length, 0);
     attacker.Alive = true;
     target.Alive = false;
-    attacker.attack(target, attacker, weapon);
+    attacker.attack(target, weapon);
     assert.equal(calls.length, 0);
     const building = Object.assign(Object.create(Building.prototype), { active: true, Health: 500 });
-    attacker.attack(building, attacker, weapon);
+    attacker.attack(building, weapon);
     assert.equal(calls.length, 2);
     attacker.Alive = false;
     calls.forEach(callback => callback());
     assert.equal(building.Health, 500);
     calls.length = 0;
     attacker.Alive = target.Alive = true;
-    attacker.attack(target, attacker, weapon);
+    attacker.attack(target, weapon);
     target.Alive = false;
     calls.forEach(callback => callback());
     assert.equal(target.health, 10);
@@ -665,10 +941,40 @@ test('target selection ignores units killed after the spatial tree was built', (
     const attacker = addUnit();
     const target = addUnit();
     target.Hostile = true;
+    target.getData = () => true;
     const tree = { search: () => [{ unit: target }] };
-    assert.equal(GameScene.prototype.findTarget.call({}, attacker, tree, 100), target);
+    assert.equal(attacker.findTarget(tree, 100), target);
     target.Alive = false;
-    assert.equal(GameScene.prototype.findTarget.call({}, attacker, tree, 100), null);
+    assert.equal(attacker.findTarget(tree, 100), null);
+});
+
+test('units prioritize enemy units over destroy objectives and enemies never attack buildings', () => {
+    const { scene, addUnit } = fixture();
+    const attacker = addUnit();
+    const target = addUnit(10, 0);
+    target.Hostile = true;
+    target.getData = () => true;
+    const building = Object.assign(Object.create(Building.prototype), {
+        ID: 'objective', getBounds: () => ({ left: 15, top: -1, right: 25, bottom: 1 })
+    });
+    const tree = { search: () => [{ building }, { unit: target }] };
+    scene.Objectives = { objective: { BuildingID: 'objective', BuildingObjType: 'Destroy' } };
+    attacker.weapon = [{ name: 'rifle', cooldown: 0, range: 20 }];
+    const attacks = [];
+    attacker.attack = value => attacks.push(value);
+
+    attacker.attackTargets(tree);
+    assert.equal(attacks.pop(), target);
+    target.inBuilding = 'shelter';
+    attacker.attackTargets(tree);
+    assert.equal(attacks.pop(), building);
+    scene.Objectives.objective.BuildingObjType = 'Hold';
+    attacker.attackTargets(tree);
+    assert.equal(attacks.length, 0);
+    scene.Objectives.objective.BuildingObjType = 'Destroy';
+    attacker.Hostile = true;
+    attacker.attackTargets(tree);
+    assert.equal(attacks.length, 0);
 });
 
 test('scene updates keep casualties hidden without ending the game for a recoverable squad', () => {
@@ -706,16 +1012,22 @@ test('revived members join the combat tree and active units on the next frame', 
     casualty.weapon = [{ name: 'rifle', cooldown: 0, range: 100 }];
     const tent = addTent();
     tent.update = () => {};
+    tent.getBounds = () => ({ left: tent.x, top: tent.y, right: tent.x + tent.width, bottom: tent.y + tent.height });
     const enemyFixture = fixture(true);
     const enemy = enemyFixture.addUnit(10, 0);
     enemy.scene = scene;
-    enemy.squad.scene = scene;
-    enemy.squad.VisionRange = 96;
+    enemy.squad = null;
+    enemy.onDied = null;
     enemy.weapon = [{ name: 'rifle', cooldown: 0, range: 100 }];
-    scene.Squads.push(enemy.squad);
     registered.add(enemy);
     let indexedRevived = false;
     let revivedCanAttack = false;
+    casualty.attackTargets = () => { revivedCanAttack = true; };
+    enemy.attackTargets = tree => {
+        indexedRevived = tree.search({ minX: -100, minY: -100, maxX: 100, maxY: 100 })
+            .some(node => node.unit === casualty);
+    };
+    enemy.updatePursuit = () => {};
     Object.setPrototypeOf(scene, GameScene.prototype);
     Object.assign(scene, {
         gameReady: true,
@@ -723,16 +1035,8 @@ test('revived members join the combat tree and active units on the next frame', 
         easystar: { calculate() {} },
         input: { keyboard: { checkDown: () => false } },
         cursors: Object.fromEntries(['up', 'down', 'left', 'right'].map(key => [key, { isDown: false }])),
-        DaytimeDelta: -10000, Objectives: {},
-        UI: { ShowGameOverScreen() {} },
-        findTarget(unit, tree) {
-            if (unit === casualty) revivedCanAttack = true;
-            if (unit === enemy) {
-                indexedRevived = tree.search({ minX: -100, minY: -100, maxX: 100, maxY: 100 })
-                    .some(node => node.unit === casualty);
-            }
-            return null;
-        }
+        DaytimeDelta: -10000, Objectives: {}, SupportAbilities: {},
+        UI: { ShowGameOverScreen() {} }
     });
     scene.update(0, 7000);
     assert.equal(squad.healing, true);

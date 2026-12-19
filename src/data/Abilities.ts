@@ -8,13 +8,6 @@ const Abilities: Record<string, AbilityDefinition> = {
         Targeting: "Radius",
     },
 
-    "mortar_barrage": {
-        Name: "Mortar Barrage",
-        Description: "Call in a sustained mortar strike on a targeted area, delivering several explosive shells to the location over an extended period, has reasonable accuracy, but beware of friendly fire.",
-        Cooldown: 30000,
-        Targeting: "Radius",
-    },
-
     "rocket_barrage": {
         Name: "Rocket Barrage",
         Description: "Quickly launches a huge barrage of rockets on a targeted area, delivering several many explosive rockets. Accuracy is not guaranteed, but saturation of the area is likely to cause significant damage to all units within it, including friendly units.",

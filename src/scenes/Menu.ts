@@ -1,8 +1,8 @@
 import BasePlayerSaveData from '../data/BasePlayerSaveData';
-import { DefaultTextStyle, PlayRandomClickSound } from '../utils';
+import { DefaultTextStyle, PlayRandomClickSound, difficultyMap, getMusicVolume } from '../utils';
 import { Research } from '../data/Research';
 import { Codex } from '../data/Codex';
-import { mapFileNameToKey } from '../data/Maps';
+import { mapFileNameToKey, normalMissionNames } from '../data/Maps';
 import { MapButton } from '../objects/MapButton';
 import { MenuButton } from '../objects/MenuButton';
 import WorldData from '../maps/worldmap.world';
@@ -51,6 +51,7 @@ export class Menu extends Phaser.Scene {
     public SquadsPanelChildren: Phaser.GameObjects.Text[] = [];
     public DifficultyBackground!: Phaser.GameObjects.Rectangle;
     public showSplash: boolean = true;
+    private menuMusic: Phaser.Sound.BaseSound | null = null;
 
     constructor () {
         super("Menu");
@@ -60,10 +61,24 @@ export class Menu extends Phaser.Scene {
 
     init(data: any) {
         this.showSplash = data.showSplash;
+        
         if ( data && data.postGameData) {
-            this.PlayerSavedData.ResearchPoints += data.postGameData.earnedRP;
-            if ( !this.PlayerSavedData.Progress[data.mapKey].completed && data.postGameData.victory)
-                this.PlayerSavedData.Progress[data.mapKey].completed = true;
+            const postGameData = data.postGameData;
+            this.PlayerSavedData.ResearchPoints += postGameData.earnedRP;
+            const progress = this.PlayerSavedData.Progress[postGameData.mapKey];
+
+            if (progress && postGameData.victory) {
+                progress.completed = true;
+                let DifficultyCompleted = difficultyMap[postGameData.difficulty];
+                const highestDifficulty = progress.completedHighestDifficulty;
+                if (highestDifficulty === null ) {
+                    progress.completedHighestDifficulty = DifficultyCompleted;
+                } else if (DifficultyCompleted > highestDifficulty) {
+                    progress.completedHighestDifficulty = DifficultyCompleted;
+                }
+
+            }
+
             localStorage.setItem("Deadfall1949_SaveData", JSON.stringify(this.PlayerSavedData));
         }
     }
@@ -73,12 +88,47 @@ export class Menu extends Phaser.Scene {
         this.armyPointsTotal.setText(`Army Value: ${this.AssignedResearchPoints}`);
     }
 
+    private isMissionUnlocked(mapName: string): boolean {
+        if (mapName === "Map_Endless") {
+            return normalMissionNames.every(name => this.PlayerSavedData.Progress[name]?.completed);
+        }
+
+        const missionIndex = normalMissionNames.indexOf(mapName);
+        if (missionIndex === 0) return true;
+        if (missionIndex < 0) return false;
+
+        const previousMission = normalMissionNames[missionIndex - 1];
+        return this.PlayerSavedData.Progress[previousMission]?.completed ?? false;
+    }
+
     create () {
+
+        this.selectedMap = null;
+        this.SelectedResearchItem = null;
+        this.AssignedResearchPoints = 0;
+        this.ResearchNodes = {};
+        this.DifficultyButtons = [];
+        this.HelpPanelChildren = [];
+        this.enemyUnitsPanelChildren = [];
+        this.playerUnitsPanelChildren = [];
+        this.playerWeaponsPanelChildren = [];
+        this.enemyWeaponsPanelChildren = [];
+        this.buildingsPanelChildren = [];
+        this.AbilitiesPanelChildren = [];
+        this.SquadsPanelChildren = [];
 
         this.input.setDefaultCursor(`url(${Cursor1}), pointer`);
 
         this.buttons = [];
-        this.sound.add('MenuTheme', { loop: true, volume: 0.2, detune: 0 }).play();
+        const musicVolume = getMusicVolume(this);
+        this.menuMusic = this.sound.add('MenuTheme', { loop: true, volume: musicVolume, detune: 0 });
+        this.menuMusic.play({ volume: musicVolume });
+
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            if (this.menuMusic?.isPlaying) this.menuMusic.stop();
+            this.menuMusic?.destroy();
+            this.menuMusic = null;
+        });
 
         let navBackground = this.add.rectangle(1, 0, this.scale.width - 1, 32, 0x021807).setOrigin(0, 0).setAlpha(1).setStrokeStyle(1, 0x00cc99);
         const campaignButton = new MenuButton(this, 1, 1, "Campaign", () => { this.switchLayer(this.campaignLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
@@ -114,24 +164,14 @@ export class Menu extends Phaser.Scene {
         /* Build map from world file */
         WorldData.maps.forEach((entry: { fileName: string, x: number, y: number, width: number, height: number }) => {
 
-            const relatedImageKey = mapFileNameToKey[entry.fileName].mapKey;
+            const map = mapFileNameToKey[entry.fileName];
+            if (!map) return;
+
+            const relatedImageKey = map.mapKey;
             if (!this.textures.exists(relatedImageKey)) return;
 
-            // check if previous map has been completed:
-            let previousCompleted = false;
-            if ( mapFileNameToKey[entry.fileName].mapName != "Map_01") {
-                if (mapFileNameToKey[entry.fileName].isMission) {
-                    const mapKey = mapFileNameToKey[entry.fileName].mapName;
-                    const previousMapKey = `Map_${String(Number(mapKey.split('_')[1]) - 1).padStart(2, '0')}`;
-                    if (previousMapKey in this.PlayerSavedData.Progress && !this.PlayerSavedData.Progress[previousMapKey].completed) {
-                        previousCompleted = true;
-                    }
-                }
-            }
-
-            if (mapFileNameToKey[entry.fileName].isMission && !previousCompleted) {
-                const mapKey = mapFileNameToKey[entry.fileName].mapName;
-                const btn = new MapButton(this, cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey, mapKey, { x: 0, y: 0 });
+            if (map.isMission && this.isMissionUnlocked(map.mapName)) {
+                const btn = new MapButton(this, cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey, map.mapName, { x: 0, y: 0 });
                 this.buttons.push(btn);
                 this.campaignLayer.add(btn);
             } else {
@@ -435,7 +475,7 @@ export class Menu extends Phaser.Scene {
 
         if ( layer == this.researchLayer ) {
             this.contentCamera.setZoom(1);
-            this.contentCamera.pan(this.ResearchNodes['command_squad_unlock'].x, this.ResearchNodes['command_squad_unlock'].y, 500, 'Power2');
+            this.contentCamera.pan(this.ResearchNodes['expeditionary_force_unlock'].x, this.ResearchNodes['expeditionary_force_unlock'].y, 500, 'Power2');
             this.buttons.forEach(btn => {
                 btn.outline.setVisible(false);
             });

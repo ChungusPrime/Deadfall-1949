@@ -1,7 +1,7 @@
 import Buildings from "../data/Buildings";
 import { GameScene } from "../scenes/Game";
 import { Squad } from "./Squad";
-import { ResourceSpriteMap } from "../utils";
+import { ResourceSpriteMap, getSFXVolume } from "../utils";
 import Squads from "../data/Player_Squads";
 
 export default class Building extends Phaser.Physics.Arcade.Sprite {
@@ -38,24 +38,28 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
     public healingArea!: Phaser.GameObjects.Arc;
 
     constructor(scene: GameScene, object: Phaser.Types.Tilemaps.TiledObject) {
+        const definition = Buildings[object.type];
+        if (!definition) {
+            throw new Error(`Unknown building type "${object.type || "(empty)"}" for Tiled object ${object.id ?? "(unknown)"}.`);
+        }
 
-        super(scene, object.x ?? 0, object.y ?? 0, 'TheRoguelikeAlpha', Buildings[object.type].SpriteFrame);
+        super(scene, object.x ?? 0, object.y ?? 0, 'TheRoguelikeAlpha', definition.SpriteFrame);
 
         this.scene = scene;
-        this.MaxCapacity = Buildings[object.type].SquadCapacity ?? 0;
-        this.AllowSupportAbilities = Buildings[object.type].AllowSupportAbilities ?? false;
-        this.HealingRadius = Buildings[object.type].HealingRadius ?? 0;
+        this.MaxCapacity = definition.SquadCapacity ?? 0;
+        this.AllowSupportAbilities = definition.AllowSupportAbilities ?? false;
+        this.HealingRadius = definition.HealingRadius ?? 0;
 
-        if ( Buildings[object.type].Resources )
-            this.Resources = Buildings[object.type].Resources ?? {};
+        if ( definition.Resources )
+            this.Resources = definition.Resources;
 
-        if ( Buildings[object.type].ResourceProduction )
-            this.Production = Buildings[object.type].ResourceProduction ?? {};
+        if ( definition.ResourceProduction )
+            this.Production = definition.ResourceProduction;
 
-        if ( Buildings[object.type].CanProduce )
-            this.CanProduce = Buildings[object.type].CanProduce ?? [];
+        if ( definition.CanProduce )
+            this.CanProduce = definition.CanProduce;
 
-        this.Health = Buildings[object.type].Health ?? 500;
+        this.Health = definition.Health ?? 500;
         this.Type = object.type;
         this.Name = object.name;
         this.ID = object.properties[0].value ?? null;
@@ -66,11 +70,17 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
         .setDepth(1)
         .setLighting(true)
         .setInteractive({ useHandCursor: true })
-
+        .on('pointerover', () => {
+            this.setTint(0xaaaaaa);
+        }).on('pointerout', () => {
+            this.clearTint();
+        })
         .on('pointerdown', (pointer: Phaser.Input.Pointer, localX: number, localY: number, event: Phaser.Types.Input.EventData) => {
             console.log(this);
-            if ( pointer.leftButtonDown() )
-                return scene.SelectBuilding(this.ID);
+            if ( pointer.leftButtonDown() ) {
+                this.scene.selectedBuilding = this;
+                return this.scene.UI!.selectBuildingUI(this);
+            }
             else if ( pointer.rightButtonDown() && scene.selectedSquad ) {
                 event.stopPropagation();
 
@@ -166,9 +176,10 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
             explosionSprite.destroy();
         });
 
-        let light = this.scene.lights.addLight(explosionSprite.x, explosionSprite.y, 196, 0xFE9900, 1);
+        const lights = this.scene.lights;
+        const light = lights.addLight(explosionSprite.x, explosionSprite.y, 196, 0xFE9900, 1);
 
-        this.scene.sound.play('Bazooka_Close_1', { volume: 0.5, loop: false });
+        this.scene.sound.play('Bazooka_Close_1', { volume: getSFXVolume(this.scene), loop: false });
 
         this.scene.add.tween({
             targets: light,
@@ -179,9 +190,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
             repeat: 0,
             ease: 'Sine.easeInOut'
         }).on('complete', () => {
-            if (light) {
-                this.scene.lights.removeLight(light);
-            }
+            lights.removeLight(light);
         });
 
         if ( this.healingArea ) {
@@ -218,7 +227,7 @@ export default class Building extends Phaser.Physics.Arcade.Sprite {
                         this.CurrentBuildingOrder.Completed = true;
                         console.log(`Building order completed: ${this.CurrentBuildingOrder.Type}`)
                         if ( this.CurrentBuildingOrder.Type === "combat_engineer_squad" ) {
-                            this.scene.CreateSquad(this.getCenter().x, this.getCenter().y, "combat_engineer_squad", false);
+                            this.scene.CreateSquad(this.getCenter().x, this.getCenter().y, "combat_engineer_squad");
                         }
                         this.CurrentBuildingOrder = { Type: "", Target: 0, Progress: 0, Completed: false };
                         this.scene.UI!.BuildingProgressText.setText(`0/0`);

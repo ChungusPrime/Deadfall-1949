@@ -70,13 +70,9 @@ export default class CodexItem extends Phaser.GameObjects.Text {
                 `);
             } else if ( codexType === "Enemy_Units" ) {
                 this.scene.selectedMissionDescriptionText.setText(dedent`
-                    ${Codex['Enemy_Units'][codexID].Description}
                     Health: ${Codex['Enemy_Units'][codexID].Health}
                     Weapon: ${Codex['Enemy_Units'][codexID].Weapon.map((w: any) => Codex['Enemy_Weapons'][w].Name).join(", ")}
                     Move Speed: ${Codex['Enemy_Units'][codexID].MoveSpeed}
-                    Scavenging Skill: ${Codex['Enemy_Units'][codexID].ScavengingSkill}
-                    Building Skill: ${Codex['Enemy_Units'][codexID].BuildingSkill}
-                    Production Skill: ${Codex['Enemy_Units'][codexID].ProductionSkill}
                 `);
             }
 

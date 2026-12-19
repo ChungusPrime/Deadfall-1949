@@ -7,6 +7,12 @@ export const Buildings: Record<string, BuildingDefinition> = {
         SquadCapacity: 1,
     },
 
+    "Bridge": {
+        Name: "Bridge",
+        Description: "A strategic crossing that can be destroyed to block enemy movement.",
+        SpriteFrame: 2627,
+    },
+
     "CommandBunker": {
         Name: "Command Bunker",
         Description: "Central command structure for coordinating military operations.",

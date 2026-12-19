@@ -8,6 +8,7 @@ const Enemy_Units: Record<string, UnitDefinition> = {
         Hazard_Res: 5,
         Weapon_Skill: 90,
         SpriteFrame: 5,
+        MoveSpeed: 10,
         MoveAnim: "zombie-move"
     },
     "blight_fiend": {
@@ -19,6 +20,7 @@ const Enemy_Units: Record<string, UnitDefinition> = {
         Hazard_Res: 5,
         Weapon_Skill: 90,
         SpriteFrame: 8,
+        MoveSpeed: 10,
         MoveAnim: "blight-fiend-move"
     },
 };

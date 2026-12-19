@@ -1,7 +1,7 @@
 type AbilityDefinition = {
     Name: string;
     Description: string;
-    Cooldown?: number;
+    Cooldown: number;
     Targeting?: "Point" | "Line" | "Radius";
 }
 
@@ -82,7 +82,7 @@ type MapDefinition = {
         Day: number;
         Hour: number;
         Minute: number;
-        SpawnEnemySquads?: { Quantity: number; SquadType: string; SpawnLocation: { x: number; y: number }; }[];
+        SpawnEnemyUnits?: { Quantity: number; UnitType: string; }[];
     }[];
 }
 
@@ -129,6 +129,8 @@ type UnitDefinition = {
     HealingRadius?: number;
     /** The animation key for the unit's movement animation */
     MoveAnim?: string;
+    /** The movement speed of an independent unit */
+    MoveSpeed?: number;
 }
 
 type WeaponDefinition = {
@@ -148,7 +150,7 @@ type BasePlayerSaveDataType = {
     Progress: {
         [mapName: string]: {
             completed: boolean;
-            completedHighestDifficulty: string | null; // changed from number to string to allow for difficulty levels like "Easy", "Medium", "Hard"
+            completedHighestDifficulty: number | null;
         }
     };
     ResearchPoints: number;
@@ -161,6 +163,7 @@ type BasePlayerSaveDataType = {
     Options: {
         'MusicVolume': number;
         'SFXVolume': number;
+        'VoiceVolume': number;
         'FriendlyUnitsAlwaysOutline': boolean;
         'EnemyUnitsAlwaysOutline': boolean;
     };

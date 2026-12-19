@@ -27,7 +27,7 @@ export default class ResearchItem extends Phaser.GameObjects.Rectangle {
 
         this.setPosition(x, y);
 
-        this.StatusIcon = this.scene.add.image(this.getCenter().x, this.getCenter().y, 'padlock').setOrigin(0.5, 0.5).setScale(0.5).setDisplaySize(16, 16).setTint(0x00cc99).setTintMode(Phaser.TintModes.FILL).setDepth(2);
+        this.StatusIcon = this.scene.add.sprite(this.getCenter().x, this.getCenter().y, 'Icons', 10).setOrigin(0.5, 0.5).setScale(0.5).setDisplaySize(16, 16).setTint(0x00cc99).setTintMode(Phaser.TintModes.FILL).setDepth(2);
 
         this.scene = scene;
         this.researchKey = researchKey;
@@ -139,9 +139,9 @@ export default class ResearchItem extends Phaser.GameObjects.Rectangle {
 
     updateStatusIcon() {
         if ( this.scene.PlayerSavedData.Research[this.researchKey].assigned == true ) {
-            this.StatusIcon.setTexture('checkbox').setVisible(true);
+            this.StatusIcon.setFrame(11).setVisible(true);
         } else if ( this.scene.PlayerSavedData.Research[this.researchKey].unlocked == false ) {
-            this.StatusIcon.setTexture('padlock').setVisible(true);
+            this.StatusIcon.setFrame(10).setVisible(true);
         } else {
             this.StatusIcon.setVisible(false);
         }

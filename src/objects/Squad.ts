@@ -6,6 +6,8 @@ import SquadListBanner from './SquadListBanner';
 
 export class Squad extends Phaser.GameObjects.Group {
 
+    private static readonly FORMATION_RADIUS = 4;
+
     public leadUnit!: Unit;
     public members: Unit[] = [];
     public scene: GameScene;
@@ -21,8 +23,6 @@ export class Squad extends Phaser.GameObjects.Group {
     public BuildingSkill: number = 5;
     public ScoutingSkill: number = 5;
     public VisionRange: number = 96;
-    public Target: Squad | null = null;
-    public repathCooldown: number = 0;
     private pathRequestID: number = 0;
     private pathRequestPending: boolean = false;
     public SquadType: string = "";
@@ -37,7 +37,7 @@ export class Squad extends Phaser.GameObjects.Group {
         path: null
     };
 
-    constructor(scene: GameScene, x: number, y: number, type: string, hostile: boolean = false) {
+    constructor(scene: GameScene, x: number, y: number, type: string) {
 
         super(scene);
         this.scene = scene;
@@ -50,16 +50,11 @@ export class Squad extends Phaser.GameObjects.Group {
             if (pointer.leftButtonDown()) this.select();
         }).setVisible(false);
 
-        if ( hostile ) {
-            this.setHostile();
-        }
-
         this.MoveSpeed = Squads[type].MoveSpeed ? Squads[type].MoveSpeed : 8;
         this.SquadType = type.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
         this.ProductionSkill = Squads[type].ProductionSkill ? Squads[type].ProductionSkill : 5;
         this.ScavengingSkill = Squads[type].ScavengingSkill ? Squads[type].ScavengingSkill : 5;
         this.VisionRange = Squads[type].VisionRange ? Squads[type].VisionRange : 96;
-        this.Hostile = hostile;
 
         // get tile at xy
         const tile = scene.map.getTileAtWorldXY(x, y, true);
@@ -105,12 +100,6 @@ export class Squad extends Phaser.GameObjects.Group {
         this.members.forEach(member => { member.LevelUp() });
     }
 
-    public setHostile() {
-        this.Hostile = true;
-        this.members.forEach(member => { member.Hostile = true });
-        if (this.marker) this.marker.setTint(0xff0000);
-    }
-
     public select () {
         console.log(this);
         if ( this.Hostile ) return;
@@ -143,11 +132,11 @@ export class Squad extends Phaser.GameObjects.Group {
 
         this.marker.setPosition(this.leadUnit.getCenter().x, this.leadUnit.getCenter().y);
 
-        if (this.repathCooldown > 0) 
-            this.repathCooldown -= delta;
+        this.isMoving = this.Hostile
+            ? this.members.some(member => member.Alive && member.active && member.isMoving)
+            : Boolean(this.leadUnit?.Alive && this.leadUnit.active && this.leadUnit.isMoving);
 
-        if (this.CurrentOrder.type === 'Idle') return;
-        if (this.members.some(member => member.Alive && member.active && member.isMoving)) return;
+        if (this.CurrentOrder.type === 'Idle' || this.isMoving) return;
         this.completeCurrentOrder();
 
     }
@@ -231,12 +220,6 @@ export class Squad extends Phaser.GameObjects.Group {
         this.scene.easystar.calculate();
     }
 
-    public ReactToAttack(attacker: Squad): void {
-        if (!this.Hostile || this.Target) return;
-        this.Target = attacker;
-        this.repathCooldown = 0;
-    }
-
     public HoldPosition(): void {
         if (!this.pathRequestPending && !this.isMoving && this.CurrentOrder.type === 'Idle') return;
 
@@ -247,32 +230,76 @@ export class Squad extends Phaser.GameObjects.Group {
         this.CurrentOrder = { type: 'Idle', path: null };
     }
 
-    private startMovement(command: SquadCommand, path: EasyStarPathArray): void {
-        const movingMembers = this.members.filter(member => member.Alive);
-        if (movingMembers.length === 0) return;
+    public resumeMemberMovement(member: Unit): void {
+        if (this.Hostile || member === this.leadUnit || this.CurrentOrder.type === 'Idle' || !this.leadUnit.isMoving) return;
 
-        this.CurrentOrder = { ...command, path };
-        this.isMoving = path.length > 0;
-        if (!this.isMoving) {
-            this.completeCurrentOrder();
-            return;
+        member.moveAlongPath(
+            this.leadUnit.currentPath,
+            this.MoveSpeed,
+            this.leadUnit.currentPathStep,
+            this.CurrentOrder.destination,
+            this.getFormationOffset(member)
+        );
+    }
+
+    private startMovement(command: SquadCommand, path: EasyStarPathArray): void {
+        const movingMembers = this.members.filter(member => member.Alive && member.active);
+        if (movingMembers.length === 0) return;
+        const destinationTile = path.length === 0 ? this.scene.map.worldToTileXY(command.destination.x, command.destination.y, true) : null;
+        const movementPath = destinationTile ? [{ x: destinationTile.x, y: destinationTile.y }] : path;
+        const finalPathStep = movementPath[movementPath.length - 1];
+        const finalTile = !this.Hostile && finalPathStep ? this.scene.map.getTileAt(finalPathStep.x, finalPathStep.y, true) : null;
+        const movementDestination = finalTile ? { x: (finalTile.getLeft() + finalTile.getRight()) / 2, y: (finalTile.getTop() + finalTile.getBottom()) / 2 } : command.destination;
+        const movementCommand: SquadCommand = { ...command, destination: movementDestination };
+
+        this.CurrentOrder = { ...movementCommand, path: movementPath };
+        if (this.Hostile) {
+            movingMembers.forEach(member => member.moveAlongPath(movementPath, this.MoveSpeed));
+            this.isMoving = movingMembers.some(member => member.isMoving);
+        } else {
+            const startStep = movementPath.length === 1 ? 0 : undefined;
+            this.leadUnit.moveAlongPath(movementPath, this.MoveSpeed, startStep, movementDestination, { x: 0, y: 0 });
+            movingMembers.filter(member => member !== this.leadUnit)
+                .forEach(member => member.moveAlongPath( movementPath, this.MoveSpeed, startStep, movementDestination, this.getFormationOffset(member)));
+            this.isMoving = this.leadUnit.isMoving;
         }
 
-        movingMembers.forEach(member => member.moveAlongPath(path, this.MoveSpeed));
+        if (!this.isMoving) {
+            this.completeCurrentOrder();
+        }
     }
 
     private completeCurrentOrder(): void {
-        
-        if (this.CurrentOrder.type === 'OccupyBuilding') {
-            const building = this.scene.Buildings[this.CurrentOrder.buildingID];
+        const completedOrder = this.CurrentOrder;
+
+        if (completedOrder.type === 'OccupyBuilding') {
+            const building = this.scene.Buildings[completedOrder.buildingID];
             if ( building.Squads.length < building.MaxCapacity) {
-                this.enterBuilding(this.CurrentOrder.buildingID);
+                this.enterBuilding(completedOrder.buildingID);
             }
         }
 
-        this.members.forEach(member => member.stopMovement());
+        if (this.Hostile || completedOrder.type === 'OccupyBuilding') {
+            this.members.forEach(member => member.stopMovement());
+        } else {
+            this.leadUnit.stopMovement();
+            this.members.filter(member => !member.Alive).forEach(member => member.stopMovement());
+        }
+
         this.isMoving = false;
         this.CurrentOrder = { type: 'Idle', path: null };
+    }
+
+    private getFormationOffset(member: Unit): WorldPosition {
+        const followers = this.members.filter(candidate => candidate !== this.leadUnit);
+        const index = followers.indexOf(member);
+        if (index === -1 || followers.length === 0) return { x: 0, y: 0 };
+
+        const angle = -Math.PI / 2 + (Math.PI * 2 * index) / followers.length;
+        return {
+            x: Math.cos(angle) * Squad.FORMATION_RADIUS,
+            y: Math.sin(angle) * Squad.FORMATION_RADIUS
+        };
     }
 
     private enterBuilding(buildingID: string): void {

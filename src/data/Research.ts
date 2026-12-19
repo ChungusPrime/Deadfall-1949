@@ -1,9 +1,9 @@
 export const Research: Record<string, ResearchItem> = {
 
     // -- Command Squad Upgrades --
-    "command_squad_unlock": {
-        Name: "Command Squad Deployment",
-        Description: "Your primary squad, the Command Squad is essential for leading your forces and coordinating operations. If your Command squad is killed, you will fail the mission.",
+    "expeditionary_force_unlock": {
+        Name: "Expeditionary Force",
+        Description: "Default starting technology. Grants deployment of the Command, Infantry and Combat Engineer Squads. The Command Squad is deployed for free at the start of each mission. If the Command Squad is killed, you will fail the mission.",
         Cost: 0,
         PointValue: 0,
         RelatedSquad: "command_squad",
@@ -18,7 +18,7 @@ export const Research: Record<string, ResearchItem> = {
         PointValue: 100,
         RelatedSquad: "command_squad",
         TreePosition: { x: -48, y: 48 },
-        Prerequisites: ["command_squad_unlock"],
+        Prerequisites: ["expeditionary_force_unlock"],
     },
     "upgrade_command_medical_upgrade": {
         Name: "Command Squad Medical Officer",
@@ -38,7 +38,7 @@ export const Research: Record<string, ResearchItem> = {
         PointValue: 100,
         RelatedSquad: "pathfinder_squad",
         TreePosition: { x: -96, y: 0 },
-        Prerequisites: ["command_squad_unlock"],
+        Prerequisites: ["expeditionary_force_unlock"],
     },
     "upgrade_pathfinder_squad_capacity_1": {
         Name: "Pathfinder Squad Upgrade 1",
@@ -66,7 +66,7 @@ export const Research: Record<string, ResearchItem> = {
         Cost: 100,
         PointValue: 100,
         TreePosition: { x: 0, y: 48 },
-        Prerequisites: ["command_squad_unlock"],
+        Prerequisites: ["expeditionary_force_unlock"],
     },
     "upgrade_engineer_squad_capacity_1": {
         Name: "Engineer Squad Upgrade 1",
@@ -84,7 +84,7 @@ export const Research: Record<string, ResearchItem> = {
         Cost: 100,
         PointValue: 200,
         TreePosition: { x: -192, y: 0 },
-        Prerequisites: ["command_squad_unlock"],
+        Prerequisites: ["expeditionary_force_unlock"],
     },
     "rifle_section_size_1": {
         Name: "Rifle Section Expansion I",

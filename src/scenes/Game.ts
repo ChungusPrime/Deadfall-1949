@@ -3,8 +3,10 @@ import { Squad } from '../objects/Squad';
 import { Unit } from '../objects/Unit';
 import { UIScene } from './UI';
 import Maps from '../data/Maps';
+import EnemyUnits from '../data/Enemy_Units';
 import Building from '../objects/Building';
-import { DayNightCycle } from '../utils';
+import Abilities from '../data/Abilities';
+import { DayNightCycle, playRandomMusicTrack, formatDeltaTime, PlayRandomAcknowledgedSound, getMusicVolume } from '../utils';
 
 export class GameScene extends Phaser.Scene {
 
@@ -13,8 +15,9 @@ export class GameScene extends Phaser.Scene {
     private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
     public mapKey!: string;
     public selectedSquad: Squad[] | null = null;
+    public selectedBuilding: Building | null = null;
     public UI!: UIScene;
-    public Difficulty: "easy" | "medium" | "hard" = "medium";
+    public Difficulty: "easy" | "medium" | "hard" = "easy";
     public Objectives: ObjectivesList = {};
     public Squads: Squad[] = [];
     public Units!: Phaser.GameObjects.Group;
@@ -24,7 +27,7 @@ export class GameScene extends Phaser.Scene {
     public Food: number = 0;
     public Medicine: number = 0;
     public ResearchPoints: number = 0;
-    public InitialPlayerDeploymentArea!: Phaser.GameObjects.Rectangle;
+    public InitialPlayerDeploymentArea: Phaser.GameObjects.Rectangle | null = null;
     public EnemySpawnPoints: Phaser.Math.Vector2[] = [];
 
     private fog!: Phaser.GameObjects.Graphics;
@@ -43,10 +46,7 @@ export class GameScene extends Phaser.Scene {
     public TargetingAbility: boolean = false;
     public CurrentTargetingAbilityKey: string = '';
     public SupportAbilitiesEnabled: boolean = false;
-    public SupportAbilities: { [key: string]: {Cooldown: number, MaxCooldown: number, Ready: boolean, Label: Phaser.GameObjects.Text | null} } = {
-        "Perimeter Artillery": { Cooldown: 0, MaxCooldown: 30000, Ready: true, Label: null },
-        "Mortar Barrage": { Cooldown: 0, MaxCooldown: 30000, Ready: true, Label: null }
-    };
+    public SupportAbilities: { [key: string]: {Name: string, Cooldown: number, MaxCooldown: number, Ready: boolean, Label: Phaser.GameObjects.Text | null} } = {};
 
     public Day = 1;
     public DaytimeHour: number = 0;
@@ -71,9 +71,20 @@ export class GameScene extends Phaser.Scene {
 
     create(): void {
 
-        let MapData = Maps[this.mapKey];
+        const MapData = Maps[this.mapKey];
 
-        console.log(this.mapKey);
+        this.gameReady = false;
+        this.Day = 1;
+        this.ResearchPoints = 0;
+        this.Buildings = {};
+        this.EnemySpawnPoints = [];
+        this.InitialPlayerDeploymentArea = null;
+        this.selectedSquad = null;
+        this.TargetingAbility = false;
+        this.CurrentTargetingAbilityKey = "";
+        this.SupportAbilitiesEnabled = false;
+
+        this.resetSupportAbilities();
 
         // Set starting hour/minute
         this.DaytimeHour = MapData.StartingTime?.Hour ?? 9;
@@ -86,7 +97,7 @@ export class GameScene extends Phaser.Scene {
         this.Materials = MapData.Resources?.Materials ?? 0;
         this.Food = MapData.Resources?.Food ?? 0;
         this.Medicine = MapData.Resources?.Medicine ?? 0;
-        this.Objectives = MapData.Objectives;
+        this.Objectives = Phaser.Utils.Objects.DeepCopy(MapData.Objectives) as ObjectivesList;
 
         this.selectionBox = this.add.rectangle(0, 0, 0, 0, 0x00ff00, 0.3).setOrigin(0, 0).setDepth(99999).setVisible(false);
         this.selectionDrag = null;
@@ -140,34 +151,44 @@ export class GameScene extends Phaser.Scene {
 
         this.map = this.make.tilemap({ key: this.mapKey });
 
+        const addTileset = (name: string, textureKey: string): Phaser.Tilemaps.Tileset | null =>
+            this.map.tilesets.some(tileset => tileset.name === name)
+                ? this.map.addTilesetImage(name, textureKey)
+                : null;
+
         const tilesets = [
-            this.map.addTilesetImage('The Ground v2-4', 'TheGround'),
-            this.map.addTilesetImage('The Ground v2-4 Alpha', 'TheGroundAlpha'),
-            this.map.addTilesetImage('The Roguelike 1-15-16', 'TheRoguelike'),
-            this.map.addTilesetImage('The Roguelike 1-15-16 Alpha', 'TheRoguelikeAlpha'),
+            addTileset('The Ground v2-4', 'TheGround'),
+            addTileset('The Ground v2-4 Alpha', 'TheGroundAlpha'),
+            addTileset('The Roguelike 1-15-16', 'TheRoguelike'),
+            addTileset('The Roguelike 1-15-16 Alpha', 'TheRoguelikeAlpha'),
         ].filter((tileset): tileset is Phaser.Tilemaps.Tileset => tileset !== null);
 
         this.map.createLayer('Ground', tilesets, 0, 0).setLighting(true);
         this.map.createLayer('Ground_Overlay', tilesets, 0, 0).setLighting(true);
         this.map.createLayer('Collision', tilesets, 0, 0)!.setCollisionByExclusion([-1]).setAlpha(0).setLighting(true);
 
-        this.map.objects.forEach((objectLayer) => {
+        for (const objectLayer of this.map.objects) {
             if ( objectLayer.name === 'Buildings' ) {
-                objectLayer.objects.forEach((object) => {
+                for (const object of objectLayer.objects) {
                     this.Buildings[object.properties[0].value] = new Building(this, object);
-                });
+                }
             }
             if ( objectLayer.name === 'Markers' ) {
-                objectLayer.objects.forEach((object) => {
+                for (const object of objectLayer.objects) {
                     if (object.type === 'InitialPlayerDeploymentArea') {
                         this.InitialPlayerDeploymentArea = this.add.rectangle(object.x, object.y, object.width, object.height, 0x0000ff, 0.3).setOrigin(0, 0);
                     }
                     if (object.type === 'EnemySpawn') {
                         this.EnemySpawnPoints.push(new Phaser.Math.Vector2(object.x, object.y));
                     }
-                });
+                }
             }
-        });
+        }
+
+        const deploymentArea = this.InitialPlayerDeploymentArea;
+        if (!deploymentArea) {
+            throw new Error(`Map "${this.mapKey}" is missing an InitialPlayerDeploymentArea marker.`);
+        }
 
         this.fog = this.add.graphics().fillStyle(0x00001a, 0.7).fillRect(0, 0, this.map.widthInPixels, this.map.heightInPixels).setDepth(10000);
 
@@ -177,11 +198,7 @@ export class GameScene extends Phaser.Scene {
         this.fog.enableFilters();
 
         // true means inverted: circles become holes in the fog.
-        this.fog.filters?.internal.addMask(
-            this.visionMask,
-            true,
-            this.cameras.main
-        );
+        this.fog.filters?.internal.addMask(this.visionMask, true, this.cameras.main);
 
         const grid: number[][] = [];
         for (let y = 0; y < this.map.height; y++) {
@@ -207,6 +224,14 @@ export class GameScene extends Phaser.Scene {
 
         this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
 
+            // if middle mouse is moved, zoom in/out
+
+            if ( pointer.middleButtonDown() ) {
+                let speedModifier = 8; // You can adjust this value to control the scrolling speed
+                this.cameras.main.scrollX -= pointer.velocity.x * speedModifier * this.game.loop.delta / 1000;
+                this.cameras.main.scrollY -= pointer.velocity.y * speedModifier * this.game.loop.delta / 1000;
+            }
+
             if ( pointer.button === 0 && pointer.leftButtonDown() ) {
                 if (this.TargetingAbility) {
                     this.TargetingAbility = false;
@@ -219,6 +244,7 @@ export class GameScene extends Phaser.Scene {
             if ( pointer.middleButtonDown() ) {
                 if ( this.selectedSquad ) {
                     this.selectedSquad.forEach(squad => squad.deselect());
+                    this.selectedBuilding = null;
                 }
                 this.UI?.hideCurrentlySelected();
             }
@@ -237,22 +263,34 @@ export class GameScene extends Phaser.Scene {
 
         });
 
+        this.input.on('wheel', (pointer: Phaser.Input.Pointer, currentlyOver: any, dx: number, dy: number, dz: number) => {
+            const zoomSpeed = 0.001; // Adjust this value to control zoom speed
+            if ( this.cameras.main.zoom < 3 && dy > 0 ) return;
+            if ( this.cameras.main.zoom > 5 && dy < 0 ) return;
+            this.cameras.main.zoom -= dy * zoomSpeed;
+        });
+
         this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.updateSelectionDrag(pointer));
         this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => this.finishSelectionDrag(pointer));
 
         const ui = this.scene.get('UI') as UIScene;
         this.UI = ui;
+        let loadedTracks: Phaser.Sound.BaseSound[] = [];
+        let currentMusicTrack: Phaser.Sound.BaseSound | null = null;
+
+        const playNextMusicTrack = (): void => {
+            const availableTracks = loadedTracks.filter(track => track !== currentMusicTrack);
+            if (availableTracks.length === 0) return;
+            currentMusicTrack = playRandomMusicTrack(availableTracks);
+            currentMusicTrack.once(Phaser.Sound.Events.COMPLETE, playNextMusicTrack);
+            currentMusicTrack.play({ loop: false, volume: getMusicVolume(this) });
+        };
 
         const onUIReady = () => {
+            const deploymentPoint = deploymentArea.getBounds().getRandomPoint();
 
-            const commandSquad = this.CreateSquad(
-                this.InitialPlayerDeploymentArea!.getBounds().getRandomPoint().x,
-                this.InitialPlayerDeploymentArea!.getBounds().getRandomPoint().y, 
-                "command_squad", 
-                false
-            );
+            const commandSquad = this.CreateSquad(deploymentPoint.x, deploymentPoint.y, "command_squad" );
 
-            //this.CreateSquad(360, 32, "small_zombie_horde", true);
             this.cameras.main.centerOn(commandSquad.leadUnit.x, commandSquad.leadUnit.y);
 
             const rainAngle = 30;
@@ -300,12 +338,23 @@ export class GameScene extends Phaser.Scene {
             this.UI.squadListCamera.ignore(this.RainEmitter);
 
             this.gameReady = true;
+
+            const tracks = ['Track1', 'Track2', 'Track3', 'Track4', 'Track5', 'Track6', 'Track7', 'Track8', /*'Track9'*/];
+            loadedTracks = tracks.map(track => this.sound.add(track, { loop: false, volume: getMusicVolume(this) }));
+            playNextMusicTrack();
+
         };
 
         ui.events.once(Phaser.Scenes.Events.CREATE, onUIReady);
 
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             ui.events.off(Phaser.Scenes.Events.CREATE, onUIReady);
+            loadedTracks.forEach(track => {
+                if (track.isPlaying) track.stop();
+                track.destroy();
+            });
+            loadedTracks = [];
+            currentMusicTrack = null;
         });
 
         this.scene.launch('UI');
@@ -316,21 +365,16 @@ export class GameScene extends Phaser.Scene {
 
         if (!this.gameReady) return;
 
+        if ( this.input.activePointer.middleButtonDown() ) {
+            let speedModifier = 2; // You can adjust this value to control the scrolling speed
+            this.cameras.main.scrollX -= this.input.activePointer.velocity.x * speedModifier * this.game.loop.delta / 1000;
+            this.cameras.main.scrollY -= this.input.activePointer.velocity.y * speedModifier * this.game.loop.delta / 1000;
+        }
+
         this.visionMask.clear();
         this.visionMask.fillStyle(0xffffff, 1);
 
-        Object.keys(this.SupportAbilities).forEach((key) => {
-            this.SupportAbilities[key].Cooldown -= delta;
-            if ( this.SupportAbilities[key].Cooldown <= 0 ) {
-                this.SupportAbilities[key].Cooldown = 0;
-                this.SupportAbilities[key].Ready = true;
-            } else {
-                this.SupportAbilities[key].Ready = false;
-            }
-            if ( this.SupportAbilities[key].Label ) {
-                this.SupportAbilities[key].Label.setText(`${key}: ${this.SupportAbilities[key].Ready ? 'Ready' : this.formatDeltaTime(this.SupportAbilities[key].Cooldown)}`);
-            }
-        });
+        this.updateSupportCooldowns(delta);
 
         for (const squad of this.Squads) {
             if ( squad.Hostile ) continue;
@@ -398,18 +442,7 @@ export class GameScene extends Phaser.Scene {
             if ( MapData.Timeline ) {
                 Object.values(MapData.Timeline).forEach((event) => {
                     if ( event.Day == this.Day && event.Hour == this.DaytimeHour && event.Minute == this.DaytimeMinute ) {
-                        if ( event.SpawnEnemySquads ) {
-                            event.SpawnEnemySquads.forEach((spawn) => {
-                                for (let index = 0; index < spawn.Quantity; index++) {
-                                    let RandomSpawnPoint = this.EnemySpawnPoints[Phaser.Math.Between(0, this.EnemySpawnPoints.length - 1)];
-                                    const squad = this.CreateSquad(RandomSpawnPoint.x, RandomSpawnPoint.y, spawn.SquadType, true);
-                                    const friendlySquads = this.Squads.filter(candidate => !candidate.Hostile && candidate.members.some(member => member.Alive) );
-                                    if (friendlySquads.length > 0) {
-                                        squad.Target = friendlySquads[Phaser.Math.Between(0, friendlySquads.length - 1)];
-                                    }
-                                }
-                            });
-                        }
+                        if (event.SpawnEnemyUnits) this.spawnEnemyUnits(event.SpawnEnemyUnits);
                     }
                 });
             }
@@ -438,98 +471,27 @@ export class GameScene extends Phaser.Scene {
             squad.updateHealing(delta, healingSquads.has(squad));
         });
         
+        activeUnits.forEach(unit => unit.attackTargets(RTree));
+
+        const friendlyUnits = activeUnits.filter(unit => unit.active && !unit.Hostile && unit.inBuilding === null);
+
         activeUnits.forEach(unit => {
-
-            if ( !unit.Alive ) return;
-
-            // Target Prioritization: Units first, then Buildings.
-            // Compare units factions, and if they are hostile, check for targets within range and attack if possible
-            // If no hostile units are found, check for objective-marked buildings within range and attack if possible
-            unit.weapon.forEach(weapon => {
-
-                if ( weapon.cooldown > 0 ) return;
-
-                const target = this.findTarget(unit, RTree, weapon.range);
-
-                if (target) {
-
-                    unit.attack(target, unit, weapon);
-                    return;
-
-                } else if (!unit.Hostile) {
-
-                    // Check for objective buildings within range
-                    const buildingCandidates = RTree.search({
-                        minX: unit.x - weapon.range,
-                        minY: unit.y - weapon.range,
-                        maxX: unit.x + weapon.range,
-                        maxY: unit.y + weapon.range 
-                    }) as { building?: Building }[];
-
-                    if (buildingCandidates.length === 0) return;
-
-                    for (const node of buildingCandidates) {
-                        const building = node.building;
-                        if (!building) continue;
-
-                        const bounds = building.getBounds();
-                        const closestX = Phaser.Math.Clamp(unit.x, bounds.left, bounds.right);
-                        const closestY = Phaser.Math.Clamp(unit.y, bounds.top, bounds.bottom);
-                        const distanceX = unit.x - closestX;
-                        const distanceY = unit.y - closestY;
-                        if (distanceX * distanceX + distanceY * distanceY > weapon.range * weapon.range) {
-                            continue;
-                        }
-
-                        for ( const objectiveID in this.Objectives ) {
-                            const objective = this.Objectives[objectiveID];
-                            // If the objective is to destroy a building and the building is within range, attack it
-                            if ( objective.BuildingID === building.ID && objective.BuildingObjType === "Destroy" ) {
-                                unit.attack(building, unit, weapon);
-                                return;
-                            }
-                        }
-                    }
-
-                }
-
-            });
-
+            if (unit.Hostile && unit.Alive && unit.active)
+                unit.updatePursuit(RTree, friendlyUnits);
         });
-
-        this.Squads.forEach(squad => this.updateEnemyPursuit(squad, RTree));
 
     }
 
-    private updateEnemyPursuit(squad: Squad, tree: Phaser.Structs.RTree): void {
-        if (!squad.Hostile || !squad.leadUnit?.Alive) return;
-
-        if (squad.Target && !squad.Target.members.some(member => member.Alive)) {
-            const activeFriendlySquads = this.Squads.filter(candidate => !candidate.Hostile && candidate.members.some(member => member.Alive));
-            squad.Target = activeFriendlySquads.length > 0 ? activeFriendlySquads[Phaser.Math.Between(0, activeFriendlySquads.length - 1)] : null;
-            squad.repathCooldown = 0;
+    private spawnEnemyUnits(spawns: { UnitType: string; Quantity: number }[]): void {
+        if (this.EnemySpawnPoints.length === 0) {
+            throw new Error(`Map "${this.mapKey}" has an enemy wave but no EnemySpawn markers.`);
         }
-
-        if (!squad.Target) {
-            const nearbyUnit = this.findTarget(squad.leadUnit, tree, squad.VisionRange);
-            if (nearbyUnit) squad.Target = nearbyUnit.squad;
+        const point = this.EnemySpawnPoints[Phaser.Math.Between(0, this.EnemySpawnPoints.length - 1)];
+        for (const spawn of spawns) {
+            for (let index = 0; index < spawn.Quantity; index++) {
+                this.CreateEnemyUnit(point.x, point.y, spawn.UnitType);
+            }
         }
-
-        if (!squad.Target) return;
-
-        const friendlyInWeaponRange = squad.members.some(member =>
-            member.Alive && member.active &&
-            member.weapon.some(weapon => this.findTarget(member, tree, weapon.range) !== null)
-        );
-        if (friendlyInWeaponRange) {
-            squad.HoldPosition();
-            return;
-        }
-
-        if (squad.repathCooldown > 0) return;
-
-        squad.repathCooldown = 1000;
-        this.IssueContextualOrder(squad.Target.leadUnit, [squad]);
     }
 
     private startSelectionDrag(pointer: Phaser.Input.Pointer): void {
@@ -562,7 +524,7 @@ export class GameScene extends Phaser.Scene {
                 const area = this.selectionBox;
                 const squads = new Set<Squad>();
                 for (const child of this.Units.getChildren()) {
-                    if (!(child instanceof Unit) || !child.active || !child.visible || !child.Alive || child.squad.Hostile) continue;
+                    if (!(child instanceof Unit) || !child.active || !child.visible || !child.Alive || !child.squad || child.squad.Hostile) continue;
                     const center = child.getCenter();
                     if (center.x >= area.x && center.x <= area.x + area.width &&
                         center.y >= area.y && center.y <= area.y + area.height) {
@@ -662,6 +624,7 @@ export class GameScene extends Phaser.Scene {
         if (target instanceof Building) {
             const center = target.getCenter();
             squad.forEach(s => s.IssueOrder({ type: 'OccupyBuilding', buildingID: target.ID, destination: { x: center.x, y: center.y } }));
+            PlayRandomAcknowledgedSound(this);
             return;
         }
 
@@ -671,27 +634,50 @@ export class GameScene extends Phaser.Scene {
         const collisionTile = this.map.getTileAt(tile.x, tile.y, false, 'Collision');
         if (collisionTile && collisionTile.index !== -1) return;
 
-        squad.forEach(s => s.IssueOrder({
-            type: 'Move',
-            destination: { x: tile.getCenterX(), y: tile.getCenterY() }
-        }));
+        squad.forEach(s => s.IssueOrder({ type: 'Move', destination: { x: tile.getCenterX(), y: tile.getCenterY() }}));
+        PlayRandomAcknowledgedSound(this);
+    }
+
+    private resetSupportAbilities(): void {
+        this.SupportAbilities = {};
+        for (const [key, ability] of Object.entries(Abilities)) {
+            this.SupportAbilities[key] = {
+                Name: ability.Name, Cooldown: 0, MaxCooldown: ability.Cooldown, Ready: true, Label: null
+            };
+        }
+    }
+
+    private updateSupportCooldowns(delta: number): void {
+        for (const ability of Object.values(this.SupportAbilities)) {
+            ability.Cooldown = Math.max(0, ability.Cooldown - delta);
+            ability.Ready = ability.Cooldown === 0;
+            ability.Label?.setText(`${ability.Name}: ${ability.Ready ? 'Ready' : formatDeltaTime(ability.Cooldown)}`);
+        }
     }
 
     ActivateAbilityTargeting(key: string): void {
-        if (!this.SupportAbilities[key] || !this.SupportAbilities[key].Ready) return;
+        const ability = this.SupportAbilities[key];
+        if (!ability) {
+            console.warn(`Unknown support ability "${key}".`);
+            return;
+        }
+        if (!ability.Ready) return;
         console.log("Activating targeting for ability: " + key);
         this.TargetingAbility = true;
         this.CurrentTargetingAbilityKey = key;
     }
 
     UseSupportAbility(key: string): void {
-        if (!this.SupportAbilities[key] || !this.SupportAbilities[key].Ready) return;
-        console.log(`Using support ability: ${key}`);
-        this.SupportAbilities[key].Ready = false;
-        this.SupportAbilities[key].Cooldown = this.SupportAbilities[key].MaxCooldown;
-        if (this.SupportAbilities[key].Label) {
-            this.SupportAbilities[key].Label.setText(`${key}: ${this.SupportAbilities[key].Ready ? 'Ready' : this.formatDeltaTime(this.SupportAbilities[key].Cooldown)}`);
+        const ability = this.SupportAbilities[key];
+        if (!ability) {
+            console.warn(`Unknown support ability "${key}".`);
+            return;
         }
+        if (!ability.Ready) return;
+        console.warn(`Support ability "${ability.Name}" has no gameplay effect yet.`);
+        ability.Cooldown = ability.MaxCooldown;
+        ability.Ready = ability.Cooldown === 0;
+        ability.Label?.setText(`${ability.Name}: ${ability.Ready ? 'Ready' : formatDeltaTime(ability.Cooldown)}`);
         this.TargetingAbility = false;
         this.CurrentTargetingAbilityKey = '';
     }
@@ -701,7 +687,7 @@ export class GameScene extends Phaser.Scene {
         for (const source of [...Object.values(this.Buildings), ...units]) {
             if (!source.active || !(source.HealingRadius > 0)) continue;
             if (source instanceof Unit) {
-                if (!source.Alive || source.Hostile || source.squad.Hostile) continue;
+                if (!source.Alive || source.Hostile || !source.squad || source.squad.Hostile) continue;
             } else if (source.Health <= 0) {
                 continue;
             }
@@ -714,52 +700,13 @@ export class GameScene extends Phaser.Scene {
             }) as { unit?: Unit }[];
 
             for (const { unit } of candidates) {
-                if (!unit || !unit.Alive || unit.Hostile || unit.squad.Hostile) continue;
+                if (!unit || !unit.Alive || unit.Hostile || !unit.squad || unit.squad.Hostile) continue;
                 const dx = unit.x - center.x;
                 const dy = unit.y - center.y;
                 if (dx * dx + dy * dy <= radius * radius) squads.add(unit.squad);
             }
         }
         return squads;
-    }
-
-    private findTarget(unit: Unit, tree: Phaser.Structs.RTree, range: number): Unit | null {
-        const candidates = tree.search({ minX: unit.x - range, minY: unit.y - range, maxX: unit.x + range, maxY: unit.y + range }) as { unit?: Unit }[];
-        for (const node of candidates) {
-            const candidate = node.unit;
-            if (!candidate || !candidate.Alive || candidate === unit) continue; // Skip dead units, non-unit nodes and self
-            if (candidate.Hostile === unit.Hostile) continue; // Skip same faction
-            if (candidate.inBuilding !== null) continue;
-            if (!unit.Hostile && candidate.Hostile && !candidate.getData("revealed")) continue;
-            if (Phaser.Math.Distance.Between(unit.x, unit.y, candidate.x, candidate.y) <= range)
-                return candidate;
-        }
-        return null;
-    }
-
-    private findClosestTarget(unit: Unit, tree: Phaser.Structs.RTree, range: number): Unit | null {
-        const candidates = tree.search({ minX: unit.x - range, minY: unit.y - range, maxX: unit.x + range, maxY: unit.y + range }) as { unit?: Unit }[];
-        const rangeSquared = range * range;
-        let closestTarget: Unit | null = null;
-        let closestDistanceSquared = rangeSquared;
-
-        for (const node of candidates) {
-            const candidate = node.unit;
-            if (!candidate || !candidate.Alive || candidate === unit) continue; // Skip dead units, non-unit nodes and self
-            if (candidate.Hostile === unit.Hostile) continue; // Skip same faction
-            if (candidate.inBuilding !== null) continue;
-            if (!unit.Hostile && candidate.Hostile && !candidate.getData("revealed")) continue;
-
-            const deltaX = candidate.x - unit.x;
-            const deltaY = candidate.y - unit.y;
-            const distanceSquared = deltaX * deltaX + deltaY * deltaY;
-            if (distanceSquared <= closestDistanceSquared) {
-                closestTarget = candidate;
-                closestDistanceSquared = distanceSquared;
-            }
-        }
-
-        return closestTarget;
     }
 
     UpdateSupportAbilities(): void {
@@ -775,37 +722,34 @@ export class GameScene extends Phaser.Scene {
                 }
             }
         }
-
-        if (!this.SupportAbilitiesEnabled) {
+        if (!this.SupportAbilitiesEnabled)
             this.UI?.supportAbilityLabel.setText('Support Status: Offline').setColor('#9c1b1b');
-        }
-
     }
 
-    CreateSquad(x: number, y: number, type: string, hostile: boolean = false): Squad {
-
+    CreateSquad(x: number, y: number, type: string): Squad {
         try {
-
-            let squad = new Squad(this, x, y, type, hostile);
-
+            let squad = new Squad(this, x, y, type);
             squad.members.forEach(member => {
                 this.Units.add(member);
-                member.Hostile = hostile;
             });
-
             this.Squads.push(squad);
-
-            if ( !hostile ) {
-                this.UI!.addSquadBanner(squad);
-            }
-
+            this.UI!.addSquadBanner(squad);
             return squad;
-        }
-
-        catch (error) {
+        } catch (error) {
             console.error(`Error creating squad of type ${type}:`, error);
             throw error; // rethrow the error after logging it
         }
+    }
+
+    CreateEnemyUnit(x: number, y: number, type: string): Unit {
+        if (!EnemyUnits[type]) throw new Error(`Unknown enemy unit type "${type}".`);
+        const tile = this.map.getTileAtWorldXY(x, y, true);
+        if (!tile) throw new Error(`No tile found at enemy spawn point (${x}, ${y}).`);
+        const unit = new Unit(this, Phaser.Math.Between(tile.getLeft(), tile.getRight()), Phaser.Math.Between(tile.getTop(), tile.getBottom()), type);
+        unit.Hostile = true;
+        unit.setVisible(false);
+        this.Units.add(unit);
+        return unit;
     }
 
     addResource (resource: string, amount: number): void {
@@ -815,6 +759,7 @@ export class GameScene extends Phaser.Scene {
             case "Materials": this.Materials += amount; break;
             case "Food": this.Food += amount; break;
             case "Medicine": this.Medicine += amount; break;
+            case "ResearchPoints": this.ResearchPoints += amount; break;
             default: return console.warn(`Unknown resource type: ${resource}`);
         }
 
@@ -842,7 +787,6 @@ export class GameScene extends Phaser.Scene {
             case "ResearchPoints": this.ResearchPoints -= amount; break;
             default: return console.warn(`Unknown resource type: ${resource}`);
         }
-
         this.UI?.updateResources();
     }
 
@@ -887,22 +831,4 @@ export class GameScene extends Phaser.Scene {
 
     }
 
-    SelectBuilding (buildingID: string): void {
-        const building = this.Buildings[buildingID];
-        if ( !building ) return;
-        console.log(building);
-        // Display building info in the UI
-        if ( this.UI ) {
-            this.UI.selectBuildingUI(building);
-        }
-    }
-
-    private formatDeltaTime(milliseconds: number): string {
-        const totalSeconds = Math.floor(milliseconds / 1000);
-        const minutes = Math.floor(totalSeconds / 60);
-        const seconds = totalSeconds % 60;
-        return `${minutes}:${seconds.toString().padStart(2, "0")}`;
-    }
-
 }
-

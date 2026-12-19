@@ -1,6 +1,6 @@
 import { Menu } from '../scenes/Menu';
 import Maps from '../data/Maps';
-import { PlayRandomClickSound } from '../utils';
+import { PlayRandomClickSound, difficultyNumberName, dedent } from '../utils';
 import Cursor2 from '../sprites/tile_0161.png';
 
 export class MapButton extends Phaser.GameObjects.Sprite {
@@ -19,7 +19,11 @@ export class MapButton extends Phaser.GameObjects.Sprite {
             scene.selectedMap = mapKey;
             scene.selectedMissionText.setText(Maps[mapKey].Name.replace('Map_', 'Mission '));
             scene.selectedMissionDescriptionText.setPosition(scene.selectedMissionText.getBottomLeft().x, scene.selectedMissionText.getBottomLeft().y + 2);
-            scene.selectedMissionDescriptionText.setText(Maps[mapKey].Description + `\n\nMax Army Point Value: ${Maps[mapKey].MaxArmyPointValue}\nHighest Difficulty Achieved: ${scene.PlayerSavedData?.Progress[mapKey]?.completedHighestDifficulty ?? "None"}`);
+            scene.selectedMissionDescriptionText.setText(dedent`
+                ${Maps[mapKey].Description}\n
+                Max Army Point Value: ${Maps[mapKey].MaxArmyPointValue}\n
+                Highest Difficulty Achieved: ${difficultyNumberName[scene.PlayerSavedData?.Progress[mapKey]?.completedHighestDifficulty ?? 0] ?? "None"}
+            `);
             this.selected = true;
             this.outline.fillAlpha = 0.33;
             scene.buttons.forEach(btn => {

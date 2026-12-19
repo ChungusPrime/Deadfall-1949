@@ -21,13 +21,19 @@ export const mapFileNameToKey: Record<string, { mapKey: string, isMission: boole
     'map_outskirts_5.json': { mapKey: 'MapOutskirts5Image', isMission: false, mapName: "null" },
 };
 
-const Maps: Record<string, MapDefinition> = {
+const NormalMaps: Record<string, MapDefinition> = {
     "Map_01": Map_01,
     "Map_02": Map_02,
     "Map_03": Map_03,
     "Map_04": Map_04,
     "Map_05": Map_05,
     "Map_06": Map_06,
+};
+
+export const normalMissionNames = Object.keys(NormalMaps);
+
+const Maps: Record<string, MapDefinition> = {
+    ...NormalMaps,
     "Map_Endless": Map_Endless,
 }
 

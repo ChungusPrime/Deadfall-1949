@@ -26,15 +26,15 @@ const Map_02: MapDefinition = {
     },
     StartingTime: { Hour: 6, Minute: 0 },
     Timeline: [
-        { Day: 1, Hour: 6, Minute: 5, SpawnEnemySquads: [{ Quantity: 1, SquadType: "medium_zombie_horde", SpawnLocation: { x: 200, y: 15 } } ] },
-        { Day: 1, Hour: 6, Minute: 10, SpawnEnemySquads: [{ Quantity: 1, SquadType: "medium_zombie_horde", SpawnLocation: { x: 200, y: 15 } } ] },
-        { Day: 1, Hour: 6, Minute: 15, SpawnEnemySquads: [{ Quantity: 1, SquadType: "medium_zombie_horde", SpawnLocation: { x: 200, y: 15 } } ] },
-        { Day: 1, Hour: 6, Minute: 20, SpawnEnemySquads: [{ Quantity: 1, SquadType: "medium_zombie_horde", SpawnLocation: { x: 200, y: 15 } } ] },
-        { Day: 1, Hour: 6, Minute: 25, SpawnEnemySquads: [{ Quantity: 1, SquadType: "medium_zombie_horde", SpawnLocation: { x: 200, y: 15 } } ] },
-        { Day: 1, Hour: 6, Minute: 30, SpawnEnemySquads: [{ Quantity: 1, SquadType: "medium_zombie_horde", SpawnLocation: { x: 200, y: 15 } } ] },
-        { Day: 1, Hour: 6, Minute: 35, SpawnEnemySquads: [{ Quantity: 1, SquadType: "medium_zombie_horde", SpawnLocation: { x: 200, y: 15 } } ] },
-        { Day: 1, Hour: 6, Minute: 40, SpawnEnemySquads: [{ Quantity: 1, SquadType: "medium_zombie_horde", SpawnLocation: { x: 200, y: 15 } } ] },
-        { Day: 1, Hour: 6, Minute: 45, SpawnEnemySquads: [{ Quantity: 1, SquadType: "medium_zombie_horde", SpawnLocation: { x: 200, y: 15 } } ] },
+        { Day: 1, Hour: 6, Minute: 5, SpawnEnemyUnits: [{ UnitType: "blight_fiend", Quantity: 4 }, { UnitType: "zombie", Quantity: 12 }] },
+        { Day: 1, Hour: 6, Minute: 10, SpawnEnemyUnits: [{ UnitType: "blight_fiend", Quantity: 4 }, { UnitType: "zombie", Quantity: 12 }] },
+        { Day: 1, Hour: 6, Minute: 15, SpawnEnemyUnits: [{ UnitType: "blight_fiend", Quantity: 4 }, { UnitType: "zombie", Quantity: 12 }] },
+        { Day: 1, Hour: 6, Minute: 20, SpawnEnemyUnits: [{ UnitType: "blight_fiend", Quantity: 4 }, { UnitType: "zombie", Quantity: 12 }] },
+        { Day: 1, Hour: 6, Minute: 25, SpawnEnemyUnits: [{ UnitType: "blight_fiend", Quantity: 4 }, { UnitType: "zombie", Quantity: 12 }] },
+        { Day: 1, Hour: 6, Minute: 30, SpawnEnemyUnits: [{ UnitType: "blight_fiend", Quantity: 4 }, { UnitType: "zombie", Quantity: 12 }] },
+        { Day: 1, Hour: 6, Minute: 35, SpawnEnemyUnits: [{ UnitType: "blight_fiend", Quantity: 4 }, { UnitType: "zombie", Quantity: 12 }] },
+        { Day: 1, Hour: 6, Minute: 40, SpawnEnemyUnits: [{ UnitType: "blight_fiend", Quantity: 4 }, { UnitType: "zombie", Quantity: 12 }] },
+        { Day: 1, Hour: 6, Minute: 45, SpawnEnemyUnits: [{ UnitType: "blight_fiend", Quantity: 4 }, { UnitType: "zombie", Quantity: 12 }] },
     ]
 };
 

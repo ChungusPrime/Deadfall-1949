@@ -37,8 +37,9 @@ const BasePlayerSaveData: BasePlayerSaveDataType = {
         return acc;
     }, {} as { [key: string]: { unlocked: boolean, assigned: boolean } }),
     Options: {
-        'MusicVolume': 1.0,
-        'SFXVolume': 1.0,
+        'MusicVolume': 0.5,
+        'SFXVolume': 0.5,
+        'VoiceVolume': 0.5,
         'FriendlyUnitsAlwaysOutline': false,
         'EnemyUnitsAlwaysOutline': false
     }

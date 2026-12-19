@@ -32,52 +32,75 @@ import MapOutskirts4Image from '../maps/overview-detailed/map_outskirts_4.png';
 import MapOutskirts5Image from '../maps/overview-detailed/map_outskirts_5.png';
 import MapEndlessImage from '../maps/overview-detailed/map_endless.png';
 
-import Bazooka_Close_1 from '../audio/Bazooka Blast Close 001.wav';
-import Bazooka_Close_2 from '../audio/Bazooka Blast Close 002.wav';
-import Bazooka_Close_3 from '../audio/Bazooka Blast Close 003.wav';
-import Bazooka_Close_4 from '../audio/Bazooka Blast Close 004.wav';
-import Bazooka_Close_5 from '../audio/Bazooka Blast Close 005.wav';
-import Pistol_Shot_A_1 from '../audio/9mm Full Size Pistol - Gunshot A 001.wav';
-import Pistol_Shot_A_2 from '../audio/9mm Full Size Pistol - Gunshot A 002.wav';
-import Pistol_Shot_A_3 from '../audio/9mm Full Size Pistol - Gunshot A 003.wav';
-import Pistol_Shot_A_4 from '../audio/9mm Full Size Pistol - Gunshot A 004.wav';
-import Pistol_Shot_A_5 from '../audio/9mm Full Size Pistol - Gunshot A 005.wav';
-import Pistol_Shot_B_1 from '../audio/9mm Full Size Pistol - Gunshot B 001.wav';
-import Pistol_Shot_B_2 from '../audio/9mm Full Size Pistol - Gunshot B 002.wav';
-import Pistol_Shot_B_3 from '../audio/9mm Full Size Pistol - Gunshot B 003.wav';
-import Pistol_Shot_B_4 from '../audio/9mm Full Size Pistol - Gunshot B 004.wav';
-import Pistol_Shot_B_5 from '../audio/9mm Full Size Pistol - Gunshot B 005.wav';
-import Rifle_Shot_A_1 from '../audio/7Mag Bolt Action Rifle - Gunshot A 001.wav';
-import Rifle_Shot_A_2 from '../audio/7Mag Bolt Action Rifle - Gunshot A 002.wav';
-import Rifle_Shot_A_3 from '../audio/7Mag Bolt Action Rifle - Gunshot A 003.wav';
-import Rifle_Shot_A_4 from '../audio/7Mag Bolt Action Rifle - Gunshot A 004.wav';
-import Rifle_Shot_A_5 from '../audio/7Mag Bolt Action Rifle - Gunshot A 005.wav';
-import MenuTheme from '../audio/OrchAmbient Retribution Main.wav';
+import Bazooka_Close_1 from '../audio/sfx/Bazooka Blast Close 001.wav';
+import Bazooka_Close_2 from '../audio/sfx/Bazooka Blast Close 002.wav';
+import Bazooka_Close_3 from '../audio/sfx/Bazooka Blast Close 003.wav';
+import Bazooka_Close_4 from '../audio/sfx/Bazooka Blast Close 004.wav';
+import Bazooka_Close_5 from '../audio/sfx/Bazooka Blast Close 005.wav';
+import Pistol_Shot_A_1 from '../audio/sfx/9mm Full Size Pistol - Gunshot A 001.wav';
+import Pistol_Shot_A_2 from '../audio/sfx/9mm Full Size Pistol - Gunshot A 002.wav';
+import Pistol_Shot_A_3 from '../audio/sfx/9mm Full Size Pistol - Gunshot A 003.wav';
+import Pistol_Shot_A_4 from '../audio/sfx/9mm Full Size Pistol - Gunshot A 004.wav';
+import Pistol_Shot_A_5 from '../audio/sfx/9mm Full Size Pistol - Gunshot A 005.wav';
+import Pistol_Shot_B_1 from '../audio/sfx/9mm Full Size Pistol - Gunshot B 001.wav';
+import Pistol_Shot_B_2 from '../audio/sfx/9mm Full Size Pistol - Gunshot B 002.wav';
+import Pistol_Shot_B_3 from '../audio/sfx/9mm Full Size Pistol - Gunshot B 003.wav';
+import Pistol_Shot_B_4 from '../audio/sfx/9mm Full Size Pistol - Gunshot B 004.wav';
+import Pistol_Shot_B_5 from '../audio/sfx/9mm Full Size Pistol - Gunshot B 005.wav';
+import Rifle_Shot_A_1 from '../audio/sfx/7Mag Bolt Action Rifle - Gunshot A 001.wav';
+import Rifle_Shot_A_2 from '../audio/sfx/7Mag Bolt Action Rifle - Gunshot A 002.wav';
+import Rifle_Shot_A_3 from '../audio/sfx/7Mag Bolt Action Rifle - Gunshot A 003.wav';
+import Rifle_Shot_A_4 from '../audio/sfx/7Mag Bolt Action Rifle - Gunshot A 004.wav';
+import Rifle_Shot_A_5 from '../audio/sfx/7Mag Bolt Action Rifle - Gunshot A 005.wav';
+
+import Death_1 from '../audio/voices/Death Large 001.wav';
+import Death_2 from '../audio/voices/Death Large 002.wav';
+import Death_3 from '../audio/voices/Death Large 003.wav';
+import Death_4 from '../audio/voices/Death Medium 001.wav';
+import Death_5 from '../audio/voices/Death Medium 002.wav';
+import Death_6 from '../audio/voices/Death Medium 003.wav';
+
+import Acknowledge_1 from '../audio/voices/Alright - Neutral.wav';
+import Acknowledge_2 from '../audio/voices/I understand - Neutral.wav';
+import Acknowledge_3 from '../audio/voices/Im on it - Neutral.wav';
+import Acknowledge_4 from '../audio/voices/Will do - Neutral.wav';
+import Acknowledge_5 from '../audio/voices/You got it - Neutral.wav';
+
 import WorldMap from '../maps/world_image.png';
 
-import Click1 from '../audio/Old PC Key A.wav';
-import Click2 from '../audio/Old PC Key B.wav';
-import Click3 from '../audio/Old PC Key C.wav';
-import Click4 from '../audio/Old PC Key D.wav';
-import Click5 from '../audio/Old PC Key E.wav';
+import MenuTheme from '../audio/tracks/ActionFlick Battlefield Main.wav';
+import Track1 from '../audio/tracks/ActionFlick Cyber Warrior Main.wav';
+import Track2 from '../audio/tracks/ActionFlick Down To Work Main.wav';
+import Track3 from '../audio/tracks/ActionFlick Engage Them Main.wav';
+import Track4 from '../audio/tracks/ActionFlick Hollywood Main.wav';
+import Track5 from '../audio/tracks/ActionFlick Rated R Main.wav';
+import Track6 from '../audio/tracks/ActionFlick Rescue Main.wav';
+import Track7 from '../audio/tracks/ActionFlick Spec Ops Main.wav';
+import Track8 from '../audio/tracks/ActionFlick Werewolf Main.wav';
+//import Track9 from '../audio/tracks/ActionFlick Zip Tie Main.wav';
 
-import Zombie_Attack_1 from '../audio/Zombie Attack 001.wav';
-import Zombie_Attack_2 from '../audio/Zombie Attack 002.wav';
-import Zombie_Attack_3 from '../audio/Zombie Attack 003.wav';
-import Zombie_Attack_4 from '../audio/Zombie Attack 004.wav';
-import Zombie_Attack_5 from '../audio/Zombie Attack 005.wav';
-import Zombie_Attack_6 from '../audio/Zombie Attack 006.wav';
+import Icons from '../sprites/icons.png';
 
-import Acid_Spit_1 from '../audio/Disgusting Spit 001.wav';
-import Acid_Spit_2 from '../audio/Disgusting Spit 002.wav';
-import Acid_Spit_3 from '../audio/Disgusting Spit 003.wav';
-import Acid_Spit_4 from '../audio/Disgusting Spit 004.wav';
-import Acid_Spit_5 from '../audio/Disgusting Spit 005.wav';
-import Acid_Spit_6 from '../audio/Disgusting Spit 006.wav';
-import Acid_Spit_7 from '../audio/Disgusting Spit 007.wav';
+import Click1 from '../audio/sfx/Old PC Key A.wav';
+import Click2 from '../audio/sfx/Old PC Key B.wav';
+import Click3 from '../audio/sfx/Old PC Key C.wav';
+import Click4 from '../audio/sfx/Old PC Key D.wav';
+import Click5 from '../audio/sfx/Old PC Key E.wav';
 
-import Padlock from '../sprites/padlock.png';
-import Checkbox from '../sprites/check-mark.png';
+import Zombie_Attack_1 from '../audio/sfx/Zombie Attack 001.wav';
+import Zombie_Attack_2 from '../audio/sfx/Zombie Attack 002.wav';
+import Zombie_Attack_3 from '../audio/sfx/Zombie Attack 003.wav';
+import Zombie_Attack_4 from '../audio/sfx/Zombie Attack 004.wav';
+import Zombie_Attack_5 from '../audio/sfx/Zombie Attack 005.wav';
+import Zombie_Attack_6 from '../audio/sfx/Zombie Attack 006.wav';
+
+import Acid_Spit_1 from '../audio/sfx/Disgusting Spit 001.wav';
+import Acid_Spit_2 from '../audio/sfx/Disgusting Spit 002.wav';
+import Acid_Spit_3 from '../audio/sfx/Disgusting Spit 003.wav';
+import Acid_Spit_4 from '../audio/sfx/Disgusting Spit 004.wav';
+import Acid_Spit_5 from '../audio/sfx/Disgusting Spit 005.wav';
+import Acid_Spit_6 from '../audio/sfx/Disgusting Spit 006.wav';
+import Acid_Spit_7 from '../audio/sfx/Disgusting Spit 007.wav';
 
 import BitCountGrid from '../fonts/BitcountGridSingle-VariableFont_CRSV,ELSH,ELXP,slnt,wght.ttf';
 import BitCount from '../fonts/BitcountSingle-VariableFont_CRSV,ELSH,ELXP,slnt,wght.ttf';
@@ -108,8 +131,7 @@ export default class Preload extends Phaser.Scene {
         this.load.spritesheet('RainEnd', RainEnd, { frameWidth: 16, frameHeight: 16 });
         this.load.spritesheet('Characters', Characters, { frameWidth: 32, frameHeight: 32 });
 
-        this.load.image('padlock', Padlock);
-        this.load.image('checkbox', Checkbox);
+        this.load.spritesheet('Icons', Icons, { frameWidth: 16, frameHeight: 16 });
 
         this.load.tilemapTiledJSON('Map_01', Map01);
         this.load.tilemapTiledJSON('Map_02', Map02);
@@ -148,6 +170,15 @@ export default class Preload extends Phaser.Scene {
         this.load.image('MapOutskirts5Image', MapOutskirts5Image);
 
         this.load.audio('MenuTheme', [MenuTheme]);
+        this.load.audio('Track1', [Track1]);
+        this.load.audio('Track2', [Track2]);
+        this.load.audio('Track3', [Track3]);
+        this.load.audio('Track4', [Track4]);
+        this.load.audio('Track5', [Track5]);
+        this.load.audio('Track6', [Track6]);
+        this.load.audio('Track7', [Track7]);
+        this.load.audio('Track8', [Track8]);
+        //this.load.audio('Track9', [Track9]);
 
         this.load.audio('Bazooka_Close_1', [Bazooka_Close_1]);
         this.load.audio('Bazooka_Close_2', [Bazooka_Close_2]);
@@ -193,6 +224,19 @@ export default class Preload extends Phaser.Scene {
         this.load.audio('Acid_Spit_5', [Acid_Spit_5]);
         this.load.audio('Acid_Spit_6', [Acid_Spit_6]);
         this.load.audio('Acid_Spit_7', [Acid_Spit_7]);
+
+        this.load.audio('Death_1', [Death_1]);
+        this.load.audio('Death_2', [Death_2]);
+        this.load.audio('Death_3', [Death_3]);
+        this.load.audio('Death_4', [Death_4]);
+        this.load.audio('Death_5', [Death_5]);
+        this.load.audio('Death_6', [Death_6]);
+
+        this.load.audio('Acknowledged_1', [Acknowledge_1]);
+        this.load.audio('Acknowledged_2', [Acknowledge_2]);
+        this.load.audio('Acknowledged_3', [Acknowledge_3]);
+        this.load.audio('Acknowledged_4', [Acknowledge_4]);
+        this.load.audio('Acknowledged_5', [Acknowledge_5]);
 
         let LoadingText = this.add.text(this.scale.width / 2, this.scale.height / 2, "Loading...", { 
             fontSize: 32,

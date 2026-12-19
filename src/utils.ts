@@ -1,5 +1,80 @@
 import { GameScene } from "./scenes/Game";
 
+type StoredOptions = BasePlayerSaveDataType["Options"];
+type StoredSaveData = Omit<Partial<BasePlayerSaveDataType>, "Options"> & {
+    Options?: Partial<StoredOptions>;
+    options?: Partial<StoredOptions>;
+};
+
+const getStoredSaveData = (): StoredSaveData =>
+    JSON.parse(localStorage.getItem('Deadfall1949_SaveData') || '{}') as StoredSaveData;
+
+const getStoredOptions = (data: StoredSaveData): Partial<StoredOptions> => ({
+    ...data.Options,
+    ...data.options
+});
+
+const setStoredOption = <K extends keyof StoredOptions>(key: K, value: StoredOptions[K]): void => {
+    const data = getStoredSaveData();
+    data.Options = {
+        ...getStoredOptions(data),
+        [key]: value
+    };
+    delete data.options;
+    localStorage.setItem('Deadfall1949_SaveData', JSON.stringify(data));
+};
+
+export const getOptions = (scene: Phaser.Scene) => {
+    const options = getStoredOptions(getStoredSaveData());
+    return {
+        MusicVolume: Number(options.MusicVolume ?? 0.5),
+        SFXVolume: Number(options.SFXVolume ?? 0.5),
+        VoiceVolume: Number(options.VoiceVolume ?? 0.5),
+        FriendlyUnitsAlwaysOutline: Boolean(options.FriendlyUnitsAlwaysOutline ?? false),
+        EnemyUnitsAlwaysOutline: Boolean(options.EnemyUnitsAlwaysOutline ?? false),
+    };
+};
+
+export const setMusicVolume = (scene: Phaser.Scene, volume: number) => {
+    setStoredOption("MusicVolume", volume);
+};
+
+export const getMusicVolume = (scene: Phaser.Scene) => {
+    return getOptions(scene).MusicVolume;
+};
+
+export const setSFXVolume = (scene: Phaser.Scene, volume: number) => {
+    setStoredOption("SFXVolume", volume);
+};
+
+export const getSFXVolume = (scene: Phaser.Scene) => {
+    return getOptions(scene).SFXVolume;
+};
+
+export const getVoiceVolume = (scene: Phaser.Scene) => {
+    return getOptions(scene).VoiceVolume;
+};
+
+export const getFriendlyUnitsAlwaysOutline = (scene: Phaser.Scene) => {
+    return getOptions(scene).FriendlyUnitsAlwaysOutline;
+};
+
+export const setFriendlyUnitsAlwaysOutline = (scene: Phaser.Scene, value: boolean) => {
+    setStoredOption("FriendlyUnitsAlwaysOutline", value);
+};
+
+export const getEnemyUnitsAlwaysOutline = (scene: Phaser.Scene) => {
+    return getOptions(scene).EnemyUnitsAlwaysOutline;
+};
+
+export const setEnemyUnitsAlwaysOutline = (scene: Phaser.Scene, value: boolean) => {
+    setStoredOption("EnemyUnitsAlwaysOutline", value);
+};
+
+export const setVoiceVolume = (scene: Phaser.Scene, volume: number) => {
+    setStoredOption("VoiceVolume", volume);
+};
+
 export const DefaultTextStyle: Phaser.Types.GameObjects.Text.TextStyle = {
     fontFamily: 'Silkscreen',
     fontSize: 16,
@@ -19,6 +94,28 @@ export const dedent = (strings: TemplateStringsArray, ...values: any[]) => {
     return match ? raw.replace(new RegExp(`^${match[0]}`, 'gm'), '').trim() : raw.trim();
 };
 
+export const difficultyMap: { [key: string]: number } = {
+    "easy": 1,
+    "medium": 2,
+    "hard": 3,
+    "endless": 4
+};
+
+export const difficultyNumberName: { [key: number]: string } = {
+    1: "Lieutenant",
+    2: "Commander",
+    3: "Captain",
+    4: "Endless"
+};
+
+export const SquadIconMap: { [key: string]: number } = {
+    "command_squad": 3,
+    "combat_engineer_squad": 4,
+    "pathfinder_squad": 9,
+    "rifle_squad": 0,
+    "radio_squad": 7,
+};
+
 /**
  * 1 in-game minute = 2000ms real time
  * 1 in-game hour = 60 * 2000ms = 120,000ms real time
@@ -36,6 +133,13 @@ export const ResourceSpriteMap: { [key: string]: number } = {
     "Research": 4700
 };
 
+export const formatDeltaTime = (milliseconds: number): string => {
+    const totalSeconds = Math.floor(milliseconds / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+};
+
 export const VeterancySpriteMap: { [key: string]: number } = {
     1: 4631,
     2: 4632,
@@ -49,8 +153,28 @@ export const PlayRandomClickSound = (scene: Phaser.Scene) => {
     const clickSounds = ['Click_1', 'Click_2', 'Click_3', 'Click_4', 'Click_5'];
     const randomIndex = Phaser.Math.Between(0, clickSounds.length - 1);
     const soundKey = clickSounds[randomIndex];
-    scene.sound.play(soundKey, { volume: 0.25 });
+    scene.sound.play(soundKey, { volume: getSFXVolume(scene) });
 }
+
+export const playRandomMusicTrack = (loadedTracks: Phaser.Sound.BaseSound[]) => {
+    const randomIndex = Phaser.Math.Between(0, loadedTracks.length - 1);
+    const track = loadedTracks[randomIndex];
+    return track;
+};
+
+export const PlayRandomDeathSound = (scene: Phaser.Scene) => {
+    const deathSounds = ['Death_1', 'Death_2', 'Death_3', 'Death_4', 'Death_5', 'Death_6'];
+    const randomIndex = Phaser.Math.Between(0, deathSounds.length - 1);
+    const soundKey = deathSounds[randomIndex];
+    scene.sound.play(soundKey, { volume: getVoiceVolume(scene) });
+};
+
+export const PlayRandomAcknowledgedSound = (scene: Phaser.Scene) => {
+    const acknowledgedSounds = ['Acknowledged_1', 'Acknowledged_2', 'Acknowledged_3', 'Acknowledged_4', 'Acknowledged_5'];
+    const randomIndex = Phaser.Math.Between(0, acknowledgedSounds.length - 1);
+    const soundKey = acknowledgedSounds[randomIndex];
+    scene.sound.play(soundKey, { volume: getVoiceVolume(scene) });
+};
 
 export class DayNightCycle {
 
