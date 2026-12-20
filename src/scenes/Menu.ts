@@ -9,6 +9,7 @@ import WorldData from '../maps/worldmap.world';
 import CodexItem from '../objects/CodexItem';
 import ResearchItem from '../objects/ResearchItem';
 import Cursor1 from '../sprites/tile_0028.png';
+import OptionsMenu from '../objects/OptionsMenu';
 
 export class Menu extends Phaser.Scene {
 
@@ -52,6 +53,7 @@ export class Menu extends Phaser.Scene {
     public DifficultyBackground!: Phaser.GameObjects.Rectangle;
     public showSplash: boolean = true;
     private menuMusic: Phaser.Sound.BaseSound | null = null;
+    private OptionsMenu!: OptionsMenu;
 
     constructor () {
         super("Menu");
@@ -130,10 +132,16 @@ export class Menu extends Phaser.Scene {
             this.menuMusic = null;
         });
 
+        this.OptionsMenu = new OptionsMenu(this);
+
         let navBackground = this.add.rectangle(1, 0, this.scale.width - 1, 32, 0x021807).setOrigin(0, 0).setAlpha(1).setStrokeStyle(1, 0x00cc99);
         const campaignButton = new MenuButton(this, 1, 1, "Campaign", () => { this.switchLayer(this.campaignLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
         const researchButton = new MenuButton(this, campaignButton.getTopRight().x + 2, 1, "Research", () => { this.switchLayer(this.researchLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
         const codexButton = new MenuButton(this, researchButton.getTopRight().x + 2, 1, "Codex", () => { this.switchLayer(this.codexLayer) }).setOrigin(0, 0).setBackgroundColor("#08641c");
+        const OptionsButton = new MenuButton(this, codexButton.getTopRight().x + 2, 1, "Options", () => { 
+            this.OptionsMenu.showOptions();
+            PlayRandomClickSound(this);
+        }).setOrigin(0, 0).setBackgroundColor("#08641c");
 
         Object.keys(this.PlayerSavedData.Research).forEach((researchKey) => {
             if (this.PlayerSavedData.Research[researchKey].assigned) {
@@ -142,7 +150,7 @@ export class Menu extends Phaser.Scene {
             }
         });
 
-        this.researchPointsAvailableText = this.add.text(codexButton.getRightCenter().x + 32, 14, `Research Points: ${this.PlayerSavedData.ResearchPoints}`, { ...DefaultTextStyle, fontSize: 20, align: "left" }).setOrigin(0, 0.5);
+        this.researchPointsAvailableText = this.add.text(OptionsButton.getRightCenter().x + 32, 14, `Research Points: ${this.PlayerSavedData.ResearchPoints}`, { ...DefaultTextStyle, fontSize: 20, align: "left" }).setOrigin(0, 0.5);
         this.armyPointsTotal = this.add.text(this.researchPointsAvailableText.getRightCenter().x + 32, 14, `Army Value: ${this.AssignedResearchPoints}`, { ...DefaultTextStyle, fontSize: 20, align: "left" }).setOrigin(0, 0.5);
 
         const background = this.add.rectangle(campaignButton.getBottomLeft().x, campaignButton.getBottomLeft().y, this.scale.width, 800, 0x000000).setOrigin(0).setAlpha(0);
@@ -377,7 +385,7 @@ export class Menu extends Phaser.Scene {
         }).setOrigin(0, 0).setVisible(false);
 
         // Content camera ignores UI; cameras.main ignores all content layers
-        const uiObjects = [campaignButton, researchButton, codexButton, this.researchPointsAvailableText, this.armyPointsTotal, this.startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, EasyButton, MediumButton, HardButton, /*EndlessButton,*/ this.ResearchActionButton, navBackground, this.DifficultyBackground];
+        const uiObjects = [campaignButton, researchButton, codexButton, this.OptionsMenu, this.researchPointsAvailableText, this.armyPointsTotal, this.startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, EasyButton, MediumButton, HardButton, /*EndlessButton,*/ this.ResearchActionButton, navBackground, this.DifficultyBackground];
         this.contentCamera.ignore(uiObjects);
         this.UiCamera.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
         this.outlineCamera.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);

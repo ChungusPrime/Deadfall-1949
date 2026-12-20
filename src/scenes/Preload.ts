@@ -68,16 +68,16 @@ import Acknowledge_5 from '../audio/voices/You got it - Neutral.wav';
 
 import WorldMap from '../maps/world_image.png';
 
-import MenuTheme from '../audio/tracks/ActionFlick Battlefield Main.wav';
-import Track1 from '../audio/tracks/ActionFlick Cyber Warrior Main.wav';
-import Track2 from '../audio/tracks/ActionFlick Down To Work Main.wav';
-import Track3 from '../audio/tracks/ActionFlick Engage Them Main.wav';
-import Track4 from '../audio/tracks/ActionFlick Hollywood Main.wav';
-import Track5 from '../audio/tracks/ActionFlick Rated R Main.wav';
-import Track6 from '../audio/tracks/ActionFlick Rescue Main.wav';
-import Track7 from '../audio/tracks/ActionFlick Spec Ops Main.wav';
-import Track8 from '../audio/tracks/ActionFlick Werewolf Main.wav';
-//import Track9 from '../audio/tracks/ActionFlick Zip Tie Main.wav';
+import MenuTheme from '../audio/tracks/ActionFlick Battlefield Main.mp3';
+import Track1 from '../audio/tracks/ActionFlick Cyber Warrior Main.mp3';
+import Track2 from '../audio/tracks/ActionFlick Down To Work Main.mp3';
+import Track3 from '../audio/tracks/ActionFlick Engage Them Main.mp3';
+import Track4 from '../audio/tracks/ActionFlick Hollywood Main.mp3';
+import Track5 from '../audio/tracks/ActionFlick Rated R Main.mp3';
+import Track6 from '../audio/tracks/ActionFlick Rescue Main.mp3';
+import Track7 from '../audio/tracks/ActionFlick Spec Ops Main.mp3';
+import Track8 from '../audio/tracks/ActionFlick Werewolf Main.mp3';
+//import Track9 from '../audio/tracks/ActionFlick Zip Tie Main.mp3';
 
 import Icons from '../sprites/icons.png';
 

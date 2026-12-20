@@ -76,7 +76,7 @@ export class Unit extends Phaser.GameObjects.Sprite {
         this.xpValue = 5;
         this.WeaponRange = Array.isArray(this.weapon) ? Math.max(...this.weapon.map(w => w.range)) : 0;
         this.setDisplaySize(8, 8);
-        this.setOrigin(0.5, 0.5).setDisplayOrigin(0.5, 0.5).setDepth(2).setLighting(true);
+        this.setOrigin(0.5, 0.5).setDepth(2).setLighting(true);
 
         this.WeaponFlashLight = this.scene.add.pointlight(this.x, this.y, 0xffd27a, 80, 0.35, 0.05).setVisible(false);
         

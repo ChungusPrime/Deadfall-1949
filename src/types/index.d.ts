@@ -3,7 +3,14 @@ type AbilityDefinition = {
     Description: string;
     Cooldown: number;
     Targeting?: "Point" | "Line" | "Radius";
+    Radius?: number;
+    Length?: number;
 }
+
+type SupportAbilityTargetArea =
+    | { Targeting: "Point"; Center: WorldPosition }
+    | { Targeting: "Radius"; Center: WorldPosition; Radius: number }
+    | { Targeting: "Line"; Center: WorldPosition; Start: WorldPosition; End: WorldPosition; Length: number; Rotation: number };
 
 //* Defines the structure of a squad definition, including its name, base units, movement speed, type, and various skills. */
 type SquadDefinition = {

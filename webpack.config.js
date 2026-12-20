@@ -15,6 +15,11 @@ const commitHash = (
 module.exports = {
     mode: 'development',
     devtool: 'source-map',
+    optimization: {
+        splitChunks: {
+            chunks: 'all',
+        },
+    },
     entry: './src/main.ts',
     module: {
         rules: [

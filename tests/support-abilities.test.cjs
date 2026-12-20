@@ -6,7 +6,27 @@ const vm = require('node:vm');
 const ts = require('typescript');
 
 const warnings = [];
-const Phaser = { Scene: class {} };
+class Element {
+    constructor(text = '') { this.text = text; this.visible = true; this.handlers = {}; this.rotation = 0; }
+    setText(text) { this.text = text; return this; }
+    setOrigin() { return this; }
+    setColor() { return this; }
+    setVisible(visible) { this.visible = visible; return this; }
+    setInteractive() { return this; }
+    setRotation(rotation) { this.rotation = rotation; return this; }
+    setPosition(x, y) { this.x = x; this.y = y; return this; }
+    on(event, handler) { this.handlers[event] = handler; return this; }
+    destroy() { this.destroyed = true; }
+}
+class Line extends Element {
+    constructor(x1, y1, x2, y2) {
+        super();
+        Object.assign(this, { x1, y1, x2, y2 });
+    }
+}
+class Arc extends Element {}
+
+const Phaser = { Scene: class {}, GameObjects: { Line, Arc } };
 
 function load(file, dependencies = {}) {
     const source = readFileSync(path.resolve(__dirname, '..', 'src', file), 'utf8');
@@ -33,21 +53,17 @@ const { GameScene } = load('scenes\\Game.ts', {
 });
 const { UIScene } = load('scenes\\UI.ts', { '../utils': utils });
 
-class Element {
-    constructor(text = '') { this.text = text; this.visible = true; this.handlers = {}; }
-    setText(text) { this.text = text; return this; }
-    setOrigin() { return this; }
-    setColor() { return this; }
-    setVisible(visible) { this.visible = visible; return this; }
-    setInteractive() { return this; }
-    on(event, handler) { this.handlers[event] = handler; return this; }
-}
-
 function fixture() {
     warnings.length = 0;
     const game = Object.create(GameScene.prototype);
     game.TargetingAbility = false;
     game.CurrentTargetingAbilityKey = '';
+    game.TargetAreaRotation = 0;
+    game.TargetAreaIndicator = null;
+    game.add = {
+        circle: () => new Arc(),
+        line: (_x, _y, x1, y1, x2, y2) => new Line(x1, y1, x2, y2)
+    };
     game.resetSupportAbilities();
     const ui = Object.assign(Object.create(UIScene.prototype), {
         gameScene: game,
@@ -111,6 +127,41 @@ test('selecting an ability enters targeting and uses its defined cooldown', () =
     assert.equal(state.Cooldown, 0);
     assert.equal(state.Ready, true);
     assert.equal(state.Label.text, `${state.Name}: Ready`);
+});
+
+test('line targeting rotates with the wheel and commits matching hit-area endpoints', () => {
+    const { game } = fixture();
+    const key = 'carpet_bombing';
+
+    game.ActivateAbilityTargeting(key);
+    assert.equal(game.TargetAreaIndicator instanceof Line, true);
+    assert.deepEqual(
+        [game.TargetAreaIndicator.x1, game.TargetAreaIndicator.y1, game.TargetAreaIndicator.x2, game.TargetAreaIndicator.y2],
+        [-64, 0, 64, 0]
+    );
+
+    game.RotateTargetArea(100);
+    assert.ok(Math.abs(game.TargetAreaRotation - Math.PI / 36) < 0.000001);
+    assert.equal(game.TargetAreaIndicator.rotation, game.TargetAreaRotation);
+
+    const targetArea = game.UseSupportAbility(key, 100, 200);
+    assert.equal(targetArea.Targeting, 'Line');
+    assert.ok(Math.abs(targetArea.Rotation - Math.PI / 36) < 0.000001);
+    assert.ok(Math.abs(Math.hypot(targetArea.Start.x - 100, targetArea.Start.y - 200) - 64) < 0.000001);
+    assert.ok(Math.abs(Math.hypot(targetArea.End.x - 100, targetArea.End.y - 200) - 64) < 0.000001);
+    assert.equal(game.TargetAreaIndicator, null);
+});
+
+test('wheel input does not rotate circular targeting areas', () => {
+    const { game } = fixture();
+    game.ActivateAbilityTargeting('rocket_barrage');
+    const indicator = game.TargetAreaIndicator;
+
+    game.RotateTargetArea(100);
+
+    assert.equal(indicator instanceof Arc, true);
+    assert.equal(game.TargetAreaRotation, 0);
+    assert.equal(indicator.rotation, 0);
 });
 
 test('scene restart resets cooldowns and removes stale ability labels', () => {

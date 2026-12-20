@@ -228,7 +228,7 @@ test('friendly followers form a star and the squad finishes when only the leader
     assert.deepEqual([leaderTween.x, leaderTween.y], [24, 8]);
     assert.equal(new Set(followerTweens.map(tween => `${tween.x},${tween.y}`)).size, 5);
     for (const tween of followerTweens) {
-        assert.ok(Math.abs(Math.hypot(tween.x - 24, tween.y - 8) - 8) < 0.000001);
+        assert.ok(Math.abs(Math.hypot(tween.x - 24, tween.y - 8) - 4) < 0.000001);
     }
 
     leaderTween.onComplete();

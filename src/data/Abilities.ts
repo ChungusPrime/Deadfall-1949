@@ -6,6 +6,7 @@ const Abilities: Record<string, AbilityDefinition> = {
         Description: "Call in an off-map artillery strike on a targeted area, delivering several high-explosive shells to the location. Has high accuracy.",
         Cooldown: 30000,
         Targeting: "Radius",
+        Radius: 64
     },
 
     "rocket_barrage": {
@@ -13,6 +14,7 @@ const Abilities: Record<string, AbilityDefinition> = {
         Description: "Quickly launches a huge barrage of rockets on a targeted area, delivering several many explosive rockets. Accuracy is not guaranteed, but saturation of the area is likely to cause significant damage to all units within it, including friendly units.",
         Cooldown: 30000,
         Targeting: "Radius",
+        Radius: 128,
     },
 
     // Friendly aircraft support abilities
@@ -21,6 +23,7 @@ const Abilities: Record<string, AbilityDefinition> = {
         Description: "Call in a bombing run from a friendly aircraft, that drops a series of high-yield bombs across a targeted line, dealing massive damage to everything in its path.",
         Cooldown: 30000,
         Targeting: "Line",
+        Length: 128,
     },
 
     "strafing_run": {
@@ -28,6 +31,7 @@ const Abilities: Record<string, AbilityDefinition> = {
         Description: "Call in a strafing run from friendly aircraft, delivering a line of gunfire across a targeted line.",
         Cooldown: 30000,
         Targeting: "Line",
+        Length: 128,
     },
 
     "stun_bombs": {
@@ -35,6 +39,7 @@ const Abilities: Record<string, AbilityDefinition> = {
         Description: "Call in a single massive bomb drop from a friendly aircraft that releases a concussive blast, stunning and disorienting all units within its radius. The stun effect will last for a short duration, and friendly units can be affected if they are caught in the blast.",
         Cooldown: 30000,
         Targeting: "Point",
+        Radius: 64,
     },
 
     "conflagration_bomb": {
@@ -42,6 +47,7 @@ const Abilities: Record<string, AbilityDefinition> = {
         Description: "Call in a single massive bomb drop from a friendly aircraft that causes a massive fire, leaving a scorching area that damages everything within it. The fire will persist for a duration, and friendly units can be harmed if they enter the area.",
         Cooldown: 30000,
         Targeting: "Point",
+        Radius: 64,
     },
 
     // Squad Support Abilities
@@ -57,6 +63,7 @@ const Abilities: Record<string, AbilityDefinition> = {
         Description: "Inspire bravery and courage in all friendly units within a targeted area, causing them to move faster, and reduce shooting cooldowns for a short duration.",
         Cooldown: 30000,
         Targeting: "Radius",
+        Radius: 64,
     },
 
 

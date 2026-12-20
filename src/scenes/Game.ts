@@ -10,6 +10,8 @@ import { DayNightCycle, playRandomMusicTrack, formatDeltaTime, PlayRandomAcknowl
 
 export class GameScene extends Phaser.Scene {
 
+    private static readonly TARGET_ROTATION_STEP = Math.PI / 36;
+
     public map!: Phaser.Tilemaps.Tilemap;
     public easystar!: EasyStar.js;
     private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -43,6 +45,8 @@ export class GameScene extends Phaser.Scene {
     public selectionBox!: Phaser.GameObjects.Rectangle;
     private selectionDrag: { pointer: Phaser.Input.Pointer, startX: number, startY: number, screenX: number, screenY: number, moved: boolean } | null = null;
 
+    public TargetAreaIndicator!: Phaser.GameObjects.Line | Phaser.GameObjects.Arc | null;
+    public TargetAreaRotation: number = 0;
     public TargetingAbility: boolean = false;
     public CurrentTargetingAbilityKey: string = '';
     public SupportAbilitiesEnabled: boolean = false;
@@ -82,6 +86,8 @@ export class GameScene extends Phaser.Scene {
         this.selectedSquad = null;
         this.TargetingAbility = false;
         this.CurrentTargetingAbilityKey = "";
+        this.TargetAreaRotation = 0;
+        this.TargetAreaIndicator = null;
         this.SupportAbilitiesEnabled = false;
 
         this.resetSupportAbilities();
@@ -210,9 +216,7 @@ export class GameScene extends Phaser.Scene {
             grid.push(row);
         }
 
-        this.easystar = new EasyStar.js();
-        this.easystar.setGrid(grid);
-        this.easystar.setAcceptableTiles([0]);
+        this.easystar = this.createPathfinder(grid);
 
         this.cursors = this.input.keyboard!.createCursorKeys();
 
@@ -227,15 +231,14 @@ export class GameScene extends Phaser.Scene {
             // if middle mouse is moved, zoom in/out
 
             if ( pointer.middleButtonDown() ) {
-                let speedModifier = 8; // You can adjust this value to control the scrolling speed
+                let speedModifier = 32; // You can adjust this value to control the scrolling speed
                 this.cameras.main.scrollX -= pointer.velocity.x * speedModifier * this.game.loop.delta / 1000;
                 this.cameras.main.scrollY -= pointer.velocity.y * speedModifier * this.game.loop.delta / 1000;
             }
 
             if ( pointer.button === 0 && pointer.leftButtonDown() ) {
                 if (this.TargetingAbility) {
-                    this.TargetingAbility = false;
-                    this.UseSupportAbility(this.CurrentTargetingAbilityKey);
+                    this.UseSupportAbility(this.CurrentTargetingAbilityKey, pointer.worldX, pointer.worldY);
                 } else {
                     this.startSelectionDrag(pointer);
                 }
@@ -252,8 +255,7 @@ export class GameScene extends Phaser.Scene {
             else if ( pointer.rightButtonDown() ) {
                 if (this.TargetingAbility && pointer.rightButtonDown()) {
                     console.log(`Cancelled targeting for ability: ${this.CurrentTargetingAbilityKey}`);
-                    this.TargetingAbility = false;
-                    this.CurrentTargetingAbilityKey = "";
+                    this.cancelAbilityTargeting();
                     return;
                 }
                 const worldPoint = pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
@@ -264,13 +266,25 @@ export class GameScene extends Phaser.Scene {
         });
 
         this.input.on('wheel', (pointer: Phaser.Input.Pointer, currentlyOver: any, dx: number, dy: number, dz: number) => {
-            const zoomSpeed = 0.001; // Adjust this value to control zoom speed
-            if ( this.cameras.main.zoom < 3 && dy > 0 ) return;
-            if ( this.cameras.main.zoom > 5 && dy < 0 ) return;
-            this.cameras.main.zoom -= dy * zoomSpeed;
+
+            this.RotateTargetArea(dy);
+
+            if ( !this.TargetingAbility ) {
+                const zoomSpeed = 0.001; // Adjust this value to control zoom speed
+                if ( this.cameras.main.zoom < 3 && dy > 0 ) return;
+                if ( this.cameras.main.zoom > 5 && dy < 0 ) return;
+                this.cameras.main.zoom -= dy * zoomSpeed;
+            }
+
         });
 
-        this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => this.updateSelectionDrag(pointer));
+        this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+            if (this.TargetingAbility) {
+                this.TargetAreaIndicator?.setPosition(pointer.worldX, pointer.worldY);
+            }
+            this.updateSelectionDrag(pointer);
+        });
+
         this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => this.finishSelectionDrag(pointer));
 
         const ui = this.scene.get('UI') as UIScene;
@@ -361,12 +375,21 @@ export class GameScene extends Phaser.Scene {
 
     }
 
+    private createPathfinder(grid: number[][]): EasyStar.js {
+        const pathfinder = new EasyStar.js();
+        pathfinder.setGrid(grid);
+        pathfinder.setAcceptableTiles([0]);
+        pathfinder.enableDiagonals();
+        pathfinder.disableCornerCutting();
+        return pathfinder;
+    }
+
     update(time: number, delta: number): void {
 
         if (!this.gameReady) return;
 
         if ( this.input.activePointer.middleButtonDown() ) {
-            let speedModifier = 2; // You can adjust this value to control the scrolling speed
+            let speedModifier = 16; // You can adjust this value to control the scrolling speed
             this.cameras.main.scrollX -= this.input.activePointer.velocity.x * speedModifier * this.game.loop.delta / 1000;
             this.cameras.main.scrollY -= this.input.activePointer.velocity.y * speedModifier * this.game.loop.delta / 1000;
         }
@@ -656,30 +679,93 @@ export class GameScene extends Phaser.Scene {
     }
 
     ActivateAbilityTargeting(key: string): void {
+
+        this.TargetAreaIndicator?.destroy();
+        this.TargetAreaIndicator = null;
+        this.TargetAreaRotation = 0;
+        
         const ability = this.SupportAbilities[key];
+
         if (!ability) {
             console.warn(`Unknown support ability "${key}".`);
             return;
         }
+
         if (!ability.Ready) return;
+
         console.log("Activating targeting for ability: " + key);
+
         this.TargetingAbility = true;
         this.CurrentTargetingAbilityKey = key;
+
+        const definition = Abilities[key];
+
+        if (definition.Targeting === "Line" && definition.Length) {
+            const halfLength = definition.Length / 2;
+            this.TargetAreaIndicator = this.add
+                .line(0, 0, -halfLength, 0, halfLength, 0, 0x00ff00, 0.3)
+                .setOrigin(0.5)
+                .setRotation(this.TargetAreaRotation);
+        } else if ( definition.Radius ) {
+            this.TargetAreaIndicator = this.add.circle(0, 0, definition.Radius, 0x00ff00, 0.3);
+        }
+
     }
 
-    UseSupportAbility(key: string): void {
+    RotateTargetArea(wheelDeltaY: number): void {
+        if (!this.TargetingAbility || wheelDeltaY === 0 || !(this.TargetAreaIndicator instanceof Phaser.GameObjects.Line)) return;
+
+        const rotation = this.TargetAreaRotation + Math.sign(wheelDeltaY) * GameScene.TARGET_ROTATION_STEP;
+        this.TargetAreaRotation = Math.atan2(Math.sin(rotation), Math.cos(rotation));
+        this.TargetAreaIndicator.setRotation(this.TargetAreaRotation);
+    }
+
+    GetSupportAbilityTargetArea(key: string, x: number, y: number, rotation: number = this.TargetAreaRotation ): SupportAbilityTargetArea | null {
+        const definition = Abilities[key];
+        if (!definition) return null;
+
+        const center = { x, y };
+        if (definition.Targeting === "Line" && definition.Length) {
+            const halfLength = definition.Length / 2;
+            const offsetX = Math.cos(rotation) * halfLength;
+            const offsetY = Math.sin(rotation) * halfLength;
+            return {
+                Targeting: "Line",
+                Center: center,
+                Start: { x: x - offsetX, y: y - offsetY },
+                End: { x: x + offsetX, y: y + offsetY },
+                Length: definition.Length,
+                Rotation: rotation
+            };
+        }
+        if (definition.Radius) {
+            return { Targeting: "Radius", Center: center, Radius: definition.Radius };
+        }
+        return { Targeting: "Point", Center: center };
+    }
+
+    UseSupportAbility(key: string, x: number = 0, y: number = 0): SupportAbilityTargetArea | null {
         const ability = this.SupportAbilities[key];
         if (!ability) {
+            this.cancelAbilityTargeting();
             console.warn(`Unknown support ability "${key}".`);
-            return;
+            return null;
         }
-        if (!ability.Ready) return;
+        if (!ability.Ready) return null;
+        const targetArea = this.GetSupportAbilityTargetArea(key, x, y);
         console.warn(`Support ability "${ability.Name}" has no gameplay effect yet.`);
         ability.Cooldown = ability.MaxCooldown;
         ability.Ready = ability.Cooldown === 0;
         ability.Label?.setText(`${ability.Name}: ${ability.Ready ? 'Ready' : formatDeltaTime(ability.Cooldown)}`);
+        this.cancelAbilityTargeting();
+        return targetArea;
+    }
+
+    private cancelAbilityTargeting(): void {
         this.TargetingAbility = false;
         this.CurrentTargetingAbilityKey = '';
+        this.TargetAreaIndicator?.destroy();
+        this.TargetAreaIndicator = null;
     }
 
     private findHealingSquads(tree: Phaser.Structs.RTree, units: Unit[]): Set<Squad> {
