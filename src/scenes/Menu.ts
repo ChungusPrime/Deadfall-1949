@@ -181,7 +181,7 @@ export class Menu extends Phaser.Scene {
             if (map.isMission && this.isMissionUnlocked(map.mapName)) {
                 const btn = new MapButton(this, cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey, map.mapName, { x: 0, y: 0 });
                 this.buttons.push(btn);
-                this.campaignLayer.add(btn);
+                this.campaignLayer.add([btn, btn.label]);
             } else {
                 const img = this.add.image(cx + entry.x * 0.25, cy + entry.y * 0.25, relatedImageKey).setOrigin(0, 0).setScale(0.25).setTint(0x009966);
                 this.campaignLayer.add(img);
@@ -385,7 +385,7 @@ export class Menu extends Phaser.Scene {
         }).setOrigin(0, 0).setVisible(false);
 
         // Content camera ignores UI; cameras.main ignores all content layers
-        const uiObjects = [campaignButton, researchButton, codexButton, this.OptionsMenu, this.researchPointsAvailableText, this.armyPointsTotal, this.startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, EasyButton, MediumButton, HardButton, /*EndlessButton,*/ this.ResearchActionButton, navBackground, this.DifficultyBackground];
+        const uiObjects = [campaignButton, researchButton, codexButton, OptionsButton, this.OptionsMenu, this.researchPointsAvailableText, this.armyPointsTotal, this.startButton, background, selectedMissionBackground, this.selectedMissionText, this.selectedMissionDescriptionText, EasyButton, MediumButton, HardButton, /*EndlessButton,*/ this.ResearchActionButton, navBackground, this.DifficultyBackground];
         this.contentCamera.ignore(uiObjects);
         this.UiCamera.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
         this.outlineCamera.ignore([this.campaignLayer, this.researchLayer, this.codexLayer]);
@@ -458,8 +458,10 @@ export class Menu extends Phaser.Scene {
             this.campaignLayer.setVisible(true);
         }
 
-        const outlines = this.buttons.map(btn => btn.outline).filter((outline): outline is Phaser.GameObjects.Rectangle => outline !== null);
-        this.outlineCamera.ignore(this.children.list.filter(child => !outlines.some(outline => outline === child)));
+        const mapOverlays = new Set<Phaser.GameObjects.GameObject>(
+            this.buttons.flatMap(btn => [btn.outline, btn.label])
+        );
+        this.outlineCamera.ignore(this.children.list.filter(child => !mapOverlays.has(child)));
 
     }
 
@@ -486,6 +488,7 @@ export class Menu extends Phaser.Scene {
             this.contentCamera.pan(this.ResearchNodes['expeditionary_force_unlock'].x, this.ResearchNodes['expeditionary_force_unlock'].y, 500, 'Power2');
             this.buttons.forEach(btn => {
                 btn.outline.setVisible(false);
+                btn.label.setVisible(false);
             });
             this.ResearchActionButton.setVisible(true);
         }
@@ -495,6 +498,7 @@ export class Menu extends Phaser.Scene {
             this.contentCamera.pan(this.buttons[0].x, this.buttons[0].y, 500, 'Power2');
             this.buttons.forEach(btn => {
                 btn.outline.setVisible(true);
+                btn.label.setVisible(true);
             });
             this.DifficultyButtons.forEach(btn => btn.setVisible(true));
             this.startButton.setVisible(true);
@@ -502,6 +506,7 @@ export class Menu extends Phaser.Scene {
             this.contentCamera.setZoom(1).setScroll(0, 0);
             this.buttons.forEach(btn => {
                 btn.outline.setVisible(false);
+                btn.label.setVisible(false);
             });
         }
     }

@@ -23,6 +23,7 @@ export class GameScene extends Phaser.Scene {
     public Objectives: ObjectivesList = {};
     public Squads: Squad[] = [];
     public Units!: Phaser.GameObjects.Group;
+    private CombatTree: Phaser.Structs.RTree = new Phaser.Structs.RTree();
     public Manpower: number = 0;
     public Fuel: number = 0;
     public Materials: number = 0;
@@ -89,6 +90,7 @@ export class GameScene extends Phaser.Scene {
         this.TargetAreaRotation = 0;
         this.TargetAreaIndicator = null;
         this.SupportAbilitiesEnabled = false;
+        this.CombatTree.clear();
 
         this.resetSupportAbilities();
 
@@ -266,16 +268,13 @@ export class GameScene extends Phaser.Scene {
         });
 
         this.input.on('wheel', (pointer: Phaser.Input.Pointer, currentlyOver: any, dx: number, dy: number, dz: number) => {
-
             this.RotateTargetArea(dy);
-
             if ( !this.TargetingAbility ) {
                 const zoomSpeed = 0.001; // Adjust this value to control zoom speed
                 if ( this.cameras.main.zoom < 3 && dy > 0 ) return;
                 if ( this.cameras.main.zoom > 5 && dy < 0 ) return;
                 this.cameras.main.zoom -= dy * zoomSpeed;
             }
-
         });
 
         this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
@@ -384,6 +383,102 @@ export class GameScene extends Phaser.Scene {
         return pathfinder;
     }
 
+    getEnemiesInRadius(x: number, y: number, radius: number, tree: Phaser.Structs.RTree): Unit[] {
+        const unitsInRadius: Unit[] = [];
+        const candidates = tree.search({ minX: x - radius, minY: y - radius, maxX: x + radius, maxY: y + radius }) as { unit?: Unit }[];
+        for (const { unit } of candidates) {
+            if (!unit || !unit.active || !unit.Alive || !unit.Hostile || unit.inBuilding !== null) continue;
+            const dx = unit.x - x;
+            const dy = unit.y - y;
+            if (dx * dx + dy * dy <= radius * radius) unitsInRadius.push(unit);
+        }
+        return unitsInRadius;
+    }
+
+    private getPointsAlongLine(line: Phaser.Geom.Line, quantity: number = 11): WorldPosition[] {
+        if (!Number.isInteger(quantity) || quantity < 1) {
+            throw new Error(`Line point quantity must be a positive integer; received ${quantity}.`);
+        }
+        if (quantity === 1) {
+            const point = line.getPoint(0.5);
+            return [{ x: point.x, y: point.y }];
+        }
+        return Array.from({ length: quantity }, (_, index) => {
+            const point = line.getPoint(index / (quantity - 1));
+            return { x: point.x, y: point.y };
+        });
+    }
+
+    private getStaggeredAbilityConfig(key: string, definition: AbilityDefinition): { iterations: number; delay: number } {
+        const iterations = definition.Iterations;
+        const delay = definition.IterationDelay;
+        if (iterations === undefined || !Number.isInteger(iterations) || iterations < 1) {
+            throw new Error(`Staggered support ability "${key}" must define a positive integer Iterations value.`);
+        }
+        if (delay === undefined || !Number.isFinite(delay) || delay < 0) {
+            throw new Error(`Staggered support ability "${key}" must define a non-negative IterationDelay value.`);
+        }
+        return { iterations, delay };
+    }
+
+    private scheduleSupportAbilityIterations(iterations: number, delay: number, callback: (index: number) => void ): void {
+        for (let index = 0; index < iterations; index++) {
+            this.time.delayedCall(index * delay, () => callback(index));
+        }
+    }
+
+    getEnemiesIntersectingLine( line: Phaser.Geom.Line, tree: Phaser.Structs.RTree, width: number = 0 ): Unit[] {
+        const padding = width / 2;
+
+        const candidates = tree.search({
+            minX: line.left - padding,
+            minY: line.top - padding,
+            maxX: line.right + padding,
+            maxY: line.bottom + padding
+        }) as { unit?: Unit }[];
+
+        return candidates.map(candidate => candidate.unit).filter((unit): unit is Unit => {
+                return Boolean(unit && unit.active && unit.Alive && unit.Hostile && unit.inBuilding === null);
+        })
+        .filter(unit => {
+            if (width === 0)
+                return Phaser.Geom.Intersects.LineToRectangle( line, unit.getBounds() );
+            const unitRadius = Math.max(unit.displayWidth, unit.displayHeight) / 2;
+            const hitArea = new Phaser.Geom.Circle( unit.x, unit.y, unitRadius + padding );
+            return Phaser.Geom.Intersects.LineToCircle(line, hitArea);
+        });
+    }
+
+    private rebuildCombatTree(activeUnits: Unit[]): void {
+        this.CombatTree.clear();
+        this.CombatTree.load(activeUnits.map(unit => {
+            const bounds = unit.getBounds();
+            return {
+                left: bounds.left,
+                top: bounds.top,
+                right: bounds.right,
+                bottom: bounds.bottom,
+                unit
+            };
+        }));
+
+        Object.values(this.Buildings).forEach(building => {
+            const bounds = building.getBounds();
+            this.CombatTree.insert({
+                left: bounds.left,
+                top: bounds.top,
+                right: bounds.right,
+                bottom: bounds.bottom,
+                building
+            });
+        });
+    }
+
+    private refreshCombatTree(): void {
+        const activeUnits = this.Units.getChildren().filter(unit => (unit as Unit).Alive) as Unit[];
+        this.rebuildCombatTree(activeUnits);
+    }
+
     update(time: number, delta: number): void {
 
         if (!this.gameReady) return;
@@ -481,26 +576,20 @@ export class GameScene extends Phaser.Scene {
             return;
         }
 
-        const RTree = new Phaser.Structs.RTree();
-        activeUnits.forEach(u => RTree.insert({ left: u.x, top: u.y, right: u.x, bottom: u.y, unit: u }));
-        
-        Object.values(this.Buildings).forEach((building) => {
-            const bounds = building.getBounds();
-            RTree.insert({ left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom, building });
-        });
+        this.rebuildCombatTree(activeUnits);
 
-        const healingSquads = this.findHealingSquads(RTree, activeUnits);
+        const healingSquads = this.findHealingSquads(this.CombatTree, activeUnits);
         this.Squads.forEach(squad => {
             squad.updateHealing(delta, healingSquads.has(squad));
         });
         
-        activeUnits.forEach(unit => unit.attackTargets(RTree));
+        activeUnits.forEach(unit => unit.attackTargets(this.CombatTree));
 
         const friendlyUnits = activeUnits.filter(unit => unit.active && !unit.Hostile && unit.inBuilding === null);
 
         activeUnits.forEach(unit => {
             if (unit.Hostile && unit.Alive && unit.active)
-                unit.updatePursuit(RTree, friendlyUnits);
+                unit.updatePursuit(this.CombatTree, friendlyUnits);
         });
 
     }
@@ -746,14 +835,86 @@ export class GameScene extends Phaser.Scene {
 
     UseSupportAbility(key: string, x: number = 0, y: number = 0): SupportAbilityTargetArea | null {
         const ability = this.SupportAbilities[key];
+
         if (!ability) {
             this.cancelAbilityTargeting();
             console.warn(`Unknown support ability "${key}".`);
             return null;
         }
+
         if (!ability.Ready) return null;
+
         const targetArea = this.GetSupportAbilityTargetArea(key, x, y);
-        console.warn(`Support ability "${ability.Name}" has no gameplay effect yet.`);
+        const definition = Abilities[key];
+        const iterationConfig = definition.Staggered ? this.getStaggeredAbilityConfig(key, definition) : null;
+        
+        let targetedEnemies: Unit[] = [];
+        let scheduledIterations = 0;
+
+        const queryRadius = (center: WorldPosition, radius: number): Unit[] => {
+            this.refreshCombatTree();
+            return this.getEnemiesInRadius(center.x, center.y, radius, this.CombatTree);
+        };
+
+        const applyToTargets = (enemies: Unit[]): void => {
+            enemies.forEach(enemy => {
+                // Apply ability-specific logic.
+            });
+        };
+
+        if (targetArea?.Targeting === "Radius") {
+            if (iterationConfig) {
+                const impactRadius = definition.ImpactRadius;
+                if (!impactRadius || impactRadius <= 0) {
+                    throw new Error(`Staggered radius support ability "${key}" must define a positive ImpactRadius value.`);
+                }
+                const scatterArea = new Phaser.Geom.Circle(
+                    targetArea.Center.x,
+                    targetArea.Center.y,
+                    targetArea.Radius
+                );
+                scheduledIterations = iterationConfig.iterations;
+                this.scheduleSupportAbilityIterations(iterationConfig.iterations, iterationConfig.delay, () => {
+                        const impactPoint = scatterArea.getRandomPoint();
+                        targetedEnemies = queryRadius(impactPoint, impactRadius);
+                        applyToTargets(targetedEnemies);
+                    }
+                );
+            } else {
+                targetedEnemies = queryRadius(targetArea.Center, targetArea.Radius); 
+                applyToTargets(targetedEnemies);
+            }
+        } else if (targetArea?.Targeting === "Line") {
+            const line = new Phaser.Geom.Line(
+                targetArea.Start.x,
+                targetArea.Start.y,
+                targetArea.End.x,
+                targetArea.End.y
+            );
+            const radius = definition.Radius;
+            if (iterationConfig) {
+                if (!radius || radius <= 0) {
+                    throw new Error(`Staggered line support ability "${key}" must define a positive Radius value.`);
+                }
+                const points = this.getPointsAlongLine(line, iterationConfig.iterations);
+                scheduledIterations = iterationConfig.iterations;
+                this.scheduleSupportAbilityIterations(
+                    iterationConfig.iterations,
+                    iterationConfig.delay,
+                    index => { 
+                        targetedEnemies = queryRadius(points[index], radius);
+                        applyToTargets(targetedEnemies);
+                    }
+                );
+            } else {
+                this.refreshCombatTree();
+                targetedEnemies = this.getEnemiesIntersectingLine(line, this.CombatTree);
+                applyToTargets(targetedEnemies);
+            }
+        }
+
+        const targetSummary = scheduledIterations > 0 ? `${scheduledIterations} iterations scheduled.` : `${targetedEnemies.length} enemies found in target area.`;
+        console.warn(`Support ability "${ability.Name}" has no gameplay effect yet. ${targetSummary}`);
         ability.Cooldown = ability.MaxCooldown;
         ability.Ready = ability.Cooldown === 0;
         ability.Label?.setText(`${ability.Name}: ${ability.Ready ? 'Ready' : formatDeltaTime(ability.Cooldown)}`);

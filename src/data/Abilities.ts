@@ -6,15 +6,23 @@ const Abilities: Record<string, AbilityDefinition> = {
         Description: "Call in an off-map artillery strike on a targeted area, delivering several high-explosive shells to the location. Has high accuracy.",
         Cooldown: 30000,
         Targeting: "Radius",
-        Radius: 64
+        Radius: 64,
+        ImpactRadius: 32,
+        Staggered: true,
+        Iterations: 5,
+        IterationDelay: 2000
     },
 
     "rocket_barrage": {
+        Staggered: true,
         Name: "Rocket Barrage",
         Description: "Quickly launches a huge barrage of rockets on a targeted area, delivering several many explosive rockets. Accuracy is not guaranteed, but saturation of the area is likely to cause significant damage to all units within it, including friendly units.",
         Cooldown: 30000,
         Targeting: "Radius",
         Radius: 128,
+        ImpactRadius: 16,
+        Iterations: 20,
+        IterationDelay: 1000
     },
 
     // Friendly aircraft support abilities
@@ -24,6 +32,10 @@ const Abilities: Record<string, AbilityDefinition> = {
         Cooldown: 30000,
         Targeting: "Line",
         Length: 128,
+        Radius: 32,
+        Staggered: true,
+        Iterations: 5,
+        IterationDelay: 250,
     },
 
     "strafing_run": {

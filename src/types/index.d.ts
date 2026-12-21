@@ -5,6 +5,10 @@ type AbilityDefinition = {
     Targeting?: "Point" | "Line" | "Radius";
     Radius?: number;
     Length?: number;
+    Staggered?: boolean;
+    Iterations?: number;
+    IterationDelay?: number;
+    ImpactRadius?: number;
 }
 
 type SupportAbilityTargetArea =

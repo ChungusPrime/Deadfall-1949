@@ -1,22 +1,46 @@
 {
     "name": "deadfall-1949",
-    "version": "0.8.0",
+    "description": "A real-time strategy game built with Phaser 4 and Electron",
+    "author": "Nathan Leadbitter",
+    "version": "0.8.1",
+    "main": "electron/main.cjs",
     "private": true,
     "scripts": {
         "test": "node --test",
         "dev": "webpack --config webpack.config.js --mode=development --watch",
         "build": "webpack --config webpack.config.js --mode=production",
-        "prod": "webpack --config webpack.config.js --mode=production"
+        "prod": "webpack --config webpack.config.js --mode=production",
+        "electron:start": "npm run build && electron .",
+        "app:dir": "npm run build && electron-builder --dir",
+        "app:dist": "npm run build && electron-builder"
     },
     "devDependencies": {
         "copy-webpack-plugin": "^14.0.0",
+        "easystarjs": "^0.4.4",
+        "electron": "^45.8.2",
+        "electron-builder": "^26.18.0",
         "html-webpack-plugin": "^5.5.3",
         "phaser": "4.2.0",
         "ts-loader": "^9.5.0",
         "typescript": "^5.2.2",
         "webpack": "^5.96.1",
         "webpack-cli": "^5.1.4",
-        "webpack-dev-server": "^5.0.0",
-        "easystarjs": "^0.4.4"
+        "webpack-dev-server": "^5.0.0"
+    },
+    "build": {
+        "appId": "com.chungco.deadfall1949",
+        "productName": "Deadfall 1949",
+        "asar": true,
+        "directories": {
+            "output": "release"
+        },
+        "win": {
+            "target": "zip",
+            "icon": "electron/icon.ico"
+        },
+        "files": [
+            "dist/**/*",
+            "electron/main.cjs"
+        ]
     }
 }
